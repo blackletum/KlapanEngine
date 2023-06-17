@@ -91,6 +91,13 @@ projects={
 		#'video/video_quicktime',
 		'game/gamepadui',
 		'interfaces',
+		#'thirdparty/bullet3/waf/BulletCollision',
+		#'thirdparty/bullet3/waf/BulletDynamics',
+		#'thirdparty/bullet3/waf/BulletSoftBody',
+		#'thirdparty/bullet3/waf/LinearMath',
+		#'vphysics_bullet',
+		#'vphysics_jolt',
+		#'physics',
 	],
 	'tests': [
 		'appframework',

@@ -1,0 +1,73 @@
+#! /usr/bin/env python
+# encoding: utf-8
+
+from waflib import Utils
+import os
+
+top = '.'
+PROJECT_NAME = 'vphysics_bullet'
+
+def options(opt):
+	# stub
+	return
+
+def configure(conf):
+	conf.env.append_unique('DEFINES',[
+		'VPHYSICS_EXPORTS',
+		'HAVANA_CONSTRAINTS',
+		'HAVOK_MOPP'
+	])
+def build(bld):
+	source = [
+		'DebugDrawer.cpp',
+		'miscmath.cpp',
+		'Physics.cpp',
+		'Physics_Collision.cpp',
+		'Physics_CollisionSet.cpp',
+		'Physics_Constraint.cpp',
+		'Physics_DragController.cpp',
+		'Physics_Environment.cpp',
+		'Physics_FluidController.cpp',
+		'Physics_FrictionSnapshot.cpp',
+		'Physics_KeyParser.cpp',
+		'Physics_MotionController.cpp',
+		'Physics_Object.cpp',
+		'Physics_ObjectPairHash.cpp',
+		'Physics_PlayerController.cpp',
+		'Physics_ShadowController.cpp',
+		'Physics_SoftBody.cpp',
+		'Physics_SurfaceProps.cpp',
+		'Physics_VehicleAirboat.cpp',
+		'Physics_VehicleController.cpp',
+		'Physics_VehicleControllerCustom.cpp',
+		'StdAfx.cpp',
+		'../public/tier0/memoverride.cpp'
+	]
+
+	includes = [
+		'.',
+		'../public',
+		'../public/tier0',
+		'../public/tier1',
+		'../thirdparty/bullet3/src',
+	]
+
+	defines = []
+
+	libs = ['tier0','tier1','tier2','vstdlib','mathlib','BulletCollision','BulletDynamics','BulletSoftBody','LinearMath']
+
+	install_path = bld.env.LIBDIR
+
+	bld.shlib(
+		source   = source,
+		target   = PROJECT_NAME,
+		name     = PROJECT_NAME,
+		features = 'c cxx',
+		includes = includes,
+		defines  = defines,
+		use      = libs,
+		install_path = install_path,
+		subsystem = bld.env.MSVC_SUBSYSTEM,
+		idx      = bld.get_taskgen_count()
+	)
+
