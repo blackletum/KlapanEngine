@@ -29,7 +29,7 @@ CClockSpeedInit g_ClockSpeedInit CONSTRUCT_EARLY;
 
 void CClockSpeedInit::Init()
 {
-	const CPUInformation& cpuinfo = *GetCPUInformation();
+	const CPUInformation& cpuinfo = GetCPUInformation();
 
 	g_ClockSpeed = cpuinfo.m_Speed;
 

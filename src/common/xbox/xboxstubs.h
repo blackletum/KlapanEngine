@@ -227,6 +227,7 @@ FORCEINLINE	int				XBX_GetStorageDeviceId() { return 0; }
 FORCEINLINE	void			XBX_SetStorageDeviceId( DWORD idx ) {}
 FORCEINLINE const char		*XBX_GetLanguageString() { return ""; }
 FORCEINLINE bool			XBX_IsLocalized() { return false; }
+FORCEINLINE bool			XBX_IsAudioLocalized() { return false; }
 
 #define XCONTENT_MAX_DISPLAYNAME_LENGTH	128
 #define XCONTENT_MAX_FILENAME_LENGTH	42

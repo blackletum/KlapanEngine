@@ -574,7 +574,7 @@ public:
 		int nMotionBlur = pKeyValues->GetInt( "ConVar.mat_motion_blur_enabled", 0 );
 		// It doesn't make sense to retrieve this convar from dxsupport, because we'll then have materialsystem setting this config at loadtime. (Also, it only has very minimal support for CPU related configuration.)
 		//int nMulticore = pKeyValues->GetInt( "ConVar.mat_queue_mode", 0 );
-		int nMulticore = GetCPUInformation()->m_nPhysicalProcessors >= 2;
+		int nMulticore = GetCPUInformation().m_nPhysicalProcessors >= 2;
 		
 		// Only recommend a dxlevel if there is more than one available
 		if ( m_pDXLevel->GetItemCount() > 1 )

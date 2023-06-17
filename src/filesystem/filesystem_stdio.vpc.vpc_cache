@@ -1,0 +1,21 @@
+"vpc_cache"
+{
+	"CacheVersion"		"1"
+	"linux64"
+	{
+		"CRCFile"		"filesystem_stdio_linux64.mak.vpc_crc"
+		"OutputFiles"
+		{
+			"0"		"filesystem_stdio_linux64.mak"
+		}
+	}
+	"win32"
+	{
+		"CRCFile"		"filesystem_stdio.vcxproj.vpc_crc"
+		"OutputFiles"
+		{
+			"0"		"filesystem_stdio.vcxproj"
+			"1"		"filesystem_stdio.vcxproj.filters"
+		}
+	}
+}

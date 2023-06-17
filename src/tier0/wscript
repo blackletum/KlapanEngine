@@ -51,6 +51,7 @@ def build(bld):
 		'stackstats.cpp',
 		'logging.cpp',
 		'perfstats.cpp',
+		'cputopology.cpp',
 		#'../tier1/pathmatch.cpp' # [$LINUXALL]
 	]
 	

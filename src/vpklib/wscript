@@ -8,7 +8,6 @@ top = '.'
 PROJECT_NAME = 'vpklib'
 
 def options(opt):
-	# stub
 	return
 
 def configure(conf):
@@ -16,16 +15,14 @@ def configure(conf):
 
 def build(bld):
 	source = [
-		'packedstore.cpp',
-		'../common/simplebitstring.cpp'
+		'packedstore.cpp'
 	]
 
 	includes = [
 		'.',
 		'../public',
 		'../public/tier0',
-		'../public/tier1',
-		'../common'
+		'../public/tier1'
 	]
 
 	defines = []

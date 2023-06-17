@@ -1001,7 +1001,7 @@ bool CThreadPool::Start( const ThreadPoolStartParams_t &startParams, const char 
 
 	if ( nThreads < 0 )
 	{
-		const CPUInformation &ci = *GetCPUInformation();
+		const CPUInformation &ci = GetCPUInformation();
 		if ( startParams.bIOThreads )
 		{
 			nThreads = ci.m_nLogicalProcessors;
@@ -1108,7 +1108,7 @@ void CThreadPool::Distribute( bool bDistribute, int *pAffinityTable )
 {
 	if ( bDistribute )
 	{
-		const CPUInformation &ci = *GetCPUInformation();
+		const CPUInformation &ci = GetCPUInformation();
 		int nHwThreadsPer = (( ci.m_bHT ) ? 2 : 1);
 		if ( ci.m_nLogicalProcessors > 1 )
 		{

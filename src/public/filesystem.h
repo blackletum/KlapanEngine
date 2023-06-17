@@ -500,6 +500,7 @@ public:
 // a named set of files.
 #define BASEFILESYSTEM_INTERFACE_VERSION		"VBaseFileSystem011"
 
+
 abstract_class IBaseFileSystem
 {
 public:
