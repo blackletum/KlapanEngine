@@ -179,11 +179,11 @@ bool ConvertImageFormatEx(
 	ImageFormat		targetFormat,
 	int				width, 
 	int				height,
-	bool			bSrgbGammaConvert )
+	VtfConsoleFormatType_t	targetConsole )
 {
 	// format conversion expects pc oriented data
 	// but, formats that are >8 bits per channels need to be element pre-swapped
-	ImageLoader::PreConvertSwapImageData( pSourceImage, sourceImageSize, sourceFormat );
+	ImageLoader::PreConvertSwapImageData( pSourceImage, sourceImageSize, sourceFormat, targetConsole );
 
 	bool bRetVal = ImageLoader::ConvertImageFormat( 
 				pSourceImage, 
@@ -198,174 +198,8 @@ bool ConvertImageFormatEx(
 	}
 
 	// convert to proper channel order for 360 d3dformats
-	ImageLoader::PostConvertSwapImageData( pTargetImage, targetImageSize, targetFormat ); 
-
-	// Convert colors from sRGB gamma space into 360 piecewise linear gamma space
-	if ( bSrgbGammaConvert == true )
-	{
-		if ( targetFormat == IMAGE_FORMAT_BGRA8888 || targetFormat == IMAGE_FORMAT_BGRX8888 )
-		{
-			//Msg( "   Converting 8888 texture from sRGB gamma to 360 PWL gamma *** %dx%d\n", width, height );
-			for ( int i = 0; i < ( targetImageSize / 4 ); i++ ) // targetImageSize is the raw data length in bytes
-			{
-				unsigned char *pRGB[3] = { NULL, NULL, NULL };
-
-				if ( IsPC() )
-				{
-					// pTargetImage is the raw image data
-					pRGB[0] = &( pTargetImage[ ( i * 4 ) + 1 ] ); // Red
-					pRGB[1] = &( pTargetImage[ ( i * 4 ) + 2 ] ); // Green
-					pRGB[2] = &( pTargetImage[ ( i * 4 ) + 3 ] ); // Blue
-				}
-				else // 360
-				{
-					// pTargetImage is the raw image data
-					pRGB[0] = &( pTargetImage[ ( i * 4 ) + 1 ] ); // Red
-					pRGB[1] = &( pTargetImage[ ( i * 4 ) + 2 ] ); // Green
-					pRGB[2] = &( pTargetImage[ ( i * 4 ) + 3 ] ); // Blue
-				}
-				
-				// Modify RGB data in place
-				for ( int j = 0; j < 3; j++ ) // For red, green, blue
-				{
-					float flSrgbGamma = float( *( pRGB[j] ) ) / 255.0f;
-					float fl360Gamma = SrgbGammaTo360Gamma( flSrgbGamma );
-
-					fl360Gamma = clamp( fl360Gamma, 0.0f, 1.0f );
-					*( pRGB[j] ) = ( unsigned char ) ( clamp( ( ( fl360Gamma * 255.0f ) + 0.5f ), 0.0f, 255.0f ) );
-				}
-			}
-		}
-		else if ( ( targetFormat == IMAGE_FORMAT_DXT1_ONEBITALPHA ) || ( targetFormat == IMAGE_FORMAT_DXT1 ) || ( targetFormat == IMAGE_FORMAT_DXT3 ) || ( targetFormat == IMAGE_FORMAT_DXT5 ) )
-		{
-			//Msg( "   Converting DXT texture from sRGB gamma to 360 PWL gamma *** %dx%d\n", width, height );
-			int nStrideBytes = 8;
-			int nOffsetBytes = 0;
-			if ( ( targetFormat == IMAGE_FORMAT_DXT3 ) || ( targetFormat == IMAGE_FORMAT_DXT5 ) )
-			{
-				nOffsetBytes = 8;
-				nStrideBytes = 16;
-			}
-
-			for ( int i = 0; i < ( targetImageSize / nStrideBytes ); i++ ) // For each color or color/alpha block
-			{
-				// Get 16bit 565 colors into an unsigned short
-				unsigned short n565Color0 = 0;
-				n565Color0 |= ( ( unsigned short )( unsigned char )( pTargetImage[ ( i * nStrideBytes ) + nOffsetBytes + 0 ] ) ) << 8;
-				n565Color0 |= ( ( unsigned short )( unsigned char )( pTargetImage[ ( i * nStrideBytes ) + nOffsetBytes + 1 ] ) );
-
-				unsigned short n565Color1 = 0;
-				n565Color1 |= ( ( unsigned short )( unsigned char )( pTargetImage[ ( i * nStrideBytes ) + nOffsetBytes + 2 ] ) ) << 8;
-				n565Color1 |= ( ( unsigned short )( unsigned char )( pTargetImage[ ( i * nStrideBytes ) + nOffsetBytes + 3 ] ) );
-
-				// Convert to 888
-				unsigned char v888Color0[3];
-				v888Color0[0] = ( ( ( n565Color0 >> 11 ) & 0x1f ) << 3 );
-				v888Color0[1] = ( ( ( n565Color0 >> 5 ) & 0x3f ) << 2 );
-				v888Color0[2] = ( ( n565Color0 & 0x1f ) << 3 );
-
-				// Since we have one bit less of red and blue, add some of the error back in
-				if ( v888Color0[0] != 0 ) // Don't mess with black pixels
-					v888Color0[0] |= 0x04; // Add 0.5 of the error
-				if ( v888Color0[2] != 0 ) // Don't mess with black pixels
-					v888Color0[2] |= 0x04; // Add 0.5 of the error
-
-				unsigned char v888Color1[3];
-				v888Color1[0] = ( ( ( n565Color1 >> 11 ) & 0x1f ) << 3 );
-				v888Color1[1] = ( ( ( n565Color1 >> 5 ) & 0x3f ) << 2 );
-				v888Color1[2] = ( ( n565Color1 & 0x1f ) << 3 );
-
-				// Since we have one bit less of red and blue, add some of the error back in
-				if ( v888Color1[0] != 0 ) // Don't mess with black pixels
-					v888Color1[0] |= 0x04; // Add 0.5 of the error
-				if ( v888Color1[2] != 0 ) // Don't mess with black pixels
-					v888Color1[2] |= 0x04; // Add 0.5 of the error
-
-				// Convert to float
-				float vFlColor0[3];
-				vFlColor0[0] = float( v888Color0[0] ) / 255.0f;
-				vFlColor0[1] = float( v888Color0[1] ) / 255.0f;
-				vFlColor0[2] = float( v888Color0[2] ) / 255.0f;
-
-				float vFlColor1[3];
-				vFlColor1[0] = float( v888Color1[0] ) / 255.0f;
-				vFlColor1[1] = float( v888Color1[1] ) / 255.0f;
-				vFlColor1[2] = float( v888Color1[2] ) / 255.0f;
-
-				// Modify float RGB data and write to output 888 colors
-				unsigned char v888Color0New[3];
-				unsigned char v888Color1New[3];
-				for ( int j = 0; j < 3; j++ ) // For red, green, blue
-				{
-					for ( int k = 0; k < 2; k++ ) // For color0 and color1
-					{
-						float *pFlValue = ( k == 0 ) ? &( vFlColor0[j] ) : &( vFlColor1[j] );
-						unsigned char *p8BitValue = ( k == 0 ) ? &( v888Color0New[j] ) : &( v888Color1New[j] );
-
-						float flSrgbGamma = *pFlValue;
-						float fl360Gamma = SrgbGammaTo360Gamma( flSrgbGamma );
-
-						fl360Gamma = clamp( fl360Gamma, 0.0f, 1.0f );
-						//*p8BitValue = ( unsigned char ) ( clamp( ( ( fl360Gamma * 255.0f ) + 0.5f ), 0.0f, 255.0f ) );
-						*p8BitValue = ( unsigned char ) ( clamp( ( ( fl360Gamma * 255.0f ) ), 0.0f, 255.0f ) );
-					}
-				}
-
-				// Convert back to 565
-				v888Color0New[0] &= 0xf8; // 5 bits
-				v888Color0New[1] &= 0xfc; // 6 bits
-				v888Color0New[2] &= 0xf8; // 5 bits
-				unsigned short n565Color0New = ( ( unsigned short )v888Color0New[0] << 8 ) | ( ( unsigned short )v888Color0New[1] << 3 ) | ( ( unsigned short )v888Color0New[2] >> 3 );
-
-				v888Color1New[0] &= 0xf8; // 5 bits
-				v888Color1New[1] &= 0xfc; // 6 bits
-				v888Color1New[2] &= 0xf8; // 5 bits
-				unsigned short n565Color1New = ( ( unsigned short )v888Color1New[0] << 8 ) | ( ( unsigned short )v888Color1New[1] << 3 ) | ( ( unsigned short )v888Color1New[2] >> 3 );
-
-				// If we're targeting DXT1, make sure we haven't made a non transparent color block transparent
-				if ( ( targetFormat == IMAGE_FORMAT_DXT1 ) || ( targetFormat == IMAGE_FORMAT_DXT1_ONEBITALPHA ) )
-				{
-					// If new block is transparent but old block wasn't
-					if ( ( n565Color0New <= n565Color1New ) && ( n565Color0 > n565Color1 ) )
-					{
-						if ( ( v888Color0New[0] == v888Color1New[0] ) && ( v888Color0[0] != v888Color1[0] ) )
-						{
-							if ( v888Color0New[0] == 0xf8 )
-								v888Color1New[0] -= 0x08;
-							else
-								v888Color0New[0] += 0x08;
-						}
-
-						if ( ( v888Color0New[1] == v888Color1New[1] ) && ( v888Color0[1] != v888Color1[1] ) )
-						{
-							if ( v888Color0New[1] == 0xfc )
-								v888Color1New[1] -= 0x04;
-							else
-								v888Color0New[1] += 0x04;
-						}
-
-						if ( ( v888Color0New[2] == v888Color1New[2] ) && ( v888Color0[2] != v888Color1[2] ) )
-						{
-							if ( v888Color0New[2] == 0xf8 )
-								v888Color1New[2] -= 0x08;
-							else
-								v888Color0New[2] += 0x08;
-						}
-
-						n565Color0New = ( ( unsigned short )v888Color0New[0] << 8 ) | ( ( unsigned short )v888Color0New[1] << 3 ) | ( ( unsigned short )v888Color0New[2] >> 3 );
-						n565Color1New = ( ( unsigned short )v888Color1New[0] << 8 ) | ( ( unsigned short )v888Color1New[1] << 3 ) | ( ( unsigned short )v888Color1New[2] >> 3 );
-					}
-				}
-
-				// Copy new colors back to color block
-				pTargetImage[ ( i * nStrideBytes ) + nOffsetBytes + 0 ] = ( unsigned char )( ( n565Color0New >> 8 ) & 0x00ff );
-				pTargetImage[ ( i * nStrideBytes ) + nOffsetBytes + 1 ] = ( unsigned char )( n565Color0New & 0x00ff );
-
-				pTargetImage[ ( i * nStrideBytes ) + nOffsetBytes + 2 ] = ( unsigned char )( ( n565Color1New >> 8 ) & 0x00ff );
-				pTargetImage[ ( i * nStrideBytes ) + nOffsetBytes + 3 ] = ( unsigned char )( n565Color1New & 0x00ff );
-			}
-		}
-	}
+	ImageLoader::PostConvertSwapImageData( pTargetImage, targetImageSize, targetFormat, targetConsole );
+	PostConvertSwizzleImageData( pTargetImage, targetImageSize, targetFormat, width, height, targetConsole );
 
 	return true;
 }

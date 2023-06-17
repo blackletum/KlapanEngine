@@ -748,7 +748,7 @@ int	 CHardwareConfig::GetFrameBufferColorDepth() const
 {
 	if ( !g_pShaderDevice )
 		return 0;
-	return ShaderUtil()->ImageFormatInfo( g_pShaderDevice->GetBackBufferFormat() ).m_NumBytes;
+	return ShaderUtil()->ImageFormatInfo( g_pShaderDevice->GetBackBufferFormat() ).m_nNumBytes;
 }
 
 int CHardwareConfig::GetSamplerCount() const

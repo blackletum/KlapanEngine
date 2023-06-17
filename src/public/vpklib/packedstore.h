@@ -10,11 +10,11 @@
 #pragma once
 #endif
 
-#include "tslist.h"
+
 #include <tier0/platform.h>
 #include <tier0/threadtools.h>
 #include <tier2/tier2.h>
-
+#include "tslist.h"
 #include "filesystem.h"
 #include "tier1/utlintrusivelist.h"
 #include "tier1/utlvector.h"

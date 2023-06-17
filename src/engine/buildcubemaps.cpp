@@ -40,7 +40,7 @@
 #include "tier0/icommandline.h"
 #include "dmxloader/dmxelement.h"
 #include "dmxloader/dmxloader.h"
-#include "bitmap/float_bm.h"
+#include "bitmap/floatbitmap.h"
 #include "tier2/tier2.h"
 #include "../utils/common/bsplib.h"
 #include "ibsppack.h"
@@ -95,7 +95,7 @@ void VTex_Unload( CSysModule *pModule )
 static void TakeCubemapSnapshot( const Vector &origin, const char *pFileNameBase, int screenBufSize,
 						 int tgaSize, bool bPFM )
 {
-	if ( IsX360() )
+	if ( IsGameConsole() )
 		return;
 
 	if ( g_LostVideoMemory )
@@ -157,17 +157,17 @@ static void TakeCubemapSnapshot( const Vector &origin, const char *pFileNameBase
 	// Clearing just the viewport doesn't seem to work properly.
 	nFlags |= VIEW_CLEAR_FULL_TARGET;
 	
-	static float angle0[6]={0,0,0,0,-90,90};
-	static float angle1[6]={0,180,90,270,0,0};
-	static CubeMapFaceIndex_t face_idx[6]={CUBEMAP_FACE_RIGHT,CUBEMAP_FACE_LEFT,
-										CUBEMAP_FACE_BACK,CUBEMAP_FACE_FRONT,
-										CUBEMAP_FACE_UP,CUBEMAP_FACE_DOWN};
-	static int engine_cubemap_idx_to_fbm_idx[6]={4,3,0,2,5,1};
+	static float angle0[6]={0, 0, 0, 0, - 90, 90};
+	static float angle1[6]={0, 180, 90, 270, 0, 0};
+	static CubeMapFaceIndex_t face_idx[6]={CUBEMAP_FACE_RIGHT, CUBEMAP_FACE_LEFT,
+										CUBEMAP_FACE_BACK, CUBEMAP_FACE_FRONT,
+										CUBEMAP_FACE_UP, CUBEMAP_FACE_DOWN};
+	static int engine_cubemap_idx_to_fbm_idx[6]={4, 3, 0, 2, 5, 1};
 
 	if (bPFM)
 	{
 		FloatCubeMap_t Envmap(tgaSize, tgaSize);
-		for(int side=0;side<6;side++)
+		for( int side = 0; side < 6; side++ )
 		{
 			view.angles[0] = angle0[side];
 			view.angles[1] = angle1[side];
@@ -177,18 +177,18 @@ static void TakeCubemapSnapshot( const Vector &origin, const char *pFileNameBase
 			view.origin = origin;
 			if (g_pMaterialSystemHardwareConfig->GetHDRType() == HDR_TYPE_INTEGER)
 			{
-				FloatBitMap_t &hdr_map=Envmap.face_maps[engine_cubemap_idx_to_fbm_idx[side]];
-				hdr_map.Clear(0,0,0,1);
+				FloatBitMap_t &hdr_map = Envmap.face_maps[engine_cubemap_idx_to_fbm_idx[side]];
+				hdr_map.Clear( 0, 0, 0, 1 );
 				// we are going to need to render multiple exposures
-				float exposure=16.0;
-				bool bOverExposedTexels=true;
-				while( bOverExposedTexels && (exposure>0.05))
+				float exposure = 16.0;
+				bool bOverExposedTexels = true;
+				while( bOverExposedTexels && ( exposure > 0.05 ))
 				{
 					mat_force_tonemap_scale.SetValue( exposure );
 					g_ClientDLL->RenderView( view, nFlags, 0 );
-					uint8 *pImage = new uint8[ screenBufSize * screenBufSize * 4 ];
-					uint8 *pImage1 = new uint8[ tgaSize * tgaSize * 4 ];
-					
+					uint8 * pImage = new uint8[ screenBufSize * screenBufSize * 4 ];
+					uint8 * pImage1 = new uint8[ tgaSize * tgaSize * 4 ];
+
 					// Get Bits from the material system
 					pRenderContext->ReadPixels( 0, 0, screenBufSize, screenBufSize,
 												 pImage, IMAGE_FORMAT_RGBA8888 );
@@ -203,31 +203,31 @@ static void TakeCubemapSnapshot( const Vector &origin, const char *pFileNameBase
 					info.m_flSrcGamma = 1.0f;
 					info.m_flDestGamma = 1.0f;
 
-					if( !ImageLoader::ResampleRGBA8888( info ) )
+					if( ! ImageLoader::ResampleRGBA8888( info ) )
 					{
 						Sys_Error( "Can't resample\n" );
 					}
-					FloatBitMap_t ldr_map(tgaSize,tgaSize);
-					for(int x1=0;x1<tgaSize;x1++)
-						for(int y1=0;y1<tgaSize;y1++)
-							for(int c=0;c<3;c++)
-								ldr_map.Pixel(x1,y1,c)=pImage1[c+4*(x1+tgaSize*y1)]*(1/255.0);
+					FloatBitMap_t ldr_map( tgaSize, tgaSize );
+					for( int x1 = 0; x1 < tgaSize; x1++ )
+						for( int y1 = 0; y1 < tgaSize; y1++ )
+							for( int c = 0; c < 3; c++ )
+								ldr_map.Pixel( x1, y1, 0, c ) = pImage1[c + 4 * ( x1 + tgaSize * y1 )]* ( 1 / 255.0 );
 					delete[] pImage;
 					delete[] pImage1;
-					ldr_map.RaiseToPower(2.2);				// gamma to linear
-					float scale=1.0/exposure;
-					bOverExposedTexels=false;
-					for(int x=0;x<hdr_map.Width;x++)
-						for(int y=0;y<hdr_map.Height;y++)
-							for(int c=0;c<3;c++)
+					ldr_map.RaiseToPower( 2.2 );				// gamma to linear
+					float scale = 1.0 / exposure;
+					bOverExposedTexels = false;
+					for( int x = 0; x < hdr_map.NumCols(); x++ )
+						for( int y = 0; y < hdr_map.NumRows(); y++ )
+							for( int c = 0; c < 3; c++ )
 							{
-								float texel=ldr_map.Pixel(x,y,c);
-								if (texel>0.98)
-									bOverExposedTexels=true;
-								texel*=scale;
-								hdr_map.Pixel(x,y,c)=MAX(hdr_map.Pixel(x,y,c),texel);
+								float texel = ldr_map.Pixel( x, y, 0, c );
+								if ( texel > 0.98 )
+									bOverExposedTexels = true;
+								texel *= scale;
+								hdr_map.Pixel( x, y, 0, c ) = MAX( hdr_map.Pixel( x, y, 0, c ), texel );
 							}
-					exposure*=0.75;
+					exposure *= 0.75;
 					materials->SwapBuffers();
 				}
 				mat_force_tonemap_scale.SetValue( 0.0f );

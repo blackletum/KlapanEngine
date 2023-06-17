@@ -17,7 +17,7 @@
 
 // NOTE: This must be the last file included!!!
 #include "tier0/memdbgon.h"
-#include "bitmap/float_bm.h"
+#include "bitmap/floatbitmap.h"
 
 static ConVar mat_lightmap_pfms( "mat_lightmap_pfms", "0", FCVAR_MATERIAL_SYSTEM_THREAD, "Outputs .pfm files containing lightmap data for each lightmap page when a level exits." ); // Write PFM files for each lightmap page in the game directory when exiting a level 
 
@@ -827,7 +827,7 @@ void CMatLightmaps::BumpedLightmapBitsToPixelWriter_LDR( float* pFloatImage, flo
 				pixelData.Green = color[0][1];                  
 				pixelData.Blue = color[0][2];
 				pixelData.Alpha = alpha;
-				pfmOut->WritePixelRGBAF( pOffsetIntoLightmapPage[0] + s, pOffsetIntoLightmapPage[1] + t, pixelData);
+				pfmOut->WritePixelRGBAF( pOffsetIntoLightmapPage[0] + s, pOffsetIntoLightmapPage[1] + t, 0, pixelData);
 			}
 		}
 
@@ -1469,7 +1469,7 @@ void CMatLightmaps::BumpedLightmapBitsToPixelWriter_HDRI( float* RESTRICT pFloat
 					pixelData.Green = color[0][1];                  
 					pixelData.Blue = color[0][2];
 					pixelData.Alpha = alpha;
-					pfmOut->WritePixelRGBAF(pOffsetIntoLightmapPage[0] + s, pOffsetIntoLightmapPage[1] + t, pixelData);
+					pfmOut->WritePixelRGBAF(pOffsetIntoLightmapPage[0] + s, pOffsetIntoLightmapPage[1] + t, 0, pixelData);
 				}
 			}
 		}
@@ -1594,7 +1594,7 @@ void CMatLightmaps::LightmapBitsToPixelWriter_LDR( float* pFloatImage, int pLigh
 				pixelData.Green = color[1];                  
 				pixelData.Blue = color[2];
 				pixelData.Alpha = color[3];
-				pfmOut->WritePixelRGBAF( pOffsetIntoLightmapPage[0] + s, pOffsetIntoLightmapPage[1] + t, pixelData );
+				pfmOut->WritePixelRGBAF( pOffsetIntoLightmapPage[0] + s, pOffsetIntoLightmapPage[1] + t, 0, pixelData );
 			}
 		}
 	}
@@ -1711,7 +1711,7 @@ void CMatLightmaps::LightmapBitsToPixelWriter_HDRI( float* RESTRICT pFloatImage,
 					pixelData.Green = pSrc[1];                  
 					pixelData.Blue = pSrc[2];
 					pixelData.Alpha = pSrc[3];
-					pfmOut->WritePixelRGBAF( pOffsetIntoLightmapPage[0] + s, pOffsetIntoLightmapPage[1] + t, pixelData );
+					pfmOut->WritePixelRGBAF( pOffsetIntoLightmapPage[0] + s, pOffsetIntoLightmapPage[1] + t, 0, pixelData );
 				}				
 			}
 		}

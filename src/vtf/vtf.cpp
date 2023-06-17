@@ -1999,7 +1999,7 @@ void CVTFTexture::ConvertImageFormat( ImageFormat fmt, bool bNormalToDUDV )
 
 	if ( !ImageLoader::IsCompressed( fmt ) )
 	{
-		int nAlphaBits = ImageLoader::ImageFormatInfo( fmt ).m_NumAlphaBits;
+		int nAlphaBits = ImageLoader::ImageFormatInfo( fmt ).m_nNumAlphaBits;
 		if ( nAlphaBits > 1 )
 		{
 			m_nFlags |= TEXTUREFLAGS_EIGHTBITALPHA;

@@ -8,7 +8,6 @@ top = '.'
 PROJECT_NAME = 'bitmap'
 
 def options(opt):
-	# stub
 	return
 
 def configure(conf):
@@ -16,25 +15,25 @@ def configure(conf):
 
 def build(bld):
 	source = [
-		'ImageByteSwap.cpp',
+		'bitmap.cpp',
 		'colorconversion.cpp',
-		'float_bm.cpp',
-		'float_bm2.cpp',
-		'float_bm3.cpp',
-		'float_bm_bilateral_filter.cpp',
-		'float_cube.cpp',
+		'floatbitmap.cpp',
+		'floatbitmap2.cpp',
+		'floatbitmap3.cpp',
+		'floatbitmap_bilateralfilter.cpp',
+		'floatcubemap.cpp',
 		'imageformat.cpp',
 		'psd.cpp',
+		'psheet.cpp',
 		'resample.cpp',
 		'tgaloader.cpp',
-		'tgawriter.cpp',
-		'bitmap.cpp',
-            'psheet.cpp'
+		'texturepacker.cpp',
+		'tgawriter.cpp'
 	]
-	
+
 	if bld.env.DEST_OS == 'win32':
 		source += [
-			'float_bm4.cpp'
+			'floatbitmap4.cpp'
 		]
 
 	includes = [
@@ -42,15 +41,12 @@ def build(bld):
 		'../public',
 		'../public/tier0',
 		'../public/tier1',
-		'../thirdparty/stb'
+		'../public/bitmap'
 	]
 
 	defines = []
 
-	libs = []
-	
-	#if bld.env.DEST_OS == 'win32':
-	libs += ['NVTC', 'ATI_COMPRESS_MT_VC10']
+	libs = ['bitmap_byteswap']
 
 	bld.stlib(
 		source   = source,

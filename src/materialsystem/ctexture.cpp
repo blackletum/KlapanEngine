@@ -16,7 +16,7 @@
 #include <shellapi.h>
 #pragma comment ( lib, "shell32"  )
 #endif
-
+#include "../vtf/cvtf.h"
 #include "materialsystem_global.h"
 #include "shaderapi/ishaderapi.h"
 #include "itextureinternal.h"
@@ -1729,11 +1729,11 @@ void CTexture::InitRenderTarget(
 	m_nOriginalRTWidth = w;
 	m_nOriginalRTHeight = h;
 
-	if ( ImageLoader::ImageFormatInfo(fmt).m_NumAlphaBits > 1 )
+	if ( ImageLoader::ImageFormatInfo(fmt).m_nNumAlphaBits > 1 )
 	{
 		nFlags  |= TEXTUREFLAGS_EIGHTBITALPHA;
 	}
-	else if ( ImageLoader::ImageFormatInfo(fmt).m_NumAlphaBits == 1 )
+	else if ( ImageLoader::ImageFormatInfo(fmt).m_nNumAlphaBits == 1 )
 	{
 		nFlags  |= TEXTUREFLAGS_ONEBITALPHA;
 	}
@@ -1821,7 +1821,7 @@ void CTexture::InitProceduralTexture( const char *pTextureName, const char *pTex
 
 	// Insert required flags
 	nFlags |= TEXTUREFLAGS_PROCEDURAL;
-	int nAlphaBits = ImageLoader::ImageFormatInfo(fmt).m_NumAlphaBits;
+	int nAlphaBits = ImageLoader::ImageFormatInfo(fmt).m_nNumAlphaBits;
 	if (nAlphaBits > 1)
 	{
 		nFlags |= TEXTUREFLAGS_EIGHTBITALPHA;
@@ -3645,12 +3645,9 @@ void CTexture::WriteDataToShaderAPITexture( int nFrameCount, int nFaceCount, int
 
 bool CTexture::IsDepthTextureFormat( ImageFormat fmt )
 {
-	return ( ( m_ImageFormat == IMAGE_FORMAT_NV_DST16  ) ||
-			 ( m_ImageFormat == IMAGE_FORMAT_NV_DST24  ) ||
-			 ( m_ImageFormat == IMAGE_FORMAT_NV_INTZ   ) ||
-			 ( m_ImageFormat == IMAGE_FORMAT_NV_RAWZ   ) ||
-			 ( m_ImageFormat == IMAGE_FORMAT_ATI_DST16 ) ||
-			 ( m_ImageFormat == IMAGE_FORMAT_ATI_DST24 ) );
+	return ( ( m_ImageFormat == IMAGE_FORMAT_D16_SHADOW  ) || 
+			 ( m_ImageFormat == IMAGE_FORMAT_D24X8_SHADOW ) ||
+			 ( m_ImageFormat == IMAGE_FORMAT_D24S8 ) );
 }
 
 //-----------------------------------------------------------------------------
