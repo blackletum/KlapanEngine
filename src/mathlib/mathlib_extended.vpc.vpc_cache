@@ -1,0 +1,21 @@
+"vpc_cache"
+{
+	"CacheVersion"		"1"
+	"linux64"
+	{
+		"CRCFile"		"mathlib_extended_linux64.mak.vpc_crc"
+		"OutputFiles"
+		{
+			"0"		"mathlib_extended_linux64.mak"
+		}
+	}
+	"win32"
+	{
+		"CRCFile"		"mathlib_extended.vcxproj.vpc_crc"
+		"OutputFiles"
+		{
+			"0"		"mathlib_extended.vcxproj"
+			"1"		"mathlib_extended.vcxproj.filters"
+		}
+	}
+}

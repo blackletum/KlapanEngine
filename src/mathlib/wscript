@@ -1,0 +1,77 @@
+#! /usr/bin/env python
+# encoding: utf-8
+
+from waflib import Utils
+import os
+
+top = '.'
+PROJECT_NAME = 'mathlib'
+
+def options(opt):
+	return
+
+def configure(conf):
+	conf.define( 'MATHLIB_LIB', 1 )
+
+def build(bld):
+	source = [
+		'almostequal.cpp',
+		'anorms.cpp',
+		'box_buoyancy.cpp',
+		'bumpvects.cpp',
+		'camera.cpp',
+		'capsule.cpp',
+		'cholesky.cpp',
+		'color_conversion.cpp',
+		'eigen.cpp',
+		'expressioncalculator.cpp',
+		'halton.cpp',
+		'IceKey.cpp',
+		'imagequant.cpp',
+		'kdop.cpp',
+		'lightdesc.cpp',
+		'mathlib_base.cpp',
+		'planefit.cpp',
+		'polygon.cpp',
+		'polyhedron.cpp',
+		'powsse.cpp',
+		'quantize.cpp',
+		'randsse.cpp',
+		'simdvectormatrix.cpp',
+		'simplex.cpp',
+		'sparse_convolution_noise.cpp',
+		'sphere.cpp',
+		'spherical.cpp',
+		'sse.cpp',	# [$WINDOWS||$POSIX]
+		'sseconst.cpp',
+		'ssenoise.cpp',
+		'transform.cpp',
+		'vmatrix.cpp',
+		'volumeculler.cpp',
+	]
+
+	includes = [
+		'.',
+		'../common',
+		'../public',
+		'../public/tier0',
+		'../public/tier1',
+		'../public/mathlib'
+	]
+
+	defines = []
+
+	libs = []
+
+	bld.stlib(
+		source   = source,
+		target   = PROJECT_NAME,
+		name     = PROJECT_NAME,
+		features = 'c cxx',
+		includes = includes,
+		defines  = defines,
+		use      = libs,
+		subsystem = bld.env.MSVC_SUBSYSTEM,
+		idx      = bld.get_taskgen_count()
+	)
+
