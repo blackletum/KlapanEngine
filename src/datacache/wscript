@@ -8,21 +8,24 @@ top = '.'
 PROJECT_NAME = 'datacache'
 
 def options(opt):
-	# stub
 	return
 
 def configure(conf):
+	conf.define( "MDLCACHE_DLL_EXPORT", 1 )
 	return
 
 def build(bld):
 	source = [
 		'datacache.cpp',
 		'mdlcache.cpp',
+		#'mdlcombine.cpp',
+		#'vtfcombine.cpp',
 		'resourceaccesscontrol.cpp',
-            'precachesystem.cpp',
+		'precachesystem.cpp',
 		'../public/studio.cpp',
 		'../public/studio_virtualmodel.cpp',
 		'../common/studiobyteswap.cpp',
+		'../utils/common/datalinker.cpp',
 		'../public/tier0/memoverride.cpp'
 	]
 
@@ -36,7 +39,7 @@ def build(bld):
 
 	defines = []
 
-	libs = ['tier0','tier1','tier2','tier3','interfaces']
+	libs = ['tier0','tier1','tier2','tier3','mathlib','interfaces','vstdlib']
 
 	if bld.env.DEST_OS == 'android':
 		libs += ['ANDROID_SUPPORT']

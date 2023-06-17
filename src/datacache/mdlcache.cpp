@@ -2235,9 +2235,11 @@ studiohdr_t *CMDLCache::GetStudioHdr( MDLHandle_t handle )
 
 		CMDLCacheCriticalSection cacheCriticalSection( this );
 
+		static ConVarRef developer( "developer" );
+
 		// load the file
 		const char *pModelName = GetActualModelName( handle );
-		if ( developer.GetInt() > 1 )
+		if ( developer.IsValid() && developer.GetInt() > 1 )
 		{
 			DevMsg( "Loading %s\n", pModelName );
 		}
@@ -2654,6 +2656,8 @@ const char *CMDLCache::GetVTXExtension()
 bool CMDLCache::VerifyHeaders( studiohdr_t *pStudioHdr )
 {
 	VPROF( "CMDLCache::VerifyHeaders" );
+
+	static ConVarRef developer( "developer" );
 
 	if ( developer.GetInt() < 2 )
 	{
