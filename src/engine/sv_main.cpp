@@ -1402,7 +1402,7 @@ bool CGameServer::FinishCertificateCheck( netadr_t &adr, int nAuthProtocol, cons
 	case PROTOCOL_HASHEDCDKEY:
 		if ( AllowDebugDedicatedServerOutsideSteam() )
 			return true;
-
+/*
 		if ( !Host_IsSinglePlayerGame() || sv.IsDedicated()) // PROTOCOL_HASHEDCDKEY isn't allowed for multiplayer servers
 		{
 			RejectConnection( adr, clientChallenge, "#GameUI_ServerCDKeyAuthInvalid" );
@@ -1414,7 +1414,7 @@ bool CGameServer::FinishCertificateCheck( netadr_t &adr, int nAuthProtocol, cons
 			RejectConnection( adr, clientChallenge, "#GameUI_ServerInvalidCDKey" );
 			return false;
 		}
-
+*/
 		int nHashCount = 0;
 
 		// Now make sure that this hash isn't "overused"
