@@ -68,6 +68,8 @@
 extern int r_surfacevisframe;
 extern IStudioRender *g_pStudioRender;
 
+#define SHADOW_BACKFACE_EPSILON	0.01f
+
 
 #define BACKFACE_EPSILON	0.01f
 
@@ -1417,7 +1419,7 @@ void CShadowMgr::ApplyShadowToDisplacement( ShadowBuildInfo_t& build, IDispInfo 
 	}
 	else
 	{
-		if( R_CullBox( bbMin, bbMax, GetFlashlightFrustum( build.m_Shadow ) ) )
+		if( GetFlashlightFrustum( build.m_Shadow ).CullBox( bbMin, bbMax ) )
 			return;
 	}
 
@@ -1548,7 +1550,10 @@ void DrawFrustum( Frustum_t &frustum )
 	{
 		Vector points[maxPoints];
 		Vector points2[maxPoints];
-		int numPoints = PolyFromPlane( points, frustum.GetPlane( i )->normal, frustum.GetPlane( i )->dist );
+		Vector normal;
+		float dist;
+		frustum.GetPlane( i, &normal, &dist );
+		int numPoints = PolyFromPlane( points, normal, dist );
 		Assert( numPoints <= maxPoints );
 		Vector *in, *out;
 		in = points;
@@ -1560,7 +1565,8 @@ void DrawFrustum( Frustum_t &frustum )
 			{
 				continue;
 			}
-			numPoints = ClipPolyToPlane( in, numPoints, out, frustum.GetPlane( j )->normal, frustum.GetPlane( j )->dist );
+			frustum.GetPlane( j, &normal, &dist );
+			numPoints = ClipPolyToPlane( in, numPoints, out, normal, dist );
 			Assert( numPoints <= maxPoints );
 			V_swap( in, out );
 		}
@@ -1666,7 +1672,7 @@ void CShadowMgr::ApplyFlashlightToLeaf( const Shadow_t &shadow, mleaf_t* pLeaf, 
 	VectorSubtract( pLeaf->m_vecCenter, pLeaf->m_vecHalfDiagonal, leafMins );
 
 	// The flashlight frustum didn't intersect the bounding box for this leaf!  Get outta here!
-	if( R_CullBox( leafMins, leafMaxs, GetFlashlightFrustum( pBuild->m_Shadow ) ) )
+	if(  GetFlashlightFrustum( pBuild->m_Shadow ).CullBox( leafMins, leafMaxs ) )
 		return;
 
 	// Iterate over all surfaces in the leaf, check for backfacing
@@ -1716,14 +1722,14 @@ void CShadowMgr::ApplyFlashlightToLeaf( const Shadow_t &shadow, mleaf_t* pLeaf, 
 		{
 			if ( (MSurf_Flags( surfID ) & SURFDRAW_NOCULL) == 0 )
 			{
-				if ( DotProduct(surfPlane.normal, lookdir) < BACKFACE_EPSILON )
+				if ( DotProduct(surfPlane.normal, lookdir) < SHADOW_BACKFACE_EPSILON )
 					continue;
 			}
 			else
 			{
 				// Avoid edge-on shadows regardless.
 				float dot = DotProduct(surfPlane.normal, lookdir);
-				if (fabs(dot) < BACKFACE_EPSILON)
+				if (fabs(dot) < SHADOW_BACKFACE_EPSILON)
 				continue;
 			}
 		}
@@ -2915,7 +2921,7 @@ bool ScreenSpaceRectFromPoints( IMatRenderContext *pRenderContext, Vector vClipp
 static ConVar r_flashlightclip("r_flashlightclip", "0", FCVAR_CHEAT );
 static ConVar r_flashlightdrawclip("r_flashlightdrawclip", "0", FCVAR_CHEAT );
 static ConVar r_flashlightscissor( "r_flashlightscissor", "1", 0 );
-
+/*
 void ExtractFrustumPlanes( Frustum frustumPlanes, float flPlaneEpsilon )
 {
 	const CViewSetup &view = g_EngineRenderer->ViewGetCurrent();
@@ -2938,7 +2944,7 @@ void ExtractFrustumPlanes( Frustum frustumPlanes, float flPlaneEpsilon )
 		frustumPlanes[i].m_Dist = frustum.GetPlane(i)->dist;
 	}
 }
-
+*/
 void ConstructNearAndFarPolygons( Vector *pVecNearPlane, Vector *pVecFarPlane, float flPlaneEpsilon )
 {
 	const CViewSetup &view = g_EngineRenderer->ViewGetCurrent();
@@ -3126,13 +3132,18 @@ void CShadowMgr::SetStencilAndScissor( IMatRenderContext *pRenderContext, Flashl
 	}
 
 	// Express near and far planes of View frustum in world space
-	Frustum frustumPlanes;
+	Vector vNearNormal, vFarNormal;
+	float flNearDist, flFarDist;
 	const float flPlaneEpsilon = 0.4f;
-	ExtractFrustumPlanes( frustumPlanes, flPlaneEpsilon );
-	Vector vNearNormal = frustumPlanes[FRUSTUM_NEARZ].m_Normal;
-	Vector vFarNormal  = frustumPlanes[FRUSTUM_FARZ].m_Normal;
-	float flNearDist   = frustumPlanes[FRUSTUM_NEARZ].m_Dist;
-	float flFarDist    = frustumPlanes[FRUSTUM_FARZ].m_Dist;
+
+	const CViewSetup &view = g_EngineRenderer->ViewGetCurrent();
+	Vector vForward;
+	AngleVectors( view.angles, &vForward, NULL, NULL );
+	float flIntercept = DotProduct( view.origin, vForward );
+	vFarNormal = -vForward;
+	vNearNormal = vForward;
+	flNearDist = (view.zNear + flPlaneEpsilon) + flIntercept;
+	flFarDist = -(view.zFar - flPlaneEpsilon + flIntercept);
 
 	Vector	vTempFace[5];
 	Vector	vClippedFace[6];

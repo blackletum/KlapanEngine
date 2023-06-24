@@ -92,26 +92,7 @@ enum
 };
 
 extern int SignbitsForPlane( cplane_t *out );
-
-class Frustum_t
-{
-public:
-	void SetPlane(int i, int nType, const Vector& vecNormal, float dist)
-	{
-		m_Plane[i].normal = vecNormal;
-		m_Plane[i].dist = dist;
-		m_Plane[i].type = nType;
-		m_Plane[i].signbits = SignbitsForPlane(&m_Plane[i]);
-		m_AbsNormal[i].Init(fabs(vecNormal.x), fabs(vecNormal.y), fabs(vecNormal.z));
-	}
-
-	inline const cplane_t* GetPlane(int i) const { return &m_Plane[i]; }
-	inline const Vector& GetAbsNormal(int i) const { return m_AbsNormal[i]; }
-
-private:
-	cplane_t	m_Plane[FRUSTUM_NUMPLANES];
-	Vector		m_AbsNormal[FRUSTUM_NUMPLANES];
-};
+class Frustum_t;
 
 // Computes Y fov from an X fov and a screen aspect ratio + X from Y
 float CalcFovY( float flFovX, float flScreenAspect );
@@ -119,13 +100,13 @@ float CalcFovX( float flFovY, float flScreenAspect );
 
 // Generate a frustum based on perspective view parameters
 // NOTE: FOV is specified in degrees, as the *full* view angle (not half-angle)
-void GeneratePerspectiveFrustum(const Vector& origin, const QAngle& angles, float flZNear, float flZFar, float flFovX, float flAspectRatio, Frustum_t& frustum);
-void GeneratePerspectiveFrustum(const Vector& origin, const Vector& forward, const Vector& right, const Vector& up, float flZNear, float flZFar, float flFovX, float flFovY, Frustum_t& frustum);
-
+class VPlane;
+void GeneratePerspectiveFrustum( const Vector& origin, const QAngle &angles, float flZNear, float flZFar, float flFovX, float flAspectRatio, Frustum_t &frustum );
+void GeneratePerspectiveFrustum( const Vector& origin, const Vector &forward, const Vector &right, const Vector &up, float flZNear, float flZFar, float flFovX, float flFovY, VPlane *pPlanesOut );
 // Cull the world-space bounding box to the specified frustum.
-bool R_CullBox(const Vector& mins, const Vector& maxs, const Frustum_t& frustum);
-bool R_CullBoxSkipNear(const Vector& mins, const Vector& maxs, const Frustum_t& frustum);
-
+// bool R_CullBox( const Vector& mins, const Vector& maxs, const Frustum_t &frustum );
+// bool R_CullBoxSkipNear( const Vector& mins, const Vector& maxs, const Frustum_t &frustum );
+void GenerateOrthoFrustum( const Vector &origin, const Vector &forward, const Vector &right, const Vector &up, float flLeft, float flRight, float flBottom, float flTop, float flZNear, float flZFar, VPlane *pPlanesOut );
 
 class CTransform;
 class matrix3x4a_t;
@@ -551,7 +532,7 @@ void inline SinCos( float radians, float * RESTRICT sine, float * RESTRICT cosin
 		fstp DWORD PTR [edx]
 		fstp DWORD PTR [eax]
 	}
-#elif defined( GNUC ) && !defined( __e2k__ )
+#elif defined( GNUC ) && !defined( __e2k__ ) && !defined( PLATFORM_ARM )
     //lwss - remove 'register' keyword
 	//register double __cosr, __sinr;
 	double __cosr, __sinr;
@@ -1369,14 +1350,14 @@ inline void DecomposeRotation( const matrix3x4_t &mat, Vector &out )
 }
 */
 
-inline int BoxOnPlaneSide(const Vector& emins, const Vector& emaxs, const cplane_t* plane)
+inline int BoxOnPlaneSide (const Vector& emins, const Vector& emaxs, const cplane_t *plane )
 {
-	return BoxOnPlaneSide(&emins.x, &emaxs.x, plane);
+	return BoxOnPlaneSide( &emins.x, &emaxs.x, plane );
 }
 
 inline void VectorFill(Vector& a, float b)
 {
-	a[0] = a[1] = a[2] = b;
+	a[0]=a[1]=a[2]=b;
 }
 
 inline void VectorNegate(Vector& a)
@@ -1388,7 +1369,7 @@ inline void VectorNegate(Vector& a)
 
 inline vec_t VectorAvg(Vector& a)
 {
-	return (a[0] + a[1] + a[2]) / 3;
+	return ( a[0] + a[1] + a[2] ) / 3;
 }
 
 //-----------------------------------------------------------------------------
@@ -1701,7 +1682,7 @@ FORCEINLINE int RoundFloatToInt(float f)
 		fld f
 		fistp nResult
 	}
-#elif defined( GNUC ) && !defined( __e2k__ )
+#elif defined( GNUC ) && !defined( __e2k__ ) && !defined( PLATFORM_ARM )
 	__asm __volatile__ (
 		"fistpl %0;": "=m" (nResult): "t" (f) : "st"
 	);
@@ -1748,7 +1729,7 @@ FORCEINLINE unsigned char RoundFloatToByte(float f)
 		fld f
 		fistp nResult
 	}
-#elif defined( GNUC ) && !defined( __e2k__ )
+#elif defined( GNUC ) && !defined( __e2k__ ) && !defined( PLATFORM_ARM )
 	__asm __volatile__ (
 		"fistpl %0;": "=m" (nResult): "t" (f) : "st"
 	);
@@ -1795,7 +1776,7 @@ FORCEINLINE unsigned long RoundFloatToUnsignedLong(float f)
 		fistp       qword ptr nResult
 	}
 	return *((unsigned long*)nResult);
-#elif defined( COMPILER_GCC ) && !defined( __e2k__ )
+#elif defined( COMPILER_GCC ) && !defined( __e2k__ ) && !defined( PLATFORM_ARM )
 	unsigned char nResult[8];
 	__asm __volatile__ (
 		"fistpl %0;": "=m" (nResult): "t" (f) : "st"
@@ -1905,21 +1886,6 @@ FORCEINLINE unsigned char FastFToC( float c )
 	return ((unsigned char*)&dc)[3];
 #else
 	return *(unsigned char*)&dc;
-#endif
-}
-
-//-----------------------------------------------------------------------------
-// Fast conversion from float to integer with magnitude less than 2**22
-//-----------------------------------------------------------------------------
-FORCEINLINE int FastFloatToSmallInt(float c)
-{
-#if defined( __i386__ )
-	// IEEE float bit manipulation works for values between [-1<<22, 1<<22)
-	union { float f; int i; } convert = { c + (float)(3 << 22) };
-	return (convert.i & ((1 << 23) - 1)) - (1 << 22);
-#else
-	// consoles CPUs suffer from load-hit-store penalty
-	return Float2Int(c);
 #endif
 }
 
@@ -2369,7 +2335,7 @@ float CalcDistanceToLineSegment2D( Vector2D const &P, Vector2D const &vLineA, Ve
 float CalcDistanceSqrToLineSegment2D( Vector2D const &P, Vector2D const &vLineA, Vector2D const &vLineB, float *t=0 );
 
 // Init the mathlib
-void MathLib_Init( float gamma = 2.2f, float texGamma = 2.2f, float brightness = 0.0f, int overbright = 2.0f, bool bAllow3DNow = true, bool bAllowSSE = true, bool bAllowSSE2 = true, bool bAllowMMX = true );
+void MathLib_Init( float gamma = 2.2f, float texGamma = 2.2f, float brightness = 0.0f, int overbright = 2.0f, bool bAllowSSE = true, bool bAllowSSE2 = true, bool bAllowMMX = true );
 bool MathLib_MMXEnabled( void );
 bool MathLib_SSEEnabled( void );
 bool MathLib_SSE2Enabled( void );

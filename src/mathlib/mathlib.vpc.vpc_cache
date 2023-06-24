@@ -9,13 +9,4 @@
 			"0"		"mathlib_linux64.mak"
 		}
 	}
-	"win32"
-	{
-		"CRCFile"		"mathlib.vcxproj.vpc_crc"
-		"OutputFiles"
-		{
-			"0"		"mathlib.vcxproj"
-			"1"		"mathlib.vcxproj.filters"
-		}
-	}
 }

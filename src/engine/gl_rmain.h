@@ -21,12 +21,9 @@ extern Frustum_t g_Frustum;
 // Cull to the full screen frustum.
 inline bool R_CullBox( const Vector& mins, const Vector& maxs )
 {
-	return R_CullBox( mins, maxs, g_Frustum );
+	return g_Frustum.CullBox( mins, maxs );
 }
-inline bool R_CullBoxSkipNear( const Vector& mins, const Vector& maxs )
-{
-	return R_CullBoxSkipNear( mins, maxs, g_Frustum );
-}
+
 
 // Draw a rectangle in screenspace. The screen window is (-1,-1) to (1,1).
 void R_DrawScreenRect( float left, float top, float right, float bottom );

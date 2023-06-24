@@ -1902,5 +1902,19 @@ extern "C" int V_tier0_stricmp(const char *s1, const char *s2 );
 #define strcmpi(s1,s2) V_tier0_stricmp( s1, s2 )
 #endif
 
+#define IS_LOCAL_PLAYER_RESOLVABLE true
+#define SET_LOCAL_PLAYER_RESOLVABLE( a, b, c ) true
+#define SET_ACTIVE_SPLIT_SCREEN_PLAYER_SLOT( x )
+
+#define ACTIVE_SPLITSCREEN_PLAYER_GUARD( slot )
+#define FORCE_DEFAULT_SPLITSCREEN_PLAYER_GUARD
+
+#define FOR_EACH_VALID_SPLITSCREEN_PLAYER( iteratorName ) for ( int iteratorName = 0; iteratorName == 0; ++iteratorName )
+
+#define ASSERT_LOCAL_PLAYER_RESOLVABLE()
+#define GET_ACTIVE_SPLITSCREEN_SLOT() ( 0 )
+#define GET_NUM_SPLIT_SCREEN_PLAYERS() 1
+#define IS_VALID_SPLIT_SCREEN_SLOT( i ) ( ( i ) == 0 )
+
 
 #endif /* PLATFORM_H */

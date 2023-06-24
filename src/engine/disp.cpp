@@ -489,18 +489,13 @@ bool DispInfoRenderDebugModes()
 
 bool CDispInfo::Render( CGroupMesh *pGroup, bool bAllowDebugModes )
 {
-#ifndef SWDS
+#ifndef DEDICATED
 	if( !m_pMesh )
 	{
 		Assert( !"CDispInfo::Render: m_pMesh == NULL" );
 		return false;
 	}
 
-	// Trivial reject?
-	if( R_CullBox(m_BBoxMin, m_BBoxMax, g_Frustum) )
-		return false; 
-
-	bool bNormalRender = true;
 	if ( bAllowDebugModes )
 	{
 		CMatRenderContextPtr pRenderContext( materials );
@@ -508,9 +503,18 @@ bool CDispInfo::Render( CGroupMesh *pGroup, bool bAllowDebugModes )
 		// Wireframe? 
 		if( ShouldDrawInWireFrameMode() )
 		{
-			pRenderContext->Bind( g_materialWireframe );
+			// BUGBUG: The draw order for this is wrong - we need to write Z here or this won't show up
+			// BUGBUG: Move this wireframe draw to the end of the scene instead of during normal disp draw (which is first)
+			int nWireFrameMode = WireFrameMode();
+			if ( nWireFrameMode == 2 )
+			{
+				pRenderContext->Bind( g_materialWorldWireframeZBuffer );
+			}
+			else
+			{
+				pRenderContext->Bind( g_materialWorldWireframeGreen );
+			}
 			SpecifyDynamicMesh();
-			bNormalRender = false;
 		}
 		
 		if( mat_luxels.GetInt() )
@@ -522,7 +526,6 @@ bool CDispInfo::Render( CGroupMesh *pGroup, bool bAllowDebugModes )
 
 			pRenderContext->Bind( g_materialDebugLuxels );
 			SpecifyDynamicMesh();
-			bNormalRender = false;
 		}
 
 		if ( r_DispWalkable.GetInt() || r_DispBuildable.GetInt() )
@@ -535,11 +538,9 @@ bool CDispInfo::Render( CGroupMesh *pGroup, bool bAllowDebugModes )
 
 			if ( r_DispBuildable.GetInt() )
 				SpecifyBuildableDynamicMesh();
-
-			bNormalRender = false;
 		}
 
-#if !defined( SWDS )
+#if !defined( DEDICATED )
 		if ( mat_surfaceid.GetInt() )
 		{
 			Vector bbMin, bbMax, vecCenter;
@@ -547,9 +548,9 @@ bool CDispInfo::Render( CGroupMesh *pGroup, bool bAllowDebugModes )
 			VectorAdd( bbMin, bbMax, vecCenter );
 			vecCenter *= 0.5f;
 
-			intp nInt = ( mat_surfaceid.GetInt() != 2 ) ? (intp)m_ParentSurfID : (msurface2_t*)m_ParentSurfID - host_state.worldbrush->surfaces2;
+			int nInt = ( mat_surfaceid.GetInt() != 2 ) ? size_cast< int >( (intp)m_ParentSurfID ) : (msurface2_t*)m_ParentSurfID - host_state.worldbrush->surfaces2;
 			char buf[32];
-			Q_snprintf( buf, sizeof( buf ), "%d", (int)nInt );
+			Q_snprintf( buf, sizeof( buf ), "%d", nInt );
 			CDebugOverlay::AddTextOverlay( vecCenter, 0, buf );
 		}
 
@@ -574,13 +575,11 @@ bool CDispInfo::Render( CGroupMesh *pGroup, bool bAllowDebugModes )
 
 			CDebugOverlay::AddTextOverlay( vecCenter, 0, pMaterialName );
 		}
-#endif // SWDS
+#endif // DEDICATED
 	}
-
-	// Mark it visible.
-	if( bNormalRender )
+	else
 	{
-		if( pGroup->m_nVisible < pGroup->m_Visible.Size() )
+		if( pGroup->m_nVisible < pGroup->m_Visible.Count() )
 		{
 			// Don't bother if all faces are backfacing, or somesuch...
 			if (m_nIndices)

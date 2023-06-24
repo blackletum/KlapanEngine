@@ -306,7 +306,7 @@ void FrustumFromViewProj( Frustum_t *pFrustum, const VMatrix &mViewProj, const V
 		planes[i].m_Dist = planes[i].m_Dist + DotProduct( planes[i].m_Normal, -origin );
 	}
 
-//	pFrustum->SetPlanes( planes );	
+	pFrustum->SetPlanes( planes );	
 }
 
 // Generate frustum planes given view and proj matrices
@@ -431,8 +431,8 @@ void CFrustum::BuildFrustumFromVectors( const Vector &origin, float flNear, floa
 	m_viewProj = (m_projection * VMatrix(m_worldToView));
 	ExtractDirectionVectors( &m_forward, &m_left, &m_up, m_cameraToWorld );
 
-	//m_frustumStruct.CreatePerspectiveFrustum( vec3_origin, m_forward, -m_left, m_up, 
-	//	flNear, flFar, flFOV, flAspect );
+	m_frustumStruct.CreatePerspectiveFrustum( vec3_origin, m_forward, -m_left, m_up, 
+		flNear, flFar, flFOV, flAspect );
 
 	MatrixInverseGeneral( m_viewProj, m_invViewProj );
 	MatrixInverseGeneral( m_projection, m_invProjection );
@@ -540,7 +540,7 @@ void CFrustum::BuildShadowFrustum( VMatrix &newWorldToView, VMatrix &newProj )
 
 	ExtractClipPlanesFromNonTransposedMatrix( shadowCamLocalWorldToViewProj, pSixPlanes, true );
 
-//	m_frustumStruct.SetPlanes( pSixPlanes );
+	m_frustumStruct.SetPlanes( pSixPlanes );
 
 	MatrixInverseGeneral( m_viewProj, m_invViewProj );
 	MatrixInverseGeneral( m_projection, m_invProjection );
@@ -723,7 +723,7 @@ void CFrustum::BuildFrustumFromParameters(
 	VPlane pSixPlanes[FRUSTUM_NUMPLANES];
 	ExtractClipPlanesFromNonTransposedMatrix( shadowCamLocalWorldToViewProj, pSixPlanes, true );
 
-//	m_frustumStruct.SetPlanes( pSixPlanes );
+	m_frustumStruct.SetPlanes( pSixPlanes );
 	
 	m_bDirty = false;
 

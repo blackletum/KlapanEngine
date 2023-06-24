@@ -39,6 +39,7 @@ extern	IMaterial*	g_materialTranslucentVertexColor;
 
 extern	IMaterial*	g_materialWorldWireframe;
 extern	IMaterial*	g_materialWorldWireframeZBuffer;
+extern	IMaterial*	g_materialWorldWireframeGreen;
 extern	IMaterial*	g_materialBrushWireframe;
 extern	IMaterial*	g_materialDecalWireframe;
 extern	IMaterial*	g_materialDebugLightmap;

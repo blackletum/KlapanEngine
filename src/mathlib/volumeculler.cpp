@@ -248,16 +248,16 @@ void CVolumeCuller::SetBaseFrustumPlanes( const VPlane *pPlanes )
 	}
 	else
 	{
-	//	m_baseplanes[0].Set4Planes( pPlanes );
-	//	m_baseplanes[1].Set2Planes( pPlanes + 4 );
+		m_baseplanes[0].Set4Planes( pPlanes );
+		m_baseplanes[1].Set2Planes( pPlanes + 4 );
 		m_bHasBaseFrustum = true;
 	}
 }
 
 void CVolumeCuller::GetBaseFrustumPlanes( VPlane *pBasePlanes ) const
 {
-//	m_baseplanes[0].Get4Planes( pBasePlanes );
-//	m_baseplanes[1].Get2Planes( pBasePlanes + 4 );
+	m_baseplanes[0].Get4Planes( pBasePlanes );
+	m_baseplanes[1].Get2Planes( pBasePlanes + 4 );
 }
 
 void CVolumeCuller::SetInclusionVolumePlanes( const VPlane *pPlanes, uint nNumPlanes )

@@ -84,10 +84,31 @@ enum
 //-----------------------------------------------------------------------------
 // Describes the leaves to be rendered this view, set by BuildWorldLists
 //-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+// NOTE: This is slightly slower on x360 but saves memory
+#if 1
+struct WorldListLeafData_t
+{
+	LeafIndex_t	leafIndex;	// 16 bits
+	int16	waterData;
+	uint16 	firstTranslucentSurface;	// engine-internal list index
+	uint16	translucentSurfaceCount;	// count of translucent surfaces+disps
+};
+#else
+struct WorldListLeafData_t
+{
+	uint32	leafIndex;
+	int32	waterData;
+	uint32	firstTranslucentSurface;	// engine-internal list index
+	uint32	translucentSurfaceCount;	// count of translucent surfaces+disps
+};
+#endif
 struct WorldListInfo_t
 {
 	int		m_ViewFogVolume;
 	int		m_LeafCount;
+	bool	m_bHasWater;
+	WorldListLeafData_t	*m_pLeafDataList;
 	LeafIndex_t*		m_pLeafList;
 	LeafFogVolume_t*	m_pLeafFogVolume;
 };
@@ -133,6 +154,13 @@ struct VisOverrideData_t
 {
 	Vector		m_vecVisOrigin;					// The point to to use as the viewpoint for area portal backface cull checks.
 	float		m_fDistToAreaPortalTolerance;	// The distance from an area portal before using the full screen as the viewable portion.
+
+	Vector		m_vPortalCorners[4];			// When rendering a portal view, these are the 4 corners of the portal you are looking through (used to shrink the frustum)
+	bool		m_bTrimFrustumToPortalCorners;
+
+	Vector		m_vPortalOrigin;
+	Vector		m_vPortalForward;
+	float		m_flPortalRadius;
 };
 
 

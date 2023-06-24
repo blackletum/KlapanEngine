@@ -51,6 +51,7 @@ IMaterial*	g_materialTranslucentSingleColor;
 IMaterial*	g_materialTranslucentVertexColor;
 IMaterial*	g_materialWorldWireframe;
 IMaterial*	g_materialWorldWireframeZBuffer;
+IMaterial*	g_materialWorldWireframeGreen;
 IMaterial*	g_materialBrushWireframe;
 IMaterial*	g_materialDecalWireframe;
 IMaterial*	g_materialDebugLightmap;

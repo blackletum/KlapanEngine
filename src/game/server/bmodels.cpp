@@ -755,11 +755,11 @@ void CFuncRotating::RampPitchVol( void )
 	// Calc volume and pitch as % of maximum vol and pitch.
 	//
 	float fpct = fabs(m_flSpeed) / m_flMaxSpeed;
-	float fvol = clamp(m_flVolume * fpct, 0.f, 1.f);			  // slowdown volume ramps down to 0
+	float fvol = clamp(m_flVolume * fpct, 0, 1);			  // slowdown volume ramps down to 0
 
 	float fpitch = FANPITCHMIN + (FANPITCHMAX - FANPITCHMIN) * fpct;	
 	
-	int pitch = clamp(FastFloatToSmallInt(fpitch), 0, 255);
+	int pitch = clamp(fpitch, 0, 255);
 	if (pitch == PITCH_NORM)
 	{
 		pitch = PITCH_NORM - 1;
@@ -768,8 +768,7 @@ void CFuncRotating::RampPitchVol( void )
 	//
 	// Update the fan's volume and pitch.
 	//
-	CPASAttenuationFilter filter( GetAbsOrigin(), m_flAttenuation );
-	filter.MakeReliable();
+	CBroadcastRecipientFilter filter;
 
 	EmitSound_t ep;
 	ep.m_nChannel = CHAN_STATIC;

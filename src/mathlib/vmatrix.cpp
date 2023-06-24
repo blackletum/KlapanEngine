@@ -1236,7 +1236,8 @@ void FrustumPlanesFromMatrix( const VMatrix &clipToWorld, Frustum_t &frustum )
 
 	FrustumPlanesFromMatrixHelper( clipToWorld, 
 		Vector( 1.0f, 0.0f, 0.0f ), Vector( 0.0f, 0.0f, 1.0f ), Vector( 1.0f, 0.0f, 1.0f ), planes[FRUSTUM_BOTTOM] );
-
+	
+	frustum.SetPlanes(planes);
 }
 
 // BEWARE: top/bottom are FLIPPED relative to D3DXMatrixOrthoOffCenterRH().
@@ -1271,14 +1272,6 @@ void MatrixBuildOrtho( VMatrix& dst, double left, double top, double right, doub
 				0.0f,	 2.0f / ( bottom - top ),						0.0f, ( bottom + top ) / ( top - bottom ),
 				0.0f,						0.0f,	 1.0f / ( zNear - zFar ),			 zNear / ( zNear - zFar ),
 				0.0f,						0.0f,						0.0f,								1.0f );
-}
-
-void MatrixBuildPerspectiveZRange(VMatrix& dst, double flZNear, double flZFar)
-{
-	dst.m[2][0] = 0.0f;
-	dst.m[2][1] = 0.0f;
-	dst.m[2][2] = flZFar / (flZNear - flZFar);
-	dst.m[2][3] = flZNear * flZFar / (flZNear - flZFar);
 }
 
 void MatrixBuildPerspectiveX( VMatrix& dst, double flFovX, double flAspect, double flZNear, double flZFar )

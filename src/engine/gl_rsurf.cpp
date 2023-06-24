@@ -2592,8 +2592,8 @@ static void R_RecursiveWorldNodeNoCull( CWorldRenderList *pRenderList, mnode_t *
 			{
 				if ((nCullMask != 0) || ( node->area > 0 ))
 				{
-					if ( R_CullNode( &g_Frustum, node, nCullMask ) )
-						return;
+			if ( R_CullNode( node ) )
+				return;
 				}
 			}
 			else
@@ -2672,8 +2672,8 @@ static void R_RecursiveWorldNode( CWorldRenderList *pRenderList, mnode_t *node, 
 			{
 				if ((nCullMask != 0) || ( node->area > 0 ))
 				{
-					if ( R_CullNode( &g_Frustum, node, nCullMask ) )
-						return;
+			if ( R_CullNode( node ) )
+				return;
 				}
 			}
 			else
@@ -3129,7 +3129,7 @@ bool CVisibleFogVolumeQuery::RecursiveGetVisibleFogVolume( mnode_t *node )
 
 	// Cull against the screen frustum or the appropriate area's frustum.
 	int fixmeTempRemove = FRUSTUM_CLIP_ALL;
-	if( R_CullNode( &g_Frustum, node, fixmeTempRemove ) )
+	if( R_CullNode( node ) )
 		return true;
 
 	// if a leaf node, check if we are in a fog volume and get outta here.

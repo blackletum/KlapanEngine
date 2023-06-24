@@ -399,10 +399,10 @@ void CClientVirtualReality::DrawMainMenu()
 	viewEye[ STEREO_EYE_MONO ].height = viewEye[ STEREO_EYE_MONO ].m_nUnscaledHeight = leftH;
 
 	viewEye[STEREO_EYE_LEFT] = viewEye[STEREO_EYE_RIGHT] = viewEye[ STEREO_EYE_MONO ] ;
-	viewEye[STEREO_EYE_LEFT].m_eStereoEye = STEREO_EYE_LEFT;
+	//viewEye[STEREO_EYE_LEFT].m_eStereoEye = STEREO_EYE_LEFT;
 	viewEye[STEREO_EYE_RIGHT].x = rightX;
 	viewEye[STEREO_EYE_RIGHT].y = rightY;
-	viewEye[STEREO_EYE_RIGHT].m_eStereoEye = STEREO_EYE_RIGHT;
+	//viewEye[STEREO_EYE_RIGHT].m_eStereoEye = STEREO_EYE_RIGHT;
 
 	// let sourcevr.dll tell us where to put the cameras
 	ProcessCurrentTrackingState( 0 );
@@ -623,18 +623,18 @@ bool CClientVirtualReality::OverrideStereoView( CViewSetup *pViewMiddle, CViewSe
 
 	// TODO: this isn't the fastest thing in the world. Cache them?
 	float headtrackFovScale = m_WorldZoomScale;
-	pViewLeft->m_bViewToProjectionOverride = true;
-	pViewRight->m_bViewToProjectionOverride = true;
-	g_pSourceVR->GetEyeProjectionMatrix (  &pViewLeft->m_ViewToProjection, ISourceVirtualReality::VREye_Left,  pViewMiddle->zNear, pViewMiddle->zFar, 1.0f/headtrackFovScale );
-	g_pSourceVR->GetEyeProjectionMatrix ( &pViewRight->m_ViewToProjection, ISourceVirtualReality::VREye_Right, pViewMiddle->zNear, pViewMiddle->zFar, 1.0f/headtrackFovScale );
+	//pViewLeft->m_bViewToProjectionOverride = true;
+	//pViewRight->m_bViewToProjectionOverride = true;
+	//g_pSourceVR->GetEyeProjectionMatrix (  &pViewLeft->m_ViewToProjection, ISourceVirtualReality::VREye_Left,  pViewMiddle->zNear, pViewMiddle->zFar, 1.0f/headtrackFovScale );
+	//g_pSourceVR->GetEyeProjectionMatrix ( &pViewRight->m_ViewToProjection, ISourceVirtualReality::VREye_Right, pViewMiddle->zNear, pViewMiddle->zFar, 1.0f/headtrackFovScale );
 
 	// And bodge together some sort of average for our cyclops friends.
-	pViewMiddle->m_bViewToProjectionOverride = true;
+	//pViewMiddle->m_bViewToProjectionOverride = true;
 	for ( int i = 0; i < 4; i++ )
 	{
 		for ( int j = 0; j < 4; j++ )
 		{
-			pViewMiddle->m_ViewToProjection.m[i][j] = (pViewLeft->m_ViewToProjection.m[i][j] + pViewRight->m_ViewToProjection.m[i][j] ) * 0.5f;
+		//	pViewMiddle->m_ViewToProjection.m[i][j] = (pViewLeft->m_ViewToProjection.m[i][j] + pViewRight->m_ViewToProjection.m[i][j] ) * 0.5f;
 		}
 	}
 
@@ -647,27 +647,27 @@ bool CClientVirtualReality::OverrideStereoView( CViewSetup *pViewMiddle, CViewSe
 		// Override all eyes with left
 		*pViewMiddle = *pViewLeft;
 		*pViewRight = *pViewLeft;
-		pViewRight->m_eStereoEye = STEREO_EYE_RIGHT;
+	//	pViewRight->m_eStereoEye = STEREO_EYE_RIGHT;
 		break;
 	case 2:
 		// Override all eyes with right
 		*pViewMiddle = *pViewRight;
 		*pViewLeft = *pViewRight;
-		pViewLeft->m_eStereoEye = STEREO_EYE_LEFT;
+	//	pViewLeft->m_eStereoEye = STEREO_EYE_LEFT;
 		break;
 	case 3:
 		// Override all eyes with middle
 		*pViewRight = *pViewMiddle;
 		*pViewLeft = *pViewMiddle;
-		pViewLeft->m_eStereoEye = STEREO_EYE_LEFT;
-		pViewRight->m_eStereoEye = STEREO_EYE_RIGHT;
+//		pViewLeft->m_eStereoEye = STEREO_EYE_LEFT;
+	//	pViewRight->m_eStereoEye = STEREO_EYE_RIGHT;
 		break;
 	}
 
 	// To make culling work correctly, calculate the widest FOV of each projection matrix.
-	CalcFovFromProjection ( &(pViewLeft  ->fov), pViewLeft  ->m_ViewToProjection );
-	CalcFovFromProjection ( &(pViewRight ->fov), pViewRight ->m_ViewToProjection );
-	CalcFovFromProjection ( &(pViewMiddle->fov), pViewMiddle->m_ViewToProjection );
+//	CalcFovFromProjection ( &(pViewLeft  ->fov), pViewLeft  ->m_ViewToProjection );
+//	CalcFovFromProjection ( &(pViewRight ->fov), pViewRight ->m_ViewToProjection );
+//	CalcFovFromProjection ( &(pViewMiddle->fov), pViewMiddle->m_ViewToProjection );
 
 	// if we don't know the HUD FOV, figure that out now
 	if( m_fHudHorizontalFov == 0.f )
@@ -1351,9 +1351,9 @@ void CClientVirtualReality::OverlayHUDQuadWithUndistort( const CViewSetup &eyeVi
 	ndcHudBounds[2] = Max ( Max( pUL.x, pUR.x ), Max( pLL.x, pLR.x ) );
 	ndcHudBounds[3] = Max ( Max( pUL.y, pUR.y ), Max( pLL.y, pLR.y ) );
 
-	ISourceVirtualReality::VREye sourceVrEye = ( eyeView.m_eStereoEye == STEREO_EYE_LEFT ) ? ISourceVirtualReality::VREye_Left : ISourceVirtualReality::VREye_Right;
+//	ISourceVirtualReality::VREye sourceVrEye = ( eyeView.m_eStereoEye == STEREO_EYE_LEFT ) ? ISourceVirtualReality::VREye_Left : ISourceVirtualReality::VREye_Right;
 
-	g_pSourceVR->CompositeHud ( sourceVrEye, ndcHudBounds, bDoUndistort, bBlackout, bTranslucent );
+//	g_pSourceVR->CompositeHud ( sourceVrEye, ndcHudBounds, bDoUndistort, bBlackout, bTranslucent );
 }
 
 

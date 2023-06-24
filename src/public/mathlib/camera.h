@@ -597,21 +597,21 @@ inline bool CFrustum::BoundingVolumeIntersectsFrustum( AABB_t const &box ) const
 {
 	Vector vMins = box.m_vMinBounds - m_camera.m_origin;
 	Vector vMaxs = box.m_vMaxBounds - m_camera.m_origin;
-//	return m_frustumStruct.Intersects( vMins, vMaxs );
+	return m_frustumStruct.Intersects( vMins, vMaxs );
 }
 
 inline bool CFrustum::BoundingVolumeIntersectsFrustum( Vector const &mins, Vector const &maxes ) const
 {
 	Vector vMins = mins - m_camera.m_origin;
 	Vector vMaxs = maxes - m_camera.m_origin;
-//	return m_frustumStruct.Intersects( vMins, vMaxs );
+	return m_frustumStruct.Intersects( vMins, vMaxs );
 }
 
 inline bool CFrustum::BoundingVolumeIntersectsFrustum( AABB_t const &box, Vector &vOriginShift ) const
 {
 	Vector vMins = box.m_vMinBounds - m_camera.m_origin - vOriginShift;
 	Vector vMaxs = box.m_vMaxBounds - m_camera.m_origin - vOriginShift;
-//	return m_frustumStruct.Intersects( vMins, vMaxs );
+	return m_frustumStruct.Intersects( vMins, vMaxs );
 }
 
 inline Vector4D CFrustum::TransformPointToHomogenousViewCoordinates( Vector const &pnt ) const

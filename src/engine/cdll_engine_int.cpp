@@ -968,7 +968,7 @@ void CEngineClient::Sound_ExtraUpdate( void )
 
 bool CEngineClient::CullBox ( const Vector& mins, const Vector& maxs )
 {
-	return R_CullBoxSkipNear( mins, maxs, g_Frustum );
+	return g_Frustum.CullBox( mins, maxs );
 }
 
 const char *CEngineClient::GetGameDirectory( void )
@@ -1216,7 +1216,7 @@ int CEngineClient::GetLeavesArea( int *pLeaves, int nLeaves )
 bool CEngineClient::DoesBoxTouchAreaFrustum( const Vector &mins, const Vector &maxs, int iArea )
 {
 	const Frustum_t *pFrustum = GetAreaFrustum( iArea );
-	return !R_CullBoxSkipNear( mins, maxs, *pFrustum );
+	return !pFrustum->CullBox( mins, maxs );
 }
 
 //-----------------------------------------------------------------------------
