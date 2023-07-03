@@ -33,7 +33,7 @@ projects={
 		'appframework',
 		'bitmap',
 		'bonesetup',
-            'responserules_runtime',
+          	'responserules_runtime',
 		'choreoobjects',
 		'datacache',
            	'raytrace',
@@ -45,7 +45,7 @@ projects={
 		'filesystem',
 		'game/client',
 		'game/server',
-            #'soundsystem', #Depricated, moving to engine
+           	#'soundsystem', #Depricated, moving to engine
 		#'gameui', #GameUI embedded
 		'inputsystem',
 		'ivp/havana',
@@ -57,13 +57,14 @@ projects={
 		'launcher',
 		'launcher_main',
 		'materialsystem',
-            'vscript',
-            'soundsystem/lowlevel',
+            	'vscript',
+           	'soundsystem/lowlevel',
 		'materialsystem/shaderapidx9',
 		#'materialsystem/shaderapiempty', #Need for dedicated
 		'materialsystem/shaderlib',
 		'materialsystem/stdshaders',
 		'mathlib',
+		'mathlib/mathlib_extended',
 		'particles',
 		'scenefilecache',
 		'serverbrowser',

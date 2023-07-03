@@ -4022,7 +4022,7 @@ void HLTV_Shutdown()
 }
 
 // Check with steam to see if the requested file (requires full path) is a valid, signed binary
-bool DLL_LOCAL Host_IsValidSignature( const char *pFilename, bool bAllowUnknown )
+bool Host_IsValidSignature( const char *pFilename, bool bAllowUnknown )
 {
 #if defined( SWDS ) || defined(_X360)
 	return true;
@@ -4076,7 +4076,7 @@ bool DLL_LOCAL Host_IsValidSignature( const char *pFilename, bool bAllowUnknown 
 // Ask steam if it is ok to load this DLL.  Unsigned DLLs should not be loaded unless
 // the client is running -insecure (testing a plugin for example)
 // This keeps legitimate users with modified binaries from getting VAC banned because of them
-bool DLL_LOCAL Host_AllowLoadModule( const char *pFilename, const char *pPathID, bool bAllowUnknown, bool bIsServerOnly /* = false */ )
+bool Host_AllowLoadModule( const char *pFilename, const char *pPathID, bool bAllowUnknown, bool bIsServerOnly /* = false */ )
 {
 #if defined( SWDS ) || defined ( OSX ) || defined( LINUX )
 	// dedicated servers and Mac and Linux binaries don't check signatures
@@ -4138,7 +4138,7 @@ bool DLL_LOCAL Host_AllowLoadModule( const char *pFilename, const char *pPathID,
 #endif // SWDS
 }
 
-bool DLL_LOCAL Host_IsSecureServerAllowed()
+bool Host_IsSecureServerAllowed()
 {
 	if ( CommandLine()->FindParm( "-insecure" ) || CommandLine()->FindParm( "-textmode" ) )
 		g_bAllowSecureServers = false;

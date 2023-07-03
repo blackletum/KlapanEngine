@@ -21,7 +21,7 @@
 #include "appframework/IAppSystem.h"
 #include "datacache/imdlcache.h"
 #include "studio.h"
-
+#include "fasttimer.h"
 
 //-----------------------------------------------------------------------------
 // forward declarations

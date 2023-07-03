@@ -236,9 +236,9 @@ HMODULE Sys_LoadLibrary( const char *pLibraryName, Sys_Flags flags )
 #endif
 
 	unsigned int nTimeout = 0;
-	while( ThreadWaitForObject( h, true, nTimeout ) == TW_TIMEOUT )
+	while( WaitForSingleObject( (HANDLE)h, nTimeout ) == WAIT_TIMEOUT )
 	{
-		nTimeout = threadFunc(0);
+		nTimeout = threadFunc();
 	}
 
 	ReleaseThreadHandle( h );

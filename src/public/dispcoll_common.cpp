@@ -18,9 +18,9 @@
 #include "tier1/datamanager.h"
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
-
 //=============================================================================
 //	Cache
+//=============================================================================
 
 #ifdef ENGINE_DLL
 CDataManager<CDispCollTree, CDispCollTree *, bool, CThreadFastMutex> g_DispCollTriCache( 2048*1024 );
@@ -461,7 +461,7 @@ void CDispCollTree::AABBTree_CreateLeafs( void )
 	}
 }
 
-void NO_ASAN CDispCollTree::AABBTree_GenerateBoxes_r( int nodeIndex, Vector *pMins, Vector *pMaxs )
+void CDispCollTree::AABBTree_GenerateBoxes_r( int nodeIndex, Vector *pMins, Vector *pMaxs )
 {
 	// leaf
 	ClearBounds( *pMins, *pMaxs );

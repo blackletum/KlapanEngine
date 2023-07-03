@@ -148,7 +148,7 @@ private:
 
 	bool			m_bMotionUpdated;
 
-	RTime32			m_rtLastMotionSample;
+	uint32			m_rtLastMotionSample;
 
 	// video mode we had before we entered VR mode
 	bool m_bNonVRWindowed;

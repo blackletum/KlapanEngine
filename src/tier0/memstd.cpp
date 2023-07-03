@@ -14,7 +14,7 @@
 //#include <malloc.h>
 
 #include <algorithm>
-
+#include "ICOMMANDLINE.H"
 #include "tier0/dbg.h"
 #include "tier0/memalloc.h"
 #include "tier0/threadtools.h"

@@ -29,9 +29,8 @@
 #include "snappy.h"
 #include "snappy-internal.h"
 #include "snappy-sinksource.h"
-
+#include "basetypes.h"
 #include <stdio.h>
-
 #include <algorithm>
 #include <string>
 #include <vector>

@@ -13,7 +13,7 @@
 #elif defined( PLATFORM_OSX )
 #include <sys/sysctl.h>
 #endif
-
+#include "fasttimer.h"
 #ifndef _PS3
 #include "tier0_strtools.h"
 #endif
@@ -25,22 +25,6 @@
 
 // NOTE: This has to be the last file included!
 #include "tier0/memdbgon.h"
-
-// Return the build's architecture
-const tchar* GetProcessorArchName()
-{
-#if defined( __x86_64__) || defined(_M_X64)
-	return "amd64";
-#elif defined(__i386__) || defined(_X86_) || defined(_M_IX86)
-	return "i386";
-#elif defined __aarch64__
-        return "aarch64";
-#elif defined __arm__ || defined _M_ARM
-        return "arm";
-#else
-#error "Unknown architecture"
-#endif
-}
 
 const tchar* GetProcessorVendorId();
 const tchar* GetProcessorBrand();
@@ -555,6 +539,23 @@ const tchar* GetProcessorBrand()
 	}
 	return s_CpuBrand.name;
 
+#endif
+}
+
+
+// Return the build's architecture
+const tchar* GetProcessorArchName()
+{
+#if defined( __x86_64__) || defined(_M_X64)
+	return "amd64";
+#elif defined(__i386__) || defined(_X86_) || defined(_M_IX86)
+	return "i386";
+#elif defined __aarch64__
+        return "aarch64";
+#elif defined __arm__ || defined _M_ARM
+        return "arm";
+#else
+#error "Unknown architecture"
 #endif
 }
 

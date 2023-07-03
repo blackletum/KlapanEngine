@@ -5,7 +5,7 @@
 //-----------------------------------------------------------------------------
 #include "pch_tier0.h"
 
-#if defined (_WIN32)
+#if IS_WINDOWS_PC
 #define WIN_32_LEAN_AND_MEAN
 #include <windows.h>
 #define VA_COMMIT_FLAGS MEM_COMMIT

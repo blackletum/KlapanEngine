@@ -14,7 +14,7 @@
 #elif	CLIENT_DLL
 #include "c_playerresource.h"
 #endif
-
+#include "fasttimer.h"
 #include "steam/isteamutils.h"
 
 #include "steamworks_gamestats.h"

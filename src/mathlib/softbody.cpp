@@ -18,7 +18,7 @@
 #include "rubikon/param_types.h"
 #include "materialsystem/imesh.h"
 #include "mathlib/softbody.inl"
-
+#include "logging.h"
 // #include "rnthread.h"
 // #include "rnsimd.h"
 // #include "modellib/model.h"

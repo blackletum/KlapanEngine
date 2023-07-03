@@ -53,6 +53,7 @@ def build(bld):
 		'perfstats.cpp',
 		'cputopology.cpp',
 		#'../tier1/pathmatch.cpp' # [$LINUXALL]
+		'memprocessheap.cpp',
 	]
 	
 	if bld.env.DEST_OS == 'win32':

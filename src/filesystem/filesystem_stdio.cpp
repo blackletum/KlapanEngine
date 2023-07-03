@@ -27,7 +27,7 @@
 #include "tier1/fmtstr.h"
 #include "tier1/utlrbtree.h"
 #include "vstdlib/osversion.h"
-
+#include "ICOMMANDLINE.H"
 #ifdef _X360
 #undef WaitForSingleObject
 #endif

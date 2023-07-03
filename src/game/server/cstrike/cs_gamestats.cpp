@@ -18,7 +18,7 @@
 #include "props.h"
 #include "cs_achievement_constants.h"
 #include "../../shared/cstrike/weapon_c4.h"
-
+#include "fasttimer.h"
 #include <time.h>
 #include "filesystem.h"
 #include "bot_util.h"

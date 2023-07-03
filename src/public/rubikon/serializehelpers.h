@@ -29,4 +29,9 @@ class CRnSerializer;
 
 #define SKIP_SERIALIZE CLANG_ATTR( "skip_serialize" )
 
+
+
+#include "tier1/utlbufferstrider.h"
+#include "serializehelpers.inl"
+
 #endif

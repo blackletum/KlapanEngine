@@ -1570,7 +1570,7 @@ void CTextureCompositor::Error( bool _retry, const char* _debugDevMsg, ... )
 
 	va_list args;
 	va_start( args, _debugDevMsg );
-	WarningV( _debugDevMsg, args );
+	Warning( _debugDevMsg, args );
 	va_end( args );
 }
 

@@ -57,7 +57,6 @@ public:
 	virtual int			ParmValue( const char *psz, int nDefaultVal ) const;
 	virtual float		ParmValue( const char *psz, float flDefaultVal ) const;
 	virtual void        SetParm( int nIndex, char const *pParm );
-	virtual const char *ParmValueByIndex( int nIndex, const char *pDefaultVal = 0 ) const OVERRIDE;
 
 	virtual const char **GetParms() const { return (const char**)m_ppParms; }
 
@@ -674,15 +673,4 @@ float CCommandLine::ParmValue( const char *psz, float flDefaultVal ) const
 		return flDefaultVal;
 
 	return atof( m_ppParms[nIndex + 1] );
-}
-const char *CCommandLine::ParmValueByIndex( int nIndex, const char *pDefaultVal ) const
-{
-	if (( nIndex == 0 ) || (nIndex == m_nParmCount - 1))
-		return pDefaultVal;
-
-	// Probably another cmdline parameter instead of a valid arg if it starts with '+' or '-'
-	if ( m_ppParms[nIndex + 1][0] == '-' || m_ppParms[nIndex + 1][0] == '+' )
-		return pDefaultVal;
-
-	return m_ppParms[nIndex + 1];
 }

@@ -318,7 +318,7 @@ void CHostState::Init()
 
 	CCS_Init();
 
-	Plat_SetWatchdogHandlerFunction( WatchDogHandler );
+//	Plat_SetWatchdogHandlerFunction( WatchDogHandler );
 }
 
 void CHostState::SetState( HOSTSTATES newState, bool clearNext )
@@ -520,14 +520,14 @@ void CHostState::State_Run( float frameTime )
 	}
 	if ( sv.IsDedicated() )
 	{
-		Plat_BeginWatchdogTimer( nTimerWaitSeconds );
+		BeginWatchdogTimer( nTimerWaitSeconds );
 	}
 
 	Host_RunFrame( frameTime );
 
 	if ( sv.IsDedicated() )
 	{
-		Plat_EndWatchdogTimer();
+		EndWatchdogTimer();
 	}
 
 	switch( m_nextState )

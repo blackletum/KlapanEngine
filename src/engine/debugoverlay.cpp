@@ -1258,6 +1258,16 @@ public:
 		CDebugOverlay::AddLineOverlay(origin, dest, r, g, b, 255, noDepthTest, duration);
 	}
 
+	void AddLineOverlay(const Vector& origin, const Vector& dest, int r, int g, int b, int a, float thickness, float duration)
+	{
+		Vector vecLocal = ( dest - origin );
+		Vector max = Vector( vecLocal.Length(), thickness * 0.5, thickness * 0.5 );
+		Vector mins = Vector( 0, -thickness * 0.5, -thickness * 0.5 );
+		QAngle angles;
+		VectorAngles( vecLocal.Normalized(), angles );
+		CDebugOverlay::AddBoxOverlay(origin, mins, max, angles, r, g, b, a, duration);
+	}
+
 	void AddTriangleOverlay(const Vector& p1, const Vector& p2, const Vector &p3, int r, int g, int b, int a, bool noDepthTest, float duration)
 	{
 		CDebugOverlay::AddTriangleOverlay(p1, p2, p3, r, g, b, a, noDepthTest, duration);
