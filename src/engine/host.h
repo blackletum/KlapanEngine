@@ -72,6 +72,19 @@ inline const char *GetBaseDirectory()
 // FIXME, move all this crap somewhere else
 //
 
+// when we are using -fork, and we are the parent controlling process, we want to avoid a bunch of stuff, such as registering ourselves with the xlsp master or steam, etc
+#define FORK_ID_PARENT_PROCESS -1
+extern int g_nForkID;
+extern int g_nSocketToParentProcess;						// -1 if we are not a child, otherwise its a socket that talks to the parent process
+
+FORCEINLINE bool IsChildProcess( void )
+{
+	return g_nForkID > 0;
+}
+#ifdef _LINUX
+void SendStringToParentProcess( char const *pMsg );
+#endif
+
 extern	ConVar		developer;
 DLL_EXPORT	bool	host_initialized;		// true if into command execution
 extern	float		host_frametime;

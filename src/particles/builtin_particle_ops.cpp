@@ -364,15 +364,15 @@ void C_OP_FadeAndKill::Operate( CParticleCollection *pParticles, float flStrengt
 	{
 		fltx4 fl4Age = SubSIMD( fl4CurTime, *pCreationTime );
 		fltx4 fl4ParticleLifeTime = *pLifeDuration;
-		fltx4 fl4KillMask = CmpGeSIMD( fl4Age, *pLifeDuration );	// takes care of lifeduration = 0 div 0
+		bi32x4 fl4KillMask = CmpGeSIMD( fl4Age, *pLifeDuration );	// takes care of lifeduration = 0 div 0
 		fl4Age = MulSIMD( fl4Age, ReciprocalEstSIMD( fl4ParticleLifeTime ) );	// age 0..1
-		fltx4 fl4FadingInMask = AndNotSIMD( fl4KillMask, 
+		bi32x4 fl4FadingInMask = AndNotSIMD( fl4KillMask, 
 											AndSIMD(
 												CmpLeSIMD( fl4StartFadeInTime, fl4Age ), CmpGtSIMD(fl4EndFadeInTime, fl4Age ) ) );
-		fltx4 fl4FadingOutMask = AndNotSIMD( fl4KillMask,
+		bi32x4 fl4FadingOutMask = AndNotSIMD( fl4KillMask,
 										  AndSIMD( 
 											  CmpLeSIMD( fl4StartFadeOutTime, fl4Age ), CmpGtSIMD(fl4EndFadeOutTime, fl4Age ) ) );
-		if ( IsAnyNegative( fl4FadingInMask ) )
+		if ( IsAnyTrue( fl4FadingInMask ) )
 		{
 			fltx4 fl4Goal = MulSIMD( *pInitialAlpha, fl4StartAlpha );
 			fltx4 fl4NewAlpha = SimpleSplineRemapValWithDeltasClamped( fl4Age, fl4StartFadeInTime, fl4FadeInDuration, fl4OOFadeInDuration,
@@ -380,14 +380,14 @@ void C_OP_FadeAndKill::Operate( CParticleCollection *pParticles, float flStrengt
 
 			*pAlpha = MaskedAssign( fl4FadingInMask, fl4NewAlpha, *pAlpha );
 		}
-		if ( IsAnyNegative( fl4FadingOutMask ) )
+		if ( IsAnyTrue( fl4FadingOutMask ) )
 		{
 			fltx4 fl4Goal = MulSIMD( *pInitialAlpha, fl4EndAlpha );
 			fltx4 fl4NewAlpha = SimpleSplineRemapValWithDeltasClamped( fl4Age, fl4StartFadeOutTime, fl4FadeOutDuration, fl4OOFadeOutDuration,
 																	   *pInitialAlpha, SubSIMD( fl4Goal, *pInitialAlpha ) );
 			*pAlpha = MaskedAssign( fl4FadingOutMask, fl4NewAlpha, *pAlpha );
 		}
-		if ( IsAnyNegative( fl4KillMask ) )
+		if ( IsAnyTrue( fl4KillMask ) )
 		{
 			int nMask = TestSignSIMD( fl4KillMask );
 			if ( nMask & 1 )
@@ -509,15 +509,15 @@ void C_OP_FadeAndKillForTracers::Operate( CParticleCollection *pParticles, float
 	{
 		fltx4 fl4Age = SubSIMD( fl4CurTime, *pCreationTime );
 		fltx4 fl4ParticleLifeTime = *pLifeDuration;
-		fltx4 fl4KillMask = CmpGeSIMD( fl4Age, *pLifeDuration );	// takes care of lifeduration = 0 div 0
+		bi32x4 fl4KillMask = CmpGeSIMD( fl4Age, *pLifeDuration );	// takes care of lifeduration = 0 div 0
 		fl4Age = MulSIMD( fl4Age, ReciprocalEstSIMD( fl4ParticleLifeTime ) );	// age 0..1
-		fltx4 fl4FadingInMask = AndNotSIMD( fl4KillMask, 
+		bi32x4 fl4FadingInMask = AndNotSIMD( fl4KillMask, 
 			AndSIMD(
 			CmpLeSIMD( fl4StartFadeInTime, fl4Age ), CmpGtSIMD(fl4EndFadeInTime, fl4Age ) ) );
-		fltx4 fl4FadingOutMask = AndNotSIMD( fl4KillMask,
+		bi32x4 fl4FadingOutMask = AndNotSIMD( fl4KillMask,
 			AndSIMD( 
 			CmpLeSIMD( fl4StartFadeOutTime, fl4Age ), CmpGtSIMD(fl4EndFadeOutTime, fl4Age ) ) );
-		if ( IsAnyNegative( fl4FadingInMask ) )
+		if ( IsAnyTrue( fl4FadingInMask ) )
 		{
 			fltx4 fl4Goal = MulSIMD( *pInitialAlpha, fl4StartAlpha );
 			fltx4 fl4NewAlpha = SimpleSplineRemapValWithDeltasClamped( fl4Age, fl4StartFadeInTime, fl4FadeInDuration, fl4OOFadeInDuration,
@@ -525,25 +525,25 @@ void C_OP_FadeAndKillForTracers::Operate( CParticleCollection *pParticles, float
 
 			*pAlpha = MaskedAssign( fl4FadingInMask, fl4NewAlpha, *pAlpha );
 		}
-		if ( IsAnyNegative( fl4FadingOutMask ) )
+		if ( IsAnyTrue( fl4FadingOutMask ) )
 		{
 			fltx4 fl4Goal = MulSIMD( *pInitialAlpha, fl4EndAlpha );
 			fltx4 fl4NewAlpha = SimpleSplineRemapValWithDeltasClamped( fl4Age, fl4StartFadeOutTime, fl4FadeOutDuration, fl4OOFadeOutDuration,
 				*pInitialAlpha, SubSIMD( fl4Goal, *pInitialAlpha ) );
 			*pAlpha = MaskedAssign( fl4FadingOutMask, fl4NewAlpha, *pAlpha );
 		}
-		if ( IsAnyNegative( fl4KillMask ) )
+		if ( IsAnyTrue( fl4KillMask ) )
 		{
 			fltx4 fl4PreviousTime = ReplicateX4( pParticles->m_flCurTime - pParticles->m_flDt );
 			fltx4 fl4PreviousAge = SubSIMD( fl4PreviousTime, *pCreationTime );
-			fltx4 fl4PreviousKillMask = CmpGeSIMD( fl4PreviousAge, *pLifeDuration );
+			bi32x4 fl4PreviousKillMask = CmpGeSIMD( fl4PreviousAge, *pLifeDuration );
 			fltx4 fl4PartialDT = SubSIMD( *pLifeDuration, fl4PreviousAge );
 
 
 			int nMask = TestSignSIMD( fl4KillMask );
 			int nPreviousMask = TestSignSIMD( fl4PreviousKillMask );
 			int nKillMask = nMask & nPreviousMask;
-			fltx4 fl4UpdateMask = AndSIMD( CmpLtSIMD( fl4PreviousAge, fl4ParticleLifeTime ), fl4KillMask );
+			bi32x4 fl4UpdateMask = AndSIMD( CmpLtSIMD( fl4PreviousAge, fl4ParticleLifeTime ), fl4KillMask );
 
 			C4VAttributeIterator pPosition( PARTICLE_ATTRIBUTE_XYZ, pParticles );
 			C4VAttributeIterator pPreviousPosition( PARTICLE_ATTRIBUTE_PREV_XYZ, pParticles );
@@ -681,8 +681,8 @@ template<bool bRandom, bool bProportional> FORCEINLINE void C_OP_FadeIn::Operate
 		}
 
 		
-		fltx4 fl4ApplyMask = CmpGtSIMD( fl4FadeInTime, fl4LifeTime );
-		if ( IsAnyNegative( fl4ApplyMask ) )
+		bi32x4 fl4ApplyMask = CmpGtSIMD( fl4FadeInTime, fl4LifeTime );
+		if ( IsAnyTrue( fl4ApplyMask ) )
 		{
 			// Fading in
 			fltx4 fl4NewAlpha =
@@ -854,8 +854,8 @@ template<bool bRandomize, bool bProportional, bool bApplyBias> void C_OP_FadeOut
 			fl4Lifespan = SubSIMD( fl4LifeDuration, fl4FadeOutTime ) ;
 		}
 
-		fltx4 ApplyMask = CmpLtSIMD( fl4FadeOutTime, fl4LifeTime );
-		if ( IsAnyNegative( ApplyMask ) )
+		bi32x4 ApplyMask = CmpLtSIMD( fl4FadeOutTime, fl4LifeTime );
+		if ( IsAnyTrue( ApplyMask ) )
 		{
 			// Fading out
 			fltx4 NewAlpha;
@@ -1005,8 +1005,8 @@ void C_OP_FadeInSimple::Operate( CParticleCollection *pParticles, float flStreng
 		fl4LifeTime = MaxSIMD( Four_Zeros, MinSIMD( Four_Ones,
 			MulSIMD( fl4LifeTime, ReciprocalEstSIMD( *pLifeDuration ) ) ) );
 
-		fltx4 ApplyMask = CmpGtSIMD( fl4FadeInTime, fl4LifeTime );
-		if ( IsAnyNegative( ApplyMask ) )
+		bi32x4 ApplyMask = CmpGtSIMD( fl4FadeInTime, fl4LifeTime );
+		if ( IsAnyTrue( ApplyMask ) )
 		{
 			// Fading in
 			fltx4 NewAlpha =
@@ -1081,8 +1081,8 @@ void C_OP_FadeOutSimple::Operate( CParticleCollection *pParticles, float flStren
 
 		fl4LifeTime = MulSIMD( fl4LifeTime, ReciprocalEstSIMD( fl4LifeDuration ) );
 
-		fltx4 ApplyMask = CmpLtSIMD( fl4FadeOutTime, fl4LifeTime );
-		if ( IsAnyNegative( ApplyMask ) )
+		bi32x4 ApplyMask = CmpLtSIMD( fl4FadeOutTime, fl4LifeTime );
+		if ( IsAnyTrue( ApplyMask ) )
 		{
 			// Fading out
 			fltx4 NewAlpha;
@@ -1301,7 +1301,7 @@ void C_OP_OscillateScalar::Operate( CParticleCollection *pParticles, float flStr
 	do 
 	{
 		fltx4 fl4LifeDuration = *pLifeDuration;
-		fltx4 fl4GoodMask = CmpGtSIMD( fl4LifeDuration, Four_Zeros );
+		bi32x4 fl4GoodMask = CmpGtSIMD( fl4LifeDuration, Four_Zeros );
 		fltx4 fl4LifeTime;
 		if ( m_bProportionalOp )
 		{
@@ -1318,7 +1318,7 @@ void C_OP_OscillateScalar::Operate( CParticleCollection *pParticles, float flStr
 		fl4EndTime = AddSIMD( fl4EndTimeMin, MulSIMD( fl4EndTimeWidth, fl4EndTime ) );
 		fl4GoodMask = AndSIMD( fl4GoodMask, CmpGeSIMD( fl4LifeTime, fl4StartTime ) );
 		fl4GoodMask = AndSIMD( fl4GoodMask, CmpLtSIMD( fl4LifeTime, fl4EndTime ) );
-		if ( IsAnyNegative( fl4GoodMask ) )
+		if ( IsAnyTrue( fl4GoodMask ) )
 		{
 			fltx4 fl4Frequency = pParticles->RandomFloat( *pParticleId, nRandomOffset );
 			fl4Frequency = AddSIMD( fl4FrequencyMin, MulSIMD( fl4FrequencyWidth, fl4Frequency ) );
@@ -1554,7 +1554,7 @@ void C_OP_OscillateVector::Operate( CParticleCollection *pParticles, float flStr
 	do 
 	{
 		fltx4 fl4LifeDuration = *pLifeDuration;
-		fltx4 fl4GoodMask = CmpGtSIMD( fl4LifeDuration, Four_Zeros );
+		bi32x4 fl4GoodMask = CmpGtSIMD( fl4LifeDuration, Four_Zeros );
 		fltx4 fl4LifeTime;
 		if ( m_bProportionalOp )
 		{
@@ -1571,7 +1571,7 @@ void C_OP_OscillateVector::Operate( CParticleCollection *pParticles, float flStr
 		fl4EndTime = AddSIMD( fl4EndTimeMin, MulSIMD( fl4EndTimeWidth, fl4EndTime ) );
 		fl4GoodMask = AndSIMD( fl4GoodMask, CmpGeSIMD( fl4LifeTime, fl4StartTime ) );
 		fl4GoodMask = AndSIMD( fl4GoodMask, CmpLtSIMD( fl4LifeTime, fl4EndTime ) );
-		if ( IsAnyNegative( fl4GoodMask ) )
+		if ( IsAnyTrue( fl4GoodMask ) )
 		{
 			FourVectors fvFrequency;
 			fvFrequency.x = pParticles->RandomFloat( *pParticleId, nRandomOffset + 8 );
@@ -2702,7 +2702,7 @@ void C_OP_RampScalarLinear::Operate( CParticleCollection *pParticles, float flSt
 	do 
 	{
 		fltx4 fl4LifeDuration = *pLifeDuration;
-		fltx4 fl4GoodMask = CmpGtSIMD( fl4LifeDuration, Four_Zeros );
+		bi32x4 fl4GoodMask = CmpGtSIMD( fl4LifeDuration, Four_Zeros );
 		if ( m_bUsesStartEnd )
 		{
 			fltx4 fl4LifeTime;
@@ -2723,7 +2723,7 @@ void C_OP_RampScalarLinear::Operate( CParticleCollection *pParticles, float flSt
 			fl4GoodMask = AndSIMD( fl4GoodMask, CmpLtSIMD( fl4LifeTime, fl4EndTime ) );
 		}
 
-		if ( IsAnyNegative( fl4GoodMask ) )
+		if ( IsAnyTrue( fl4GoodMask ) )
 		{
 			fltx4 fl4Rate = AddSIMD( fl4RateMin, MulSIMD( fl4RateWidth, pParticles->RandomFloat( *pParticleId, nRandomOffset ) ) );
 
@@ -2844,7 +2844,7 @@ void C_OP_RampScalarSpline::Operate( CParticleCollection *pParticles, float flSt
 	do 
 	{
 		fltx4 fl4LifeDuration = *pLifeDuration;
-		fltx4 fl4GoodMask = CmpGtSIMD( fl4LifeDuration, Four_Zeros );
+		bi32x4 fl4GoodMask = CmpGtSIMD( fl4LifeDuration, Four_Zeros );
 
 		fltx4 fl4LifeTime;
 
@@ -2867,7 +2867,7 @@ void C_OP_RampScalarSpline::Operate( CParticleCollection *pParticles, float flSt
 		fl4GoodMask = AndSIMD( fl4GoodMask, CmpLtSIMD( fl4LifeTime, fl4EndTime ) );
 
 
-		if ( IsAnyNegative( fl4GoodMask ) )
+		if ( IsAnyTrue( fl4GoodMask ) )
 		{
 			fltx4 fl4Rate = AddSIMD( fl4RateMin, MulSIMD( fl4RateWidth, pParticles->RandomFloat( *pParticleId, nRandomOffset ) ) );
 
@@ -2878,7 +2878,7 @@ void C_OP_RampScalarSpline::Operate( CParticleCollection *pParticles, float flSt
 			fl4Spline = MinSIMD( Four_Ones, MaxSIMD( Four_Zeros, fl4Spline ) );
 			if ( m_bEaseOut )
 			{
-				fltx4 fl4EaseOutMask = CmpGtSIMD( fl4Spline, Four_PointFives );
+				bi32x4 fl4EaseOutMask = CmpGtSIMD( fl4Spline, Four_PointFives );
 				fl4Spline = MaskedAssign( fl4EaseOutMask, SubSIMD( Four_Ones, fl4Spline), fl4Spline );
 				fl4Spline = MulSIMD( Four_Twos, fl4Spline );
 			}
@@ -2980,14 +2980,14 @@ void C_OP_RampScalarLinearSimple::Operate( CParticleCollection *pParticles, floa
 	do 
 	{
 		fltx4 fl4LifeDuration = *pLifeDuration;
-		fltx4 fl4GoodMask = CmpGtSIMD( fl4LifeDuration, Four_Zeros );
+		bi32x4 fl4GoodMask = CmpGtSIMD( fl4LifeDuration, Four_Zeros );
 
 		fltx4 fl4LifeTime;
 		fl4LifeTime = MulSIMD( SubSIMD( fl4CurTime, *pCreationTime ), ReciprocalEstSIMD( fl4LifeDuration ) );
 		fl4GoodMask = AndSIMD( fl4GoodMask, CmpGeSIMD( fl4LifeTime, fl4StartTime ) );
 		fl4GoodMask = AndSIMD( fl4GoodMask, CmpLtSIMD( fl4LifeTime, fl4EndTime ) );
 
-		if ( IsAnyNegative( fl4GoodMask ) )
+		if ( IsAnyTrue( fl4GoodMask ) )
 		{
 			fltx4 fl4RampVal = AddSIMD ( *pRampField, MulSIMD( fl4Rate, fl4ScaleFactor ) );
 
@@ -3083,7 +3083,7 @@ void C_OP_RampScalarSplineSimple::Operate( CParticleCollection *pParticles, floa
 	do 
 	{
 		fltx4 fl4LifeDuration = *pLifeDuration;
-		fltx4 fl4GoodMask = CmpGtSIMD( fl4LifeDuration, Four_Zeros );
+		bi32x4 fl4GoodMask = CmpGtSIMD( fl4LifeDuration, Four_Zeros );
 
 		fltx4 fl4LifeTime;
 		fl4LifeTime = MulSIMD( SubSIMD( fl4CurTime, *pCreationTime ), ReciprocalEstSIMD( fl4LifeDuration ) );
@@ -3091,7 +3091,7 @@ void C_OP_RampScalarSplineSimple::Operate( CParticleCollection *pParticles, floa
 		fl4GoodMask = AndSIMD( fl4GoodMask, CmpLtSIMD( fl4LifeTime, fl4EndTime ) );
 
 
-		if ( IsAnyNegative( fl4GoodMask ) )
+		if ( IsAnyTrue( fl4GoodMask ) )
 		{
 
 			fltx4 ooInRange = DivSIMD( Four_Ones, AddSIMD (Four_Epsilons, SubSIMD( fl4EndTime, fl4StartTime ) ) );
@@ -3100,7 +3100,7 @@ void C_OP_RampScalarSplineSimple::Operate( CParticleCollection *pParticles, floa
 
 			if ( m_bEaseOut )
 			{
-				fltx4 fl4EaseOutMask = CmpGtSIMD( fl4Spline, Four_PointFives );
+				bi32x4 fl4EaseOutMask = CmpGtSIMD( fl4Spline, Four_PointFives );
 				fl4Spline = MaskedAssign( fl4EaseOutMask, SubSIMD( Four_Ones, fl4Spline), fl4Spline );
 				fl4Spline = MulSIMD( Four_Twos, fl4Spline );
 			}
@@ -3352,7 +3352,7 @@ void C_OP_Decay::Operate( CParticleCollection *pParticles, float flStrength,  vo
 	{
 		fltx4 fl4LifeDuration = *pLifeDuration;
 		
-		fltx4 fl4KillMask = CmpLeSIMD( fl4LifeDuration, Four_Zeros );
+		bi32x4 fl4KillMask = CmpLeSIMD( fl4LifeDuration, Four_Zeros );
 
 		fltx4 fl4Age = SubSIMD( fl4CurTime, *pCreationTime );
 
@@ -3362,7 +3362,7 @@ void C_OP_Decay::Operate( CParticleCollection *pParticles, float flStrength,  vo
 		//endtest
 
 		fl4KillMask = OrSIMD( fl4KillMask, CmpGeSIMD( fl4Age, fl4LifeDuration ) );
-		if ( IsAnyNegative( fl4KillMask ) )
+		if ( IsAnyTrue( fl4KillMask ) )
 		{
 			// not especially pretty - we need to kill some particles.
 			int nMask = TestSignSIMD( fl4KillMask );
@@ -3436,9 +3436,9 @@ void C_OP_VelocityDecay::Operate( CParticleCollection *pParticles, float flStren
 
 	for ( int i = 0; i < nLimit; i+= 4 )
 	{
-		fltx4 fl4KillMask = CmpLeSIMD( MulSIMD ( (*pXYZ - *pPrevXYZ).length(), fl4Dt ), fl4MinVelocity );
+		bi32x4 fl4KillMask = CmpLeSIMD( MulSIMD ( (*pXYZ - *pPrevXYZ).length(), fl4Dt ), fl4MinVelocity );
 
-		if ( IsAnyNegative( fl4KillMask ) )
+		if ( IsAnyTrue( fl4KillMask ) )
 		{
 			// not especially pretty - we need to kill some particles.
 			int nMask = TestSignSIMD( fl4KillMask );
@@ -3511,9 +3511,9 @@ void C_OP_AlphaDecay::Operate( CParticleCollection *pParticles, float flStrength
 
 	for ( int i = 0; i < nLimit; i+= 4 )
 	{
-		fltx4 fl4KillMask = CmpLeSIMD( MulSIMD( *pAlpha, *pAlpha2 ), fl4MinAlpha );
+		bi32x4 fl4KillMask = CmpLeSIMD( MulSIMD( *pAlpha, *pAlpha2 ), fl4MinAlpha );
 
-		if ( IsAnyNegative( fl4KillMask ) )
+		if ( IsAnyTrue( fl4KillMask ) )
 		{
 			// not especially pretty - we need to kill some particles.
 			int nMask = TestSignSIMD( fl4KillMask );
@@ -3579,9 +3579,9 @@ void C_OP_RadiusDecay::Operate( CParticleCollection *pParticles, float flStrengt
 
 	for ( int i = 0; i < nLimit; i+= 4 )
 	{
-		fltx4 fl4KillMask = CmpLeSIMD( *pRadius, fl4MinRadius );
+		bi32x4 fl4KillMask = CmpLeSIMD( *pRadius, fl4MinRadius );
 
-		if ( IsAnyNegative( fl4KillMask ) )
+		if ( IsAnyTrue( fl4KillMask ) )
 		{
 			// not especially pretty - we need to kill some particles.
 			int nMask = TestSignSIMD( fl4KillMask );
@@ -3866,7 +3866,7 @@ void CGeneralSpin::Operate( CParticleCollection *pParticles, float flStrength,  
 
 		// Cap the rotation at a minimum speed
 		fltx4 deltaRot = MulSIMD( Rot_Add, RScale );
-		fltx4 Tooslow = CmpLeSIMD( deltaRot, minSpeedRadians );
+		bi32x4 Tooslow = CmpLeSIMD( deltaRot, minSpeedRadians );
 		deltaRot = OrSIMD( AndSIMD( Tooslow, minSpeedRadians ), AndNotSIMD( Tooslow, deltaRot ) );
 		fltx4 NewRot = AddSIMD( *pRot, deltaRot );
 
@@ -3877,8 +3877,8 @@ void CGeneralSpin::Operate( CParticleCollection *pParticles, float flStrength,  
 			// (not a default) is on for safety's sake.
 
 			//now, cap at +/- 2*pi
-			fltx4 Toobig = CmpGeSIMD( NewRot, Pi_2 );
-			fltx4 Toosmall = CmpLeSIMD( NewRot, nPi_2 );
+			bi32x4 Toobig = CmpGeSIMD( NewRot, Pi_2 );
+			bi32x4 Toosmall = CmpLeSIMD( NewRot, nPi_2 );
 			
 			NewRot = OrSIMD( AndSIMD( Toobig, SubSIMD( NewRot, Pi_2 ) ),
 							 AndNotSIMD( Toobig, NewRot ) );
@@ -4081,11 +4081,11 @@ void C_OP_InterpolateRadius::Operate( CParticleCollection *pParticles, float flS
 		do 
 		{
 			fltx4 fl4LifeDuration = *pLifeDuration;
-			fltx4 fl4GoodMask = CmpGtSIMD( fl4LifeDuration, Four_Zeros );
+			bi32x4 fl4GoodMask = CmpGtSIMD( fl4LifeDuration, Four_Zeros );
 			fltx4 fl4LifeTime = MulSIMD( SubSIMD( fl4CurTime, *pCreationTime ), ReciprocalEstSIMD( fl4LifeDuration ) ); // maybe need accurate div here?
 			fl4GoodMask = AndSIMD( fl4GoodMask, CmpGeSIMD( fl4LifeTime, fl4StartTime ) );
 			fl4GoodMask = AndSIMD( fl4GoodMask, CmpLtSIMD( fl4LifeTime, fl4EndTime ) );
-			if ( IsAnyNegative( fl4GoodMask ) )
+			if ( IsAnyTrue( fl4GoodMask ) )
 			{
 				fltx4 fl4FadeWindow = MulSIMD( SubSIMD( fl4LifeTime, fl4StartTime ), fl4OOTimeWidth );
 				fl4FadeWindow = AddSIMD( fl4StartScale, MulSIMD( SimpleSpline( fl4FadeWindow ), fl4ScaleWidth ) );
@@ -4106,11 +4106,11 @@ void C_OP_InterpolateRadius::Operate( CParticleCollection *pParticles, float flS
 			do 
 			{
 				fltx4 fl4LifeDuration = *pLifeDuration;
-				fltx4 fl4GoodMask = CmpGtSIMD( fl4LifeDuration, Four_Zeros );
+				bi32x4 fl4GoodMask = CmpGtSIMD( fl4LifeDuration, Four_Zeros );
 				fltx4 fl4LifeTime = MulSIMD( SubSIMD( fl4CurTime, *pCreationTime ), ReciprocalEstSIMD( fl4LifeDuration ) ); // maybe need accurate div here?
 				fl4GoodMask = AndSIMD( fl4GoodMask, CmpGeSIMD( fl4LifeTime, fl4StartTime ) );
 				fl4GoodMask = AndSIMD( fl4GoodMask, CmpLtSIMD( fl4LifeTime, fl4EndTime ) );
-				if ( IsAnyNegative( fl4GoodMask ) )
+				if ( IsAnyTrue( fl4GoodMask ) )
 				{
 					fltx4 fl4FadeWindow = MulSIMD( SubSIMD( fl4LifeTime, fl4StartTime ), fl4OOTimeWidth );
 					fl4FadeWindow = AddSIMD( fl4StartScale, MulSIMD( fl4FadeWindow, fl4ScaleWidth ) );
@@ -4128,11 +4128,11 @@ void C_OP_InterpolateRadius::Operate( CParticleCollection *pParticles, float flS
 			do 
 			{
 				fltx4 fl4LifeDuration = *pLifeDuration;
-				fltx4 fl4GoodMask = CmpGtSIMD( fl4LifeDuration, Four_Zeros );
+				bi32x4 fl4GoodMask = CmpGtSIMD( fl4LifeDuration, Four_Zeros );
 				fltx4 fl4LifeTime = MulSIMD( SubSIMD( fl4CurTime, *pCreationTime ), ReciprocalEstSIMD( fl4LifeDuration ) ); // maybe need accurate div here?
 				fl4GoodMask = AndSIMD( fl4GoodMask, CmpGeSIMD( fl4LifeTime, fl4StartTime ) );
 				fl4GoodMask = AndSIMD( fl4GoodMask, CmpLtSIMD( fl4LifeTime, fl4EndTime ) );
-				if ( IsAnyNegative( fl4GoodMask ) )
+				if ( IsAnyTrue( fl4GoodMask ) )
 				{
 					fltx4 fl4FadeWindow = MulSIMD( SubSIMD( fl4LifeTime, fl4StartTime ), fl4OOTimeWidth );
 					fl4FadeWindow = AddSIMD( fl4StartScale, MulSIMD( BiasSIMD( fl4FadeWindow, m_fl4BiasParam ), fl4ScaleWidth ) );
@@ -4216,8 +4216,8 @@ void C_OP_ColorInterpolate::Operate( CParticleCollection *pParticles, float flSt
 	{
 		do 
 		{
-			fltx4 goodMask = CmpGtSIMD( *pLifeDuration, Four_Zeros );
-			if ( IsAnyNegative( goodMask ) )
+			bi32x4 goodMask = CmpGtSIMD( *pLifeDuration, Four_Zeros );
+			if ( IsAnyTrue( goodMask ) )
 			{
 				fltx4 flLifeTime = DivSIMD( SubSIMD( curTime, *pCreationTime ), *pLifeDuration );
 			
@@ -4239,8 +4239,8 @@ void C_OP_ColorInterpolate::Operate( CParticleCollection *pParticles, float flSt
 	{
 		do 
 		{
-			fltx4 goodMask = CmpGtSIMD( *pLifeDuration, Four_Zeros );
-			if ( IsAnyNegative( goodMask ) )
+			bi32x4 goodMask = CmpGtSIMD( *pLifeDuration, Four_Zeros );
+			if ( IsAnyTrue( goodMask ) )
 			{
 				fltx4 flLifeTime = DivSIMD( SubSIMD( curTime, *pCreationTime ), *pLifeDuration );
 			
@@ -4554,7 +4554,7 @@ void C_OP_PositionLock::Operate( CParticleCollection *pParticles, float flStreng
 			// now, determine "lockedness"
 			fltx4 fl4LockScale = DivSIMD( SubSIMD( fl4LifeTime, fl4StartTime ), SubSIMD( fl4EndTime, fl4StartTime ) );
 			fl4LockScale = SubSIMD( Four_Ones, MaxSIMD( Four_Zeros, MinSIMD( Four_Ones, fl4LockScale ) ) );
-			if ( IsAnyNegative( CmpGtSIMD( fl4LockScale, Four_Zeros ) ) )
+			if ( IsAnyTrue( CmpGtSIMD( fl4LockScale, Four_Zeros ) ) )
 			{
 				//fl4LockScale = MulSIMD( fl4LockScale, fl4CreationFrameBias );
 				v4ScaledDelta *= fl4LockScale;
@@ -5863,7 +5863,7 @@ void C_OP_PercentageBetweenCPs::Operate( CParticleCollection *pParticles, float 
 
 		if ( m_bActiveRange )
 		{
-			fltx4 fl4GoodMask = CmpGeSIMD( fl4Perc, fl4InputMin );
+			bi32x4 fl4GoodMask = CmpGeSIMD( fl4Perc, fl4InputMin );
 			fl4GoodMask = AndSIMD( fl4GoodMask, CmpLeSIMD( fl4Perc, fl4InputMax ) );
 			*pOutField = MaskedAssign( fl4GoodMask, fl4Output, *pOutField );
 		}
@@ -6008,7 +6008,7 @@ void C_OP_PercentageBetweenCPsVector::Operate( CParticleCollection *pParticles, 
 		}
 		if ( m_bActiveRange )
 		{
-			fltx4 fl4GoodMask = CmpGeSIMD( fl4Perc, fl4InputMin );
+			bi32x4 fl4GoodMask = CmpGeSIMD( fl4Perc, fl4InputMin );
 			fl4GoodMask = AndSIMD( fl4GoodMask, CmpLeSIMD( fl4Perc, fl4InputMax ) );
 			*pOutField = MaskedAssign( fl4GoodMask, fvOutput, *pOutField );
 		}
@@ -6717,13 +6717,13 @@ void C_OP_DistanceCull::Operate( CParticleCollection *pParticles, float flStreng
 		FourVectors f4ParticlePos = (*pXYZ );
 		f4ParticlePos -= v4CullPosition;
 		fltx4 fl4DistanceTest = f4ParticlePos.length();
-		fltx4 fl4CullMask;
+		bi32x4 fl4CullMask;
 		if ( m_bCullInside )
 			fl4CullMask = CmpLtSIMD( fl4DistanceTest, fl4CullDistance );
 		else
 			fl4CullMask = CmpGtSIMD( fl4DistanceTest, fl4CullDistance );
 
-		if ( IsAnyNegative( fl4CullMask ) )
+		if ( IsAnyTrue( fl4CullMask ) )
 		{
 			// not especially pretty - we need to kill some particles.
 			int nMask = TestSignSIMD( fl4CullMask );

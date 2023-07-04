@@ -1,18 +1,18 @@
-//========= Copyright Valve Corporation, All rights reserved. ============//
+//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
 // $NoKeywords: $
 //===========================================================================//
 
-#include "GameConsoleDialog.h"
-#include "GameUI_Interface.h"
+#include "gameconsoledialog.h"
+#include "gameui_interface.h"
 #include "vgui/IInput.h"
 #include "vgui/ISurface.h"
 #include "vgui/KeyCode.h"
-#include "LoadingDialog.h"
 #include "IGameUIFuncs.h"
-#include "tier0/icommandline.h"
+#include "CegClientWrapper.h"
+#include "gameconsole.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -25,7 +25,6 @@ using namespace vgui;
 //-----------------------------------------------------------------------------
 CGameConsoleDialog::CGameConsoleDialog() : BaseClass( NULL, "GameConsole", false )
 {
-	if( NeedProportional() ) SetProportional(true);
 	AddActionSignalTarget( this );
 }
 
@@ -52,10 +51,10 @@ void CGameConsoleDialog::OnCommand(const char *command)
 //-----------------------------------------------------------------------------
 // HACK: Allow F key bindings to operate even when typing in the text entry field
 //-----------------------------------------------------------------------------
-void CGameConsoleDialog::OnKeyCodeTyped(KeyCode code)
+CEG_NOINLINE void CGameConsoleDialog::OnKeyCodeTyped(KeyCode code)
 {
 	BaseClass::OnKeyCodeTyped(code);
-
+	
 	// check for processing
 	if ( m_pConsolePanel->TextEntryHasFocus() )
 	{
@@ -73,6 +72,8 @@ void CGameConsoleDialog::OnKeyCodeTyped(KeyCode code)
 			}
 		}
 	}
+
+	CEG_PROTECT_VIRTUAL_FUNCTION( CGameConsoleDialog_OnKeyCodeTyped );
 }
 
 
@@ -90,12 +91,5 @@ void CGameConsoleDialog::OnCommandSubmitted( const char *pCommand )
 //-----------------------------------------------------------------------------
 void CGameConsoleDialog::OnClosedByHittingTilde()
 {
-	if ( !LoadingDialog() )
-	{
-		GameUI().HideGameUI();
-	}
-	else
-	{
-		vgui::surface()->RestrictPaintToSinglePanel( LoadingDialog()->GetVPanel() );
-	}
+	GameConsole().HideImmediately();
 }

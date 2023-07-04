@@ -103,7 +103,6 @@ enum MaterialMatrixMode_t
 	MATERIAL_VIEW = 0,
 	MATERIAL_PROJECTION,
 
-	// Texture matrices
 	MATERIAL_TEXTURE0,
 	MATERIAL_TEXTURE1,
 	MATERIAL_TEXTURE2,
@@ -471,6 +470,10 @@ struct FlashlightState_t
 	float m_flShadowJitterSeed;
 	float m_flShadowAtten;
 	int   m_nShadowQuality;
+
+	// simple projection
+	float m_flProjectionSize;
+	float m_flProjectionRotation;
 
 	// Getters for scissor members
 	bool DoScissor() { return m_bScissor; }

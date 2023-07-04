@@ -75,10 +75,14 @@ bool CSocketCreator::IsListening() const
 //-----------------------------------------------------------------------------
 // Purpose: Bind to a TCP port and accept incoming connections
 //-----------------------------------------------------------------------------
-bool CSocketCreator::CreateListenSocket( const netadr_t &netAdr )
+bool CSocketCreator::CreateListenSocket( const netadr_t &netAdr, bool bListenOnAllInterfaces )
 {
 	CloseListenSocket();
 
+#if PLATFORM_PS3
+	Assert( 0 );
+	return false;
+#else
 	m_ListenAddress = netAdr;
 	m_hListenSocket = socket (PF_INET, SOCK_STREAM, IPPROTO_TCP);
 	if ( m_hListenSocket == -1 )
@@ -95,6 +99,8 @@ bool CSocketCreator::CreateListenSocket( const netadr_t &netAdr )
 
 	struct sockaddr_in s;
 	m_ListenAddress.ToSockadr( (struct sockaddr *)&s );
+	if ( bListenOnAllInterfaces )
+		s.sin_addr.s_addr = INADDR_ANY;
 	int ret = bind( m_hListenSocket, (struct sockaddr *)&s, sizeof(struct sockaddr_in) );
 	if ( ret == -1 )
 	{
@@ -112,6 +118,7 @@ bool CSocketCreator::CreateListenSocket( const netadr_t &netAdr )
 	}
 
 	return true;
+#endif
 }
 
 

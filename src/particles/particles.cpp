@@ -19,7 +19,7 @@
 #include "materialsystem/itexture.h"
 #include "materialsystem/imesh.h"
 #include "tier0/vprof.h"
-#include "tier1/KeyValues.h"
+#include "tier1/keyvalues.h"
 #include "tier1/lzmaDecoder.h"
 #include "random_floats.h"
 #include "vtf/vtf.h"
@@ -35,7 +35,7 @@
 
 
 // rename table from the great rename 
-static char *s_RemapOperatorNameTable[]={
+static const char *s_RemapOperatorNameTable[]={
 	"alpha_fade", "Alpha Fade and Decay",
 	"alpha_fade_in_random", "Alpha Fade In Random",
 	"alpha_fade_out_random", "Alpha Fade Out Random",
@@ -303,7 +303,6 @@ public:
 	virtual ParticleOperatorId_t GetId() const { return OPERATOR_GENERIC; }
 	virtual uint32 GetFilter() const { return 0; }
 	virtual bool IsObsolete() const { return false; }
-	virtual size_t GetClassSize() const { return 0; }
 };
 
 static CChildOperatorDefinition s_ChildOperatorDefinition;
@@ -356,6 +355,8 @@ BEGIN_DMXELEMENT_UNPACK( CParticleSystemDefinition )
     DMXELEMENT_UNPACK_FIELD( "aggregation radius", "0", float, m_flAggregateRadius )
     DMXELEMENT_UNPACK_FIELD( "minimum free particles to aggregate", "0", int, m_nAggregationMinAvailableParticles )
     DMXELEMENT_UNPACK_FIELD( "minimum simulation time step", "0", float, m_flMinimumTimeStep )
+	DMXELEMENT_UNPACK_FIELD( "minimum CPU level", "0", int, m_nMinCPULevel )
+	DMXELEMENT_UNPACK_FIELD( "minimum GPU level", "0", int, m_nMinGPULevel )
     DMXELEMENT_UNPACK_FIELD( "freeze simulation after time", "1000000000", float, m_flStopSimulationAfterTime )
 END_DMXELEMENT_UNPACK( CParticleSystemDefinition, s_pParticleSystemDefinitionUnpack )
 
@@ -545,7 +546,7 @@ void CParticleSystemDefinition::ParseOperators(
 			const DmxElementUnpackStructure_t *pUnpack = flist[j]->GetUnpackStructure();
 			if ( pUnpack )
 			{
-				ops[i]->UnpackIntoStructure( pNewRef, flist[j]->GetClassSize(), pUnpack );
+				ops[i]->UnpackIntoStructure( pNewRef, pUnpack );
 			}
 			pNewRef->InitParams( this );
 			pNewRef->CheckForFastPath();
@@ -605,7 +606,7 @@ void CParticleSystemDefinition::ParseChildren( CDmxElement *pElement )
 			continue;
 
 		int j = m_Children.AddToTail();
-		children[i]->UnpackIntoStructure( &m_Children[j], sizeof( m_Children[j] ), s_ChildrenInfoUnpack );
+		children[i]->UnpackIntoStructure( &m_Children[j], s_ChildrenInfoUnpack );
 		m_Children[j].m_bUseNameBasedLookup = !pChild->GetValue<bool>( "preventNameBasedLookup" );
 		if ( m_Children[j].m_bUseNameBasedLookup )
 		{
@@ -626,7 +627,7 @@ void CParticleSystemDefinition::Read( CDmxElement *pElement )
 {
 	m_Name = pElement->GetName();
 	CopyUniqueId( pElement->GetId(), &m_Id );
-	pElement->UnpackIntoStructure( this, sizeof( *this ), s_pParticleSystemDefinitionUnpack );
+	pElement->UnpackIntoStructure( this, s_pParticleSystemDefinitionUnpack );
 
 	if ( m_nInitialParticles < 0 )
 	{
@@ -1266,6 +1267,12 @@ int CParticleCollection::GetCurrentParticleDefCount( CParticleSystemDefinition* 
 
 bool CParticleCollection::Init( CParticleSystemDefinition *pDef )
 {
+	if ( pDef->GetMinCPULevel() > g_pParticleSystemMgr->GetParticleCPULevel() || pDef->GetMinGPULevel() > g_pParticleSystemMgr->GetParticleGPULevel() )
+	{
+		pDef = NULL;
+		return false;
+	}
+
 	float flFallbackMultiplier = g_pParticleSystemMgr->GetFallbackMultiplier();
 	float flFallbackBase = g_pParticleSystemMgr->GetFallbackBase();
 	float flThresholdSimMS = g_pParticleSystemMgr->GetSimFallbackThresholdMs();
@@ -1328,7 +1335,7 @@ bool CParticleCollection::Init( const char *pParticleSystemName )
 
 bool CParticleCollection::IsFullyValid( void ) const
 {
-	if ( m_pDef.m_pObject == NULL )
+	if ( m_pDef.GetObject() == NULL )
 		return false;
 
 	for( CParticleCollection *p = m_Children.m_pHead; p; p = p->m_pNext )
@@ -1342,7 +1349,7 @@ bool CParticleCollection::IsFullyValid( void ) const
 
 bool CParticleCollection::DependsOnSystem( const char *pName ) const
 {
-	if ( m_pDef.m_pObject == NULL )
+	if ( m_pDef.GetObject() == NULL )
 		return false;
 
 	if ( m_pDef->m_Name == pName )
@@ -1687,7 +1694,7 @@ bool CParticleCollection::ContainsOpaqueCollections()
 //-----------------------------------------------------------------------------
 // Is the particle system two-pass?
 //-----------------------------------------------------------------------------
-bool CParticleCollection::IsParticleTwoPass() const
+bool CParticleCollection::IsTwoPass() const
 {
 	return m_bIsTwoPass;
 }
@@ -4037,6 +4044,25 @@ float CParticleSystemMgr::GetLastSimulationDuration() const
 	return m_flLastSimulationDuration;
 }
 
+//-----------------------------------------------------------------------------
+// GPU/CPU Level
+//-----------------------------------------------------------------------------
+void CParticleSystemMgr::SetSystemLevel( int nCPULevel, int nGPULevel )
+{
+	m_nCPULevel = nCPULevel;
+	m_nGPULevel = nGPULevel;
+}
+
+int CParticleSystemMgr::GetParticleCPULevel() const
+{
+	return m_nCPULevel;
+}
+
+int CParticleSystemMgr::GetParticleGPULevel() const
+{
+	return m_nGPULevel;
+}
+
 
 //-----------------------------------------------------------------------------
 // Fallback paramters
@@ -4124,6 +4150,26 @@ bool CParticleSystemMgr::ReadParticleConfigFile( const char *pFileName, bool bPr
 	{
 		bPrecache = true;
 		++pFileName;
+	}
+
+	if ( PLATFORM_EXT[0] )
+	{
+		char szTargetName[MAX_PATH];
+		CreatePlatformFilename( pFileName, szTargetName, sizeof( szTargetName ) );
+
+		CUtlBuffer fileBuffer;
+		bool bHaveParticles = g_pFullFileSystem->ReadFile( szTargetName, "GAME", fileBuffer );
+		if ( bHaveParticles )
+		{			
+			fileBuffer.SetBigEndian( false );
+			return ReadParticleConfigFile( fileBuffer, bPrecache, bDecommitTempMemory, szTargetName );
+		}
+		else
+		{
+			// 360/PS3 version should have been there, 360/PS3 zips can only have binary particles
+			Warning( "Particles: Missing '%s'\n", szTargetName );
+			return false;
+		}
 	}
 
 //	char pFallbackBuf[MAX_PATH];

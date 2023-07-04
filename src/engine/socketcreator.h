@@ -48,7 +48,7 @@ public:
 
 	// This method is used to put the socket in a mode where it's listening
 	// for connections and a connection is made once the request is received
-	bool CreateListenSocket( const netadr_t &netAdr );
+	bool CreateListenSocket( const netadr_t &netAdr, bool bListenOnAllInterfaces = false );
 	void CloseListenSocket();
 	bool IsListening() const;
 

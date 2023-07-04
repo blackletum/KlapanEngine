@@ -74,6 +74,7 @@ public:
 	virtual QAngle const&			GetRenderAngles( void ) = 0;
 	virtual bool					ShouldDraw( void ) = 0;
 	virtual bool					IsTransparent( void ) = 0;
+	virtual bool					IsTwoPass( void ) { return false; }
 	virtual bool					UsesPowerOfTwoFrameBufferTexture() = 0;
 	virtual bool					UsesFullFrameBufferTexture() = 0;
 
@@ -161,7 +162,7 @@ public:
 	virtual int		GetSkin() = 0;
 
 	// Is this a two-pass renderable?
-	virtual bool	IsTwoPass( void ) = 0;
+//	virtual bool	IsTwoPass( void ) = 0;
 
 	virtual void	OnThreadedDrawSetup() = 0;
 

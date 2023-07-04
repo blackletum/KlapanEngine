@@ -1,4 +1,4 @@
-//========= Copyright Valve Corporation, All rights reserved. ============//
+//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -8,13 +8,12 @@
 
 #include <stdio.h>
 
-#include "GameConsole.h"
-#include "GameConsoleDialog.h"
-#include "LoadingDialog.h"
+#include "gameconsole.h"
+#include "gameconsoledialog.h"
 #include "vgui/ISurface.h"
 
-#include "KeyValues.h"
-#include "vgui/VGUI.h"
+#include "keyvalues.h"
+#include "vgui/vgui.h"
 #include "vgui/IVGui.h"
 #include "vgui_controls/Panel.h"
 #include "convar.h"
@@ -53,23 +52,22 @@ CGameConsole::~CGameConsole()
 //-----------------------------------------------------------------------------
 void CGameConsole::Initialize()
 {
-#ifndef _XBOX
 	m_pConsole = vgui::SETUP_PANEL( new CGameConsoleDialog() ); // we add text before displaying this so set it up now!
 
 	// set the console to taking up most of the right-half of the screen
 	int swide, stall;
 	vgui::surface()->GetScreenSize(swide, stall);
-	int offsetx = vgui::scheme()->GetProportionalScaledValue(16);
-	int offsety = vgui::scheme()->GetProportionalScaledValue(64);
+	int offset = vgui::scheme()->GetProportionalScaledValue(16);
 
 	m_pConsole->SetBounds(
-		swide / 2 - offsetx,
-		offsety,
-		swide / 2,
-		(IsAndroid() ? 0.5f : 1.f )*(stall - (offsety * 2)));
+		swide / 2 - (offset * 4),
+		offset,
+		(swide / 2) + (offset * 3),
+		stall - (offset * 8));
+
+	m_pConsole->InvalidateLayout( false, true );
 
 	m_bInitialized = true;
-#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -77,13 +75,11 @@ void CGameConsole::Initialize()
 //-----------------------------------------------------------------------------
 void CGameConsole::Activate()
 {
-#ifndef _XBOX
 	if (!m_bInitialized)
 		return;
 
 	vgui::surface()->RestrictPaintToSinglePanel(NULL);
 	m_pConsole->Activate();
-#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -91,25 +87,33 @@ void CGameConsole::Activate()
 //-----------------------------------------------------------------------------
 void CGameConsole::Hide()
 {
-#ifndef _XBOX
 	if (!m_bInitialized)
 		return;
 
 	m_pConsole->Hide();
-#endif
 }
+
+//-----------------------------------------------------------------------------
+// Purpose: skips animation and forces the immediate hiding of the panel
+//-----------------------------------------------------------------------------
+void CGameConsole::HideImmediately ( void )
+{
+	if ( !m_bInitialized )
+		return;
+
+	m_pConsole->SetVisible( false );
+}
+
 
 //-----------------------------------------------------------------------------
 // Purpose: clears the console
 //-----------------------------------------------------------------------------
 void CGameConsole::Clear()
 {
-#ifndef _XBOX
 	if (!m_bInitialized)
 		return;
 
 	m_pConsole->Clear();
-#endif
 }
 
 
@@ -118,14 +122,10 @@ void CGameConsole::Clear()
 //-----------------------------------------------------------------------------
 bool CGameConsole::IsConsoleVisible()
 {
-#ifndef _XBOX
 	if (!m_bInitialized)
 		return false;
 	
 	return m_pConsole->IsVisible();
-#else
-	return false;
-#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -133,29 +133,27 @@ bool CGameConsole::IsConsoleVisible()
 //-----------------------------------------------------------------------------
 void CGameConsole::ActivateDelayed(float time)
 {
-#ifndef _XBOX
 	if (!m_bInitialized)
 		return;
 
 	m_pConsole->PostMessage(m_pConsole, new KeyValues("Activate"), time);
-#endif
 }
 
-void CGameConsole::SetParent( intp parent )
+void CGameConsole::SetParent( int parent )
 {	
-#ifndef _XBOX
 	if (!m_bInitialized)
 		return;
 
 	m_pConsole->SetParent( static_cast<vgui::VPANEL>( parent ));
+}
 
-	// apply proportionality from parent
-	if (vgui::ipanel()->IsProportional(static_cast<vgui::VPANEL>(parent)))
+void CGameConsole::Shutdown( void )
+{
+	if ( m_pConsole && m_bInitialized)
 	{
-		m_pConsole->SetProportional(true);
-		m_pConsole->InvalidateLayout(true, true);
+		HideImmediately();
+		m_pConsole->MarkForDeletion();
 	}
-#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -163,14 +161,10 @@ void CGameConsole::SetParent( intp parent )
 //-----------------------------------------------------------------------------
 void CGameConsole::OnCmdCondump()
 {
-#ifndef _XBOX
 	g_GameConsole.m_pConsole->DumpConsoleTextToFile();
-#endif
 }
 
-#ifndef _XBOX
 CON_COMMAND( condump, "dump the text currently in the console to condumpXX.log" )
 {
 	g_GameConsole.OnCmdCondump();
 }
-#endif

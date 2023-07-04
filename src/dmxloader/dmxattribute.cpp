@@ -1,4 +1,4 @@
-//========= Copyright Valve Corporation, All rights reserved. ============//
+//====== Copyright © 1996-2004, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -15,7 +15,7 @@
 //-----------------------------------------------------------------------------
 // globals
 //-----------------------------------------------------------------------------
-CUtlSymbolTableMT CDmxAttribute::s_AttributeNameSymbols;
+CUtlSymbolTableLargeMT CDmxAttribute::s_AttributeNameSymbols;
 
 
 //-----------------------------------------------------------------------------
@@ -30,7 +30,7 @@ static size_t s_pAttributeSize[AT_TYPE_COUNT] =
 	sizeof(bool),				// AT_BOOL,
 	sizeof(CUtlString),			// AT_STRING,
 	sizeof(CUtlBinaryBlock),	// AT_VOID,
-	sizeof(DmObjectId_t),		// AT_OBJECTID,
+	sizeof(DmeTime_t),			// AT_TIME,
 	sizeof(Color),				// AT_COLOR,
 	sizeof(Vector2D),			// AT_VECTOR2,
 	sizeof(Vector),				// AT_VECTOR3,
@@ -44,7 +44,7 @@ static size_t s_pAttributeSize[AT_TYPE_COUNT] =
 	sizeof(CUtlVector<bool>),				// AT_BOOL_ARRAY,
 	sizeof(CUtlVector<CUtlString>),			// AT_STRING_ARRAY,
 	sizeof(CUtlVector<CUtlBinaryBlock>),	// AT_VOID_ARRAY,
-	sizeof(CUtlVector<DmObjectId_t>),		// AT_OBJECTID_ARRAY,
+	sizeof(CUtlVector<DmeTime_t>),			// AT_TIME_ARRAY,
 	sizeof(CUtlVector<Color>),				// AT_COLOR_ARRAY,
 	sizeof(CUtlVector<Vector2D>),			// AT_VECTOR2_ARRAY,
 	sizeof(CUtlVector<Vector>),				// AT_VECTOR3_ARRAY,
@@ -67,6 +67,7 @@ struct CSizeTest
 		COMPILE_TIME_ASSERT( sizeof( float )		== 4 );
 		COMPILE_TIME_ASSERT( sizeof( bool )			<= 4 );
 		COMPILE_TIME_ASSERT( sizeof( Color )		== 4 );
+		COMPILE_TIME_ASSERT( sizeof( DmeTime_t )	== 4 );
 		COMPILE_TIME_ASSERT( sizeof( Vector2D )		== 8 );
 		COMPILE_TIME_ASSERT( sizeof( Vector )		== 12 );
 		COMPILE_TIME_ASSERT( sizeof( Vector4D )		== 16 );
@@ -74,10 +75,9 @@ struct CSizeTest
 		COMPILE_TIME_ASSERT( sizeof( Quaternion )	== 16 );
 		COMPILE_TIME_ASSERT( sizeof( VMatrix )		== 64 );
 #if !defined( PLATFORM_64BITS )
-		COMPILE_TIME_ASSERT( sizeof( CUtlString )	== 4 );
+		COMPILE_TIME_ASSERT( sizeof( CUtlString )	== 16 );
 		COMPILE_TIME_ASSERT( sizeof( CUtlBinaryBlock ) == 16 );
 #endif
-		COMPILE_TIME_ASSERT( sizeof( DmObjectId_t )	== 16 );
 	};
 };
 static CSizeTest g_sizeTest;
@@ -86,7 +86,7 @@ static CSizeTest g_sizeTest;
 //-----------------------------------------------------------------------------
 // Returns attribute name for type
 //-----------------------------------------------------------------------------
-const char *g_pAttributeTypeName[AT_TYPE_COUNT] = 
+const char *CDmxAttribute::s_pAttributeTypeName[AT_TYPE_COUNT] = 
 {
 	"unknown", // AT_UNKNOWN
 	CDmAttributeInfo<DmElementHandle_t>::AttributeTypeName(), // AT_ELEMENT,
@@ -95,7 +95,7 @@ const char *g_pAttributeTypeName[AT_TYPE_COUNT] =
 	CDmAttributeInfo<bool>::AttributeTypeName(), // AT_BOOL,
 	CDmAttributeInfo<CUtlString>::AttributeTypeName(), // AT_STRING,
 	CDmAttributeInfo<CUtlBinaryBlock>::AttributeTypeName(), // AT_VOID,
-	CDmAttributeInfo<DmObjectId_t>::AttributeTypeName(), // AT_OBJECTID,
+	CDmAttributeInfo<DmeTime_t>::AttributeTypeName(), // AT_TIME,
 	CDmAttributeInfo<Color>::AttributeTypeName(), // AT_COLOR,
 	CDmAttributeInfo<Vector2D>::AttributeTypeName(), // AT_VECTOR2,
 	CDmAttributeInfo<Vector>::AttributeTypeName(), // AT_VECTOR3,
@@ -109,7 +109,7 @@ const char *g_pAttributeTypeName[AT_TYPE_COUNT] =
 	CDmAttributeInfo< CUtlVector< bool > >::AttributeTypeName(), // AT_BOOL_ARRAY,
 	CDmAttributeInfo< CUtlVector< CUtlString > >::AttributeTypeName(), // AT_STRING_ARRAY,
 	CDmAttributeInfo< CUtlVector< CUtlBinaryBlock > >::AttributeTypeName(), // AT_VOID_ARRAY,
-	CDmAttributeInfo< CUtlVector< DmObjectId_t > >::AttributeTypeName(), // AT_OBJECTID_ARRAY,
+	CDmAttributeInfo< CUtlVector< DmeTime_t > >::AttributeTypeName(), // AT_TIME_ARRAY,
 	CDmAttributeInfo< CUtlVector< Color > >::AttributeTypeName(), // AT_COLOR_ARRAY,
 	CDmAttributeInfo< CUtlVector< Vector2D > >::AttributeTypeName(), // AT_VECTOR2_ARRAY,
 	CDmAttributeInfo< CUtlVector< Vector > >::AttributeTypeName(), // AT_VECTOR3_ARRAY,
@@ -130,7 +130,7 @@ CDmxAttribute::CDmxAttribute( const char *pAttributeName )
 	m_pData = NULL;
 }
 
-CDmxAttribute::CDmxAttribute( CUtlSymbol attributeName )
+CDmxAttribute::CDmxAttribute( CUtlSymbolLarge attributeName )
 {
 	m_Name = attributeName;
 	m_Type = AT_UNKNOWN;
@@ -172,7 +172,7 @@ DmAttributeType_t CDmxAttribute::ArrayAttributeBasicType( DmAttributeType_t type
 	case AT_BOOL:				_func_< bool						,	bool			>_params_;	break;	\
 	case AT_STRING:				_func_< CUtlString					,	CUtlString		>_params_;	break;	\
 	case AT_VOID:				_func_< CUtlBinaryBlock				,	CUtlBinaryBlock	>_params_;	break;	\
-	case AT_OBJECTID:			_func_< DmObjectId_t				,	DmObjectId_t	>_params_;	break;	\
+	case AT_TIME:				_func_< DmeTime_t					,	DmeTime_t		>_params_;	break;	\
 	case AT_COLOR:				_func_< Color						,	Color			>_params_;	break;	\
 	case AT_VECTOR2:			_func_< Vector2D					,	Vector2D		>_params_;	break;	\
 	case AT_VECTOR3:			_func_< Vector						,	Vector			>_params_;	break;	\
@@ -187,7 +187,7 @@ DmAttributeType_t CDmxAttribute::ArrayAttributeBasicType( DmAttributeType_t type
 	case AT_BOOL_ARRAY:			_func_< CUtlVector<bool				>,	bool			>_params_;	break;	\
 	case AT_STRING_ARRAY:		_func_< CUtlVector<CUtlString		>,	CUtlString		>_params_;	break;	\
 	case AT_VOID_ARRAY:			_func_< CUtlVector<CUtlBinaryBlock	>,	CUtlBinaryBlock	>_params_;	break;	\
-	case AT_OBJECTID_ARRAY:		_func_< CUtlVector<DmObjectId_t		>,	DmObjectId_t	>_params_;	break;	\
+	case AT_TIME_ARRAY:			_func_< CUtlVector<DmeTime_t		>,	DmeTime_t		>_params_;	break;	\
 	case AT_COLOR_ARRAY:		_func_< CUtlVector<Color			>,	Color			>_params_;	break;	\
 	case AT_VECTOR2_ARRAY:		_func_< CUtlVector<Vector2D			>,	Vector2D		>_params_;	break;	\
 	case AT_VECTOR3_ARRAY:		_func_< CUtlVector<Vector			>,	Vector			>_params_;	break;	\
@@ -234,7 +234,6 @@ DmAttributeType_t CDmxAttribute::ArrayAttributeBasicType( DmAttributeType_t type
 		ARRAY_ELEMENT_CASE(	_func_, _params_, _errCase_ )													\
 		default:	_errCase_;																				\
 	}
-
 
 //-----------------------------------------------------------------------------
 // Allocate, free memory for data
@@ -283,7 +282,7 @@ void CDmxAttribute::FreeDataMemory()
 //-----------------------------------------------------------------------------
 inline const char* CDmxAttribute::GetTypeString() const
 {
-	return g_pAttributeTypeName[ m_Type ];
+	return s_pAttributeTypeName[ m_Type ];
 }
 
 
@@ -292,7 +291,7 @@ inline const char* CDmxAttribute::GetTypeString() const
 //-----------------------------------------------------------------------------
 const char *CDmxAttribute::GetName() const
 {
-	return s_AttributeNameSymbols.String( m_Name );
+	return m_Name.String();
 }
 
 
@@ -343,9 +342,8 @@ const void *CDmxAttribute::GetArrayBase( void ) const
 	return pBasePtr;
 }
 
-
 //-----------------------------------------------------------------------------
-// Gets the size of an array, returns 0 if it's not an array type
+// Gets whether a given data type serializes to multiple lines
 //-----------------------------------------------------------------------------
 template < class VT, class T >
 void CDmxAttribute::SerializesOnMultipleLines( bool &bResult ) const
@@ -417,7 +415,6 @@ bool CDmxAttribute::SerializeElement( int nIndex, CUtlBuffer &buf ) const
 	return bSuccess;
 }
 
-
 //-----------------------------------------------------------------------------
 // Read from file
 //-----------------------------------------------------------------------------
@@ -471,7 +468,6 @@ void CDmxAttribute::SetName( const char *pAttributeName )
 	m_Name = s_AttributeNameSymbols.Find( pAttributeName );
 }
 
-
 //-----------------------------------------------------------------------------
 // Sets values
 //-----------------------------------------------------------------------------
@@ -481,6 +477,11 @@ void CDmxAttribute::SetValue( const char *pString )
 	CUtlString* pUtlString = (CUtlString*)m_pData;
 	Construct( pUtlString );
 	pUtlString->Set( pString );
+}
+
+void CDmxAttribute::SetValue( char *pString )
+{
+	SetValue( (const char*)pString );
 }
 
 void CDmxAttribute::SetValue( const void *pBuffer, size_t nLen )
@@ -498,7 +499,6 @@ void CDmxAttribute::SetValue( DmAttributeType_t type, const void *pSrc, int nLen
 	{
 		AllocateDataMemory( type );
 	}
-	Assert( nLen == CDmxAttribute::AttributeDataSize( type ) ); 
 	if ( nLen > CDmxAttribute::AttributeDataSize( type ) )
 	{
 		nLen = CDmxAttribute::AttributeDataSize( type );
@@ -594,6 +594,7 @@ void CDmxAttribute::GetArrayValue( DmAttributeType_t type, void *pDest, int nDat
 		}
 	}
 }
+
 
 
 void CDmxAttribute::SetValue( const CDmxAttribute *pAttribute )

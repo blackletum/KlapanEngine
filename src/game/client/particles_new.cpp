@@ -18,7 +18,7 @@
 #include "vprof.h"
 #include "tier2/tier2.h"
 #include "viewrender.h"
-
+#include "particles/particles.h"
 #if defined( PORTAL )
 #include "c_portal_player.h"
 #endif
@@ -29,7 +29,6 @@
 #ifdef PORTAL
 #include "portalrender.h"
 #endif
-
 
 extern ConVar cl_particleeffect_aabb_buffer;
 extern ConVar cl_particles_show_bbox;
@@ -634,7 +633,7 @@ int CNewParticleEffect::DrawModel( int flags )
 		pRenderContext->MatrixMode( MATERIAL_MODEL );
 		pRenderContext->PushMatrix();
 		pRenderContext->LoadIdentity();
-		Render( nViewRecursionLevel, pRenderContext, vecDiffuseModulation, ( flags & STUDIO_TRANSPARENCY ) ? IsTwoPass() : false, pCameraObject );
+		Render( nViewRecursionLevel, pRenderContext, vecDiffuseModulation, ( flags & STUDIO_TRANSPARENCY ) ? CParticleCollection::IsTwoPass() : false, pCameraObject );
 		pRenderContext->MatrixMode( MATERIAL_MODEL );
 		pRenderContext->PopMatrix();
 	}

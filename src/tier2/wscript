@@ -35,7 +35,8 @@ def build(bld):
 		'vconfig.cpp',
 		'interval.cpp',
 		'keyvaluesmacros.cpp',
-		'resourceprecacher.cpp'
+		'resourceprecacher.cpp',
+		#'socketcreator.cpp',
 	]
 
 	includes = [

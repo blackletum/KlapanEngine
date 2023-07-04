@@ -31,6 +31,7 @@ $Project $PROJNAME
 		$File   "../particles/addbuiltin_ops.cpp"
 		$File	"../particles/builtin_particle_ops.cpp"
 		$File	"../particles/builtin_particle_render_ops.cpp"
+		$File	"../particles/particle_snapshot.cpp"
 		$File	"../particles/particle_sort.cpp"
 		$File	"../particles/particles.cpp"
 	}

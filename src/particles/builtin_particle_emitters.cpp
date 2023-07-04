@@ -49,6 +49,8 @@ class C_OP_InstantaneousEmitter : public CParticleOperatorInstance
 		uint64 nMask = 0;
 		if ( m_nScaleControlPoint >= 0 )
 			nMask |= ( 1ULL << m_nScaleControlPoint );
+		if ( m_nSnapshotControlPoint >= 0 )
+			nMask |= ( 1ULL << m_nSnapshotControlPoint );
 		return nMask;
 	}
 
@@ -75,6 +77,7 @@ class C_OP_InstantaneousEmitter : public CParticleOperatorInstance
 		}
 		m_nScaleControlPointField = clamp( m_nScaleControlPointField, 0, 2 );
 		m_nScaleControlPoint      = clamp( m_nScaleControlPoint,    -1, MAX_PARTICLE_CONTROL_POINTS );
+		m_nSnapshotControlPoint   = clamp( m_nSnapshotControlPoint, -1, MAX_PARTICLE_CONTROL_POINTS );
 	}
 
 	virtual void StopEmission( CParticleCollection *pParticles, void *pContext, bool bInfiniteOnly ) const
@@ -169,7 +172,17 @@ class C_OP_InstantaneousEmitter : public CParticleOperatorInstance
 			return; // Already initted
 
 		int nActualParticlesToEmit = pCtx->m_StartingParticlesToEmit;
-		if ( m_nScaleControlPoint >= 0 )
+		if ( m_nSnapshotControlPoint >= 0 )
+		{
+			// Optionally override the number of particles to emit with the size a CP-attached Snapshot (can't do this at Init time)
+			// NOTE: this causes m_nScaleControlPoint to be ignored
+			CParticleSnapshot *pSnapshot = pParticles->GetControlPointSnapshot( m_nSnapshotControlPoint );
+			if ( pSnapshot )
+			{
+				nActualParticlesToEmit = pSnapshot->NumCols(); // TODO: may want to add a NumParticles() accessor, for snapshots w/ multi-dimensional data
+			}
+		}
+		else if ( m_nScaleControlPoint >= 0 )
 		{
 			Vector vecScale;
 			float flStartTime = m_flStartTime + pCtx->m_flTimeOffset;
@@ -195,6 +208,7 @@ class C_OP_InstantaneousEmitter : public CParticleOperatorInstance
 	int m_nMaxEmittedPerFrame;
 	int m_nScaleControlPoint;
 	int m_nScaleControlPointField;
+	int m_nSnapshotControlPoint;
 };
 
 DEFINE_PARTICLE_OPERATOR( C_OP_InstantaneousEmitter, "emit_instantaneously", OPERATOR_GENERIC );
@@ -207,6 +221,7 @@ BEGIN_PARTICLE_OPERATOR_UNPACK( C_OP_InstantaneousEmitter )
 	DMXELEMENT_UNPACK_FIELD( "maximum emission per frame", "-1", int, m_nMaxEmittedPerFrame )
 	DMXELEMENT_UNPACK_FIELD( "emission count scale control point", "-1", int, m_nScaleControlPoint )
 	DMXELEMENT_UNPACK_FIELD( "emission count scale control point field", "0", int, m_nScaleControlPointField )
+	DMXELEMENT_UNPACK_FIELD( "control point with snapshot data", "-1", int, m_nSnapshotControlPoint )
 END_PARTICLE_OPERATOR_UNPACK( C_OP_InstantaneousEmitter )
 
 
@@ -986,6 +1001,8 @@ class C_OP_MaintainEmitter : public CParticleOperatorInstance
 		uint64 nMask = 0;
 		if ( m_nScaleControlPoint >= 0 )
 			nMask |= ( 1ULL << m_nScaleControlPoint );
+		if ( m_nSnapshotControlPoint >= 0 )
+			nMask |= ( 1ULL << m_nSnapshotControlPoint );
 		return nMask;
 	}
 
@@ -994,6 +1011,8 @@ class C_OP_MaintainEmitter : public CParticleOperatorInstance
 		uint64 nMask = 0;
 		if ( m_nScaleControlPoint >= 0 )
 			nMask |= ( 1ULL << m_nScaleControlPoint );
+		if ( m_nSnapshotControlPoint >= 0 )
+			nMask |= ( 1ULL << m_nSnapshotControlPoint );
 		return nMask;
 	}
 
@@ -1005,6 +1024,7 @@ class C_OP_MaintainEmitter : public CParticleOperatorInstance
 	{
 		m_nScaleControlPointField = clamp( m_nScaleControlPointField, 0, 2 );
 		m_nScaleControlPoint      = clamp( m_nScaleControlPoint,    -1, MAX_PARTICLE_CONTROL_POINTS );
+		m_nSnapshotControlPoint   = clamp( m_nSnapshotControlPoint, -1, MAX_PARTICLE_CONTROL_POINTS );
 	}
 
 	virtual void InitializeContextData( CParticleCollection *pParticles, void *pContext ) const
@@ -1049,7 +1069,17 @@ class C_OP_MaintainEmitter : public CParticleOperatorInstance
 	{
 		pCtx->m_ActualParticlesToMaintain = m_nParticlesToMaintain;
 
-		if ( m_nScaleControlPoint >= 0 )
+		if ( m_nSnapshotControlPoint >= 0 )
+		{
+			// Optionally override the number of particles to emit with the size a CP-attached Snapshot (can't do this at Init time)
+			// NOTE: this causes m_nScaleControlPoint to be ignored
+			CParticleSnapshot *pSnapshot = pParticles->GetControlPointSnapshot( m_nSnapshotControlPoint );
+			if ( pSnapshot )
+			{
+				pCtx->m_ActualParticlesToMaintain = pSnapshot->NumCols(); // TODO: may want to add a NumParticles() accessor, for snapshots w/ multi-dimensional data
+			}
+		}
+		else if ( m_nScaleControlPoint >= 0 )
 		{
 			Vector vecScale;
 			float flStartTime = m_flStartTime + pCtx->m_flTimeOffset;
@@ -1072,6 +1102,7 @@ class C_OP_MaintainEmitter : public CParticleOperatorInstance
 	float m_flStartTime;
 	int m_nScaleControlPoint;
 	int m_nScaleControlPointField;
+	int m_nSnapshotControlPoint;
 };
 
 DEFINE_PARTICLE_OPERATOR( C_OP_MaintainEmitter, "emit to maintain count", OPERATOR_GENERIC );
@@ -1081,6 +1112,7 @@ DMXELEMENT_UNPACK_FIELD( "emission start time", "0", float, m_flStartTime )
 DMXELEMENT_UNPACK_FIELD( "count to maintain", "100", int, m_nParticlesToMaintain )
 DMXELEMENT_UNPACK_FIELD( "maintain count scale control point", "-1", int, m_nScaleControlPoint )
 DMXELEMENT_UNPACK_FIELD( "maintain count scale control point field", "0", int, m_nScaleControlPointField )
+DMXELEMENT_UNPACK_FIELD( "control point with snapshot data", "-1", int, m_nSnapshotControlPoint )
 END_PARTICLE_OPERATOR_UNPACK( C_OP_MaintainEmitter )
 
 

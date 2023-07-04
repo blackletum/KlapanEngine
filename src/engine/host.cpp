@@ -4021,6 +4021,22 @@ void HLTV_Shutdown()
 	}
 }
 
+void InstallConVarHook( void );
+
+int g_nForkID = 0;
+int g_nSocketToParentProcess = -1;
+
+#ifdef _LINUX
+#include <sys/socket.h>
+#include <sys/types.h>
+void SendStringToParentProcess( char const *pMsg )
+{
+	Assert( IsChildProcess() );
+	Assert( g_nSocketToParentProcess != -1 );
+	send( g_nSocketToParentProcess, pMsg, 1 + strlen( pMsg ), MSG_DONTWAIT );
+}
+#endif
+
 // Check with steam to see if the requested file (requires full path) is a valid, signed binary
 bool Host_IsValidSignature( const char *pFilename, bool bAllowUnknown )
 {

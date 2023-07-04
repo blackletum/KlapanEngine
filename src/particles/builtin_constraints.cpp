@@ -104,10 +104,10 @@ bool C_OP_ConstrainDistance::EnforceConstraint( int nStartBlock,
 		FourVectors pts = *(pXYZ);
 		pts -= Center;
 		fltx4 dist_squared= pts * pts;
-		fltx4 TooFarMask = CmpGtSIMD( dist_squared, SIMDMaxDist2 );
-		fltx4 TooCloseMask = CmpLtSIMD( dist_squared, SIMDMinDist2 );
-		fltx4 NeedAdjust = OrSIMD( TooFarMask, TooCloseMask );
-		if ( IsAnyNegative( NeedAdjust ) )				// any out of bounds?
+		bi32x4 TooFarMask = CmpGtSIMD( dist_squared, SIMDMaxDist2 );
+		bi32x4 TooCloseMask = CmpLtSIMD( dist_squared, SIMDMinDist2 );
+		bi32x4 NeedAdjust = OrSIMD( TooFarMask, TooCloseMask );
+		if ( IsAnyTrue( NeedAdjust ) )				// any out of bounds?
 		{
 			// change squared distance into approximate rsqr root
 			fltx4 guess = ReciprocalSqrtEstSaturateSIMD(dist_squared);
@@ -263,8 +263,8 @@ bool C_OP_ConstrainDistanceToPath::EnforceConstraint( int nStartBlock,
 		// calculate radius at the point. !!speed!! - use speical case for constant radius
 
 		fltx4 dist_squared= pts * pts;
-		fltx4 TooFarMask = CmpGtSIMD( dist_squared, SIMDMaxDist2 );
-		if ( ( !bConstantRadius) && ( ! IsAnyNegative( TooFarMask ) ) )
+		bi32x4 TooFarMask = CmpGtSIMD( dist_squared, SIMDMaxDist2 );
+		if ( ( !bConstantRadius) && ( ! IsAnyTrue( TooFarMask ) ) )
 		{
 			// need to calculate and adjust for true radius =- we've only trivilally rejected note
 			// voodoo here - we update simdmaxdist for true radius, but not max dist^2, since
@@ -277,9 +277,9 @@ bool C_OP_ConstrainDistanceToPath::EnforceConstraint( int nStartBlock,
 			TooFarMask = CmpGtSIMD( dist_squared, MulSIMD( SIMDMaxDist, SIMDMaxDist ) );
 		}
 
-		fltx4 TooCloseMask = CmpLtSIMD( dist_squared, SIMDMinDist2 );
-		fltx4 NeedAdjust = OrSIMD( TooFarMask, TooCloseMask );
-		if ( IsAnyNegative( NeedAdjust ) )				// any out of bounds?
+		bi32x4 TooCloseMask = CmpLtSIMD( dist_squared, SIMDMinDist2 );
+		bi32x4 NeedAdjust = OrSIMD( TooFarMask, TooCloseMask );
+		if ( IsAnyTrue( NeedAdjust ) )				// any out of bounds?
 		{
 			if ( ! bConstantRadius )
 			{
@@ -402,8 +402,8 @@ bool C_OP_PlanarConstraint::EnforceConstraint( int nStartBlock,
 		fltx4 PlaneEq=pts * PlaneNormal;
 		// where planeeq<0, inside
 		PlaneEq = SubSIMD( PlaneEq, *pRadius );
-		fltx4 BadPts=CmpLtSIMD( PlaneEq, Four_Zeros );
-		if ( IsAnyNegative( BadPts ) )
+		bi32x4 BadPts=CmpLtSIMD( PlaneEq, Four_Zeros );
+		if ( IsAnyTrue( BadPts ) )
 		{
 			bChangedSomething = true;
 			// project points to plane surface
@@ -594,8 +594,8 @@ bool C_OP_WorldCollideConstraint::EnforceConstraint( int nStartBlock,
 			fltx4 PlaneEq=pts * pCtx->m_PlaneNormal[i];
 			// where planeeq<0, inside
 			PlaneEq = SubSIMD( PlaneEq, *pRadius );
-			fltx4 BadPts=CmpLtSIMD( PlaneEq, Four_Zeros );
-			if ( IsAnyNegative( BadPts ) )
+			bi32x4 BadPts=CmpLtSIMD( PlaneEq, Four_Zeros );
+			if ( IsAnyTrue( BadPts ) )
 			{
 				bChangedSomething = true;
 				// project points to plane surface
@@ -724,8 +724,8 @@ static void WorldIntersectTNew( FourVectors const *pStartPnt, FourVectors const 
 					fltx4 fl4TrialDistance = MaxSIMD( 
 						pStartPnt->DistSqrToLineSegment( pCtx->m_TraceStartPnt[i], pCtx->m_TraceEndPnt[i] ),
 						pEndPnt->DistSqrToLineSegment( pCtx->m_TraceStartPnt[i], pCtx->m_TraceEndPnt[i] ) );
-					fltx4 fl4Nearestmask = CmpLeSIMD( fl4TrialDistance, fl4ClosestDist );
-					fl4ClosestDist = MaskedAssign( ( fltx4 ) fl4ClosestDist, fl4TrialDistance, ( fltx4 ) fl4Nearestmask );
+					bi32x4 fl4Nearestmask = CmpLeSIMD( fl4TrialDistance, fl4ClosestDist );
+					fl4ClosestDist = MaskedAssign( ( bi32x4 ) fl4ClosestDist, fl4TrialDistance, ( fltx4 ) fl4Nearestmask );
 					v4PointOnPlane.x = MaskedAssign( fl4Nearestmask, pCtx->m_PointOnPlane[i].x, v4PointOnPlane.x );
 					v4PointOnPlane.y = MaskedAssign( fl4Nearestmask, pCtx->m_PointOnPlane[i].y, v4PointOnPlane.y );
 					v4PointOnPlane.z = MaskedAssign( fl4Nearestmask, pCtx->m_PointOnPlane[i].z, v4PointOnPlane.z );
@@ -736,7 +736,7 @@ static void WorldIntersectTNew( FourVectors const *pStartPnt, FourVectors const 
 			}
 			fltx4 fl4OutOfRange = AndSIMD( fl4ParticleValidMask, 
 										   CmpGtSIMD( fl4ClosestDist, ReplicateX4( flTolerance ) ) );
-			if ( IsAnyNegative( fl4OutOfRange ) )
+			if ( IsAnyTrue( fl4OutOfRange ) )
 			{
 				int nSIMDMask = TestSignSIMD( fl4OutOfRange );
 				for(int i=0; i < 4; i++ )
@@ -783,14 +783,14 @@ static void WorldIntersectTNew( FourVectors const *pStartPnt, FourVectors const 
 			v4EndD -= v4PointOnPlane;
 			fltx4 fl4StartDist = v4StartD * v4PlaneNormal;
 			fltx4 fl4EndDist = v4EndD * v4PlaneNormal;
-			fltx4 fl4CrossMask = AndSIMD( CmpGeSIMD( fl4StartDist, Four_Zeros ), CmpLtSIMD( fl4EndDist, Four_Zeros ) );
-			fl4CrossMask = ( fltx4 ) AndSIMD( fl4CrossMask, fl4ParticleValidMask );
-			if ( IsAnyNegative( fl4CrossMask ) )
+			bi32x4 fl4CrossMask = AndSIMD( CmpGeSIMD( fl4StartDist, Four_Zeros ), CmpLtSIMD( fl4EndDist, Four_Zeros ) );
+			fl4CrossMask = ( bi32x4 ) AndSIMD( fl4CrossMask, fl4ParticleValidMask );
+			if ( IsAnyTrue( fl4CrossMask ) )
 			{
 				// a hit!
 				fltx4 fl4T = DivSIMD( fl4StartDist, SubSIMD( fl4StartDist, fl4EndDist ) );
 				fl4CrossMask = AndSIMD( fl4CrossMask, CmpLtSIMD( fl4T, pISectData->m_ISectT ) );
-				if ( IsAnyNegative( fl4CrossMask ) )
+				if ( IsAnyTrue( fl4CrossMask ) )
 				{
 					pISectData->m_ISectT = MaskedAssign( fl4CrossMask, fl4T, pISectData->m_ISectT );
 					pISectData->m_ISectNormal.x = MaskedAssign( fl4CrossMask, v4PlaneNormal.x, pISectData->m_ISectNormal.x );
@@ -825,13 +825,13 @@ static void WorldIntersectT( FourVectors const *pStartPnt, FourVectors const *pE
 			v4EndD -= pCtx->m_PointOnPlane[i];
 			fltx4 fl4StartDist = v4StartD * pCtx->m_PlaneNormal[i];
 			fltx4 fl4EndDist = v4EndD * pCtx->m_PlaneNormal[i];
-			fltx4 fl4CrossMask = AndSIMD( CmpGeSIMD( fl4StartDist, Four_Zeros ), CmpLtSIMD( fl4EndDist, Four_Zeros ) );
-			if ( IsAnyNegative( fl4CrossMask ) )
+			bi32x4 fl4CrossMask = AndSIMD( CmpGeSIMD( fl4StartDist, Four_Zeros ), CmpLtSIMD( fl4EndDist, Four_Zeros ) );
+			if ( IsAnyTrue( fl4CrossMask ) )
 			{
 				// a hit!
 				fltx4 fl4T = DivSIMD( fl4StartDist, SubSIMD( fl4StartDist, fl4EndDist ) );
 				fl4CrossMask = AndSIMD( fl4CrossMask, CmpLtSIMD( fl4T, pISectData->m_ISectT ) );
-				if ( IsAnyNegative( fl4CrossMask ) )
+				if ( IsAnyTrue( fl4CrossMask ) )
 				{
 					pISectData->m_ISectT = MaskedAssign( fl4CrossMask, fl4T, pISectData->m_ISectT );
 					pISectData->m_ISectNormal.x = MaskedAssign( fl4CrossMask, pCtx->m_PlaneNormal[i].x, pISectData->m_ISectNormal.x );
@@ -973,7 +973,7 @@ template<bool bKillonContact, bool bCached> bool C_OP_WorldTraceConstraint::Enfo
 		// then the movement vector with the components normal to the plane removed.
 		FourVectors deltanormalized = delta;
 		fltx4 len2 = delta * delta;
-		fltx4 bBadDeltas = CmpLeSIMD( len2, Four_Zeros );
+		bi32x4 bBadDeltas = CmpLeSIMD( len2, Four_Zeros );
 		len2 = ReciprocalSqrtEstSIMD( len2 );
 		deltanormalized *= AndNotSIMD( bBadDeltas, len2 );
 
@@ -996,11 +996,11 @@ template<bool bKillonContact, bool bCached> bool C_OP_WorldTraceConstraint::Enfo
 			WorldIntersectT( pPrevXYZ, &endPnt, m_nCollisionGroupNumber, nContentsMask, &iData, pCtx, nParticleValidMask );
 		}
 		
-		fltx4 didhit = CmpLtSIMD( iData.m_ISectT, Four_Ones );
+		bi32x4 didhit = CmpLtSIMD( iData.m_ISectT, Four_Ones );
 		// mask off zero-length deltas
 		didhit = AndNotSIMD( bBadDeltas, didhit );
 		
-		if ( IsAnyNegative( didhit ) )						// any penetration?
+		if ( IsAnyTrue( didhit ) )						// any penetration?
 		{
 
 			bChangedSomething = true;
@@ -1036,7 +1036,7 @@ template<bool bKillonContact, bool bCached> bool C_OP_WorldTraceConstraint::Enfo
 			if ( m_flMinSpeed > 0.0f )
 			{
 				fltx4 fl4Speed = delta.length();
-				fltx4 tooslow = AndSIMD( didhit, CmpLtSIMD( fl4Speed, fl4MinSpeed ) );
+				bi32x4 tooslow = AndSIMD( didhit, CmpLtSIMD( fl4Speed, fl4MinSpeed ) );
 				*pLifetime = MaskedAssign( tooslow, Four_Zeros, *pLifetime );
 			}
 			if ( bKillonContact )

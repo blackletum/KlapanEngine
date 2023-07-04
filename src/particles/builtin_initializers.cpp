@@ -815,8 +815,8 @@ static inline void RandomPointOnUnitSphere( int nRandContext, FourVectors &out )
 	fltx4 f4x2 = SubSIMD( MulSIMD( Four_Twos, RandSIMD( nRandContext ) ), Four_Ones ); // -1..1
 	fltx4 f4x1SQ = MulSIMD( f4x1, f4x1 );
 	fltx4 f4x2SQ = MulSIMD( f4x2, f4x2 );
-	fltx4 badMask = CmpGeSIMD( AddSIMD( f4x1SQ, f4x2SQ ), Four_Ones );
-	while( IsAnyNegative( badMask ) )
+	bi32x4 badMask = CmpGeSIMD( AddSIMD( f4x1SQ, f4x2SQ ), Four_Ones );
+	while( IsAnyTrue( badMask ) )
 	{
 		f4x1 = MaskedAssign( badMask, SubSIMD( MulSIMD( Four_Twos, RandSIMD( nRandContext ) ), Four_Ones ), f4x1 );
 		f4x2 = MaskedAssign( badMask, SubSIMD( MulSIMD( Four_Twos, RandSIMD( nRandContext ) ), Four_Ones ), f4x2 );
@@ -840,8 +840,8 @@ static inline void RandomPointInUnitSphere( int nRandContext, FourVectors &out )
 	fltx4 f4xSQ = MulSIMD( out.x, out.x );
 	fltx4 f4ySQ = MulSIMD( out.y, out.y );
 	fltx4 f4zSQ = MulSIMD( out.z, out.z );
-	fltx4 badMask = CmpGtSIMD( AddSIMD( AddSIMD( f4xSQ, f4ySQ ), f4zSQ ), Four_Ones );
-	while( IsAnyNegative( badMask ) )
+	bi32x4 badMask = CmpGtSIMD( AddSIMD( AddSIMD( f4xSQ, f4ySQ ), f4zSQ ), Four_Ones );
+	while( IsAnyTrue( badMask ) )
 	{
 		out.x = MaskedAssign( badMask, SubSIMD( MulSIMD( Four_Twos, RandSIMD( nRandContext ) ), Four_Ones ), out.x );
 		out.y = MaskedAssign( badMask, SubSIMD( MulSIMD( Four_Twos, RandSIMD( nRandContext ) ), Four_Ones ), out.y );
@@ -2715,9 +2715,9 @@ class C_INIT_RandomColor : public CParticleInitializerOperatorInstance
 						fvColor *= RandSIMD( nRandContext );
 						fvColor += fvColorMin;
 						//Do Blend
-						fltx4 fl4BlendMaskRed = CmpLtSIMD( fvTint.x, Four_PointFives );
-						fltx4 fl4BlendMaskGreen = CmpLtSIMD( fvTint.y, Four_PointFives );
-						fltx4 fl4BlendMaskBlue = CmpLtSIMD( fvTint.z, Four_PointFives );
+						bi32x4 fl4BlendMaskRed = CmpLtSIMD( fvTint.x, Four_PointFives );
+						bi32x4 fl4BlendMaskGreen = CmpLtSIMD( fvTint.y, Four_PointFives );
+						bi32x4 fl4BlendMaskBlue = CmpLtSIMD( fvTint.z, Four_PointFives );
 						FourVectors fvBlend1;
 						fvBlend1.x = MulSIMD( Four_Twos, MulSIMD( fvColor.x, fvColor2.x ) );
 						fvBlend1.y = MulSIMD( Four_Twos, MulSIMD( fvColor.y, fvColor2.y ) );
@@ -6471,9 +6471,9 @@ void C_INIT_LifespanFromVelocity::InitNewParticlesBlock( CParticleCollection *pP
 	while( n_blocks-- )
 	{
 		fltx4 fl4Life = *pLifespan;
-		fltx4 fl4PassMask = CmpGeSIMD( fl4Life, Four_Zeros );
-		fltx4 fl4SkipMask = CmpLtSIMD( fl4Life, Four_Zeros );
-		if ( IsAnyNegative( fl4PassMask ) )
+		bi32x4 fl4PassMask = CmpGeSIMD( fl4Life, Four_Zeros );
+		bi32x4 fl4SkipMask = CmpLtSIMD( fl4Life, Four_Zeros );
+		if ( IsAnyTrue( fl4PassMask ) )
 		{
 			// Determine Velocity
 			FourVectors fvDelta = *pXYZ;
@@ -6512,7 +6512,7 @@ void C_INIT_LifespanFromVelocity::InitNewParticlesBlock( CParticleCollection *pP
 					//fltx4 fl4TrialDistance = MaxSIMD( 
 					//	fvStartPnt.DistSqrToLineSegment( pCtx->m_TraceStartPnt[i], pCtx->m_TraceEndPnt[i] ),
 					//	fvEndPnt.DistSqrToLineSegment( pCtx->m_TraceStartPnt[i], pCtx->m_TraceEndPnt[i] ) );
-					fltx4 fl4Nearestmask = CmpLeSIMD( fl4TrialDistance, fl4ClosestDist );
+					bi32x4 fl4Nearestmask = CmpLeSIMD( fl4TrialDistance, fl4ClosestDist );
 					fl4ClosestDist = MaskedAssign( fl4Nearestmask, fl4TrialDistance, fl4ClosestDist );
 					v4PointOnPlane.x = MaskedAssign( fl4Nearestmask, pCtx->m_PointOnPlane[i].x, v4PointOnPlane.x );
 					v4PointOnPlane.y = MaskedAssign( fl4Nearestmask, pCtx->m_PointOnPlane[i].y, v4PointOnPlane.y );
@@ -6520,8 +6520,8 @@ void C_INIT_LifespanFromVelocity::InitNewParticlesBlock( CParticleCollection *pP
 				}
 			}
 			// If we're outside the tolerance range, do a new trace and store it.
-			fltx4 fl4OutOfRange = CmpGtSIMD( fl4ClosestDist, ReplicateX4( flTol ) );
-			if ( IsAnyNegative( fl4OutOfRange ) )
+			bi32x4 fl4OutOfRange = CmpGtSIMD( fl4ClosestDist, ReplicateX4( flTol ) );
+			if ( IsAnyTrue( fl4OutOfRange ) )
 			{
 				int nMask = TestSignSIMD( fl4OutOfRange );
 				for(int i=0; i < 4; i++ )
@@ -6571,7 +6571,7 @@ void C_INIT_LifespanFromVelocity::InitNewParticlesBlock( CParticleCollection *pP
 
 			FourVectors fvInvalid;
 			fvInvalid.DuplicateVector( vec3_invalid );
-			fltx4 fl4InvalidMask = CmpEqSIMD( v4PointOnPlane.x, fvInvalid.x );
+			bi32x4 fl4InvalidMask = CmpEqSIMD( v4PointOnPlane.x, fvInvalid.x );
 			fl4InvalidMask = OrSIMD (fl4InvalidMask, CmpEqSIMD( v4PointOnPlane.y, fvInvalid.y ) );
 			fl4InvalidMask = OrSIMD (fl4InvalidMask, CmpEqSIMD( v4PointOnPlane.z, fvInvalid.z ) );
 
@@ -6965,7 +6965,7 @@ void C_INIT_RtEnvCull::InitNewParticlesBlock( CParticleCollection *pParticles,
 	fltx4 *pLifespan = pParticles->GetM128AttributePtrForWrite( PARTICLE_ATTRIBUTE_LIFE_DURATION, &attr_stride );
 	pLifespan += attr_stride * start_block;
 
-	fltx4 fl4HitMask;
+	bi32x4 fl4HitMask;
 	fltx4 fl4Lifespan;
 
 	if ( m_bUseVelocity )
@@ -6988,7 +6988,7 @@ void C_INIT_RtEnvCull::InitNewParticlesBlock( CParticleCollection *pParticles,
 				continue;
 			}
 
-			fltx4 fl4SkipMask = CmpEqSIMD( fl4Lifespan, Four_NegativeOnes );
+			bi32x4 fl4SkipMask = CmpEqSIMD( fl4Lifespan, Four_NegativeOnes );
 
 			fvDirection.VectorNormalize();
 
@@ -7012,7 +7012,7 @@ void C_INIT_RtEnvCull::InitNewParticlesBlock( CParticleCollection *pParticles,
 				{
 					FourVectors fvCullNormal;
 					fvCullNormal.DuplicateVector( m_vecTestNormal );
-					fltx4 fl4NormalMask;
+					bi32x4 fl4NormalMask;
 					fl4NormalMask = CmpEqSIMD( fvCullNormal.x, Result.surface_normal.x );
 					fl4NormalMask = AndSIMD( fl4NormalMask, CmpEqSIMD( fvCullNormal.y, Result.surface_normal.y ) );
 					fl4NormalMask = AndSIMD( fl4NormalMask, CmpEqSIMD( fvCullNormal.z, Result.surface_normal.z ) );
@@ -7026,7 +7026,7 @@ void C_INIT_RtEnvCull::InitNewParticlesBlock( CParticleCollection *pParticles,
 				{
 					FourVectors fvCullNormal;
 					fvCullNormal.DuplicateVector( m_vecTestNormal );
-					fltx4 fl4NormalMask;
+					bi32x4 fl4NormalMask;
 					fl4NormalMask = CmpEqSIMD( fvCullNormal.x, Result.surface_normal.x );
 					fl4NormalMask = AndSIMD( fl4NormalMask, CmpEqSIMD( fvCullNormal.y, Result.surface_normal.y ) );
 					fl4NormalMask = AndSIMD( fl4NormalMask, CmpEqSIMD( fvCullNormal.z, Result.surface_normal.z ) );
@@ -7036,7 +7036,7 @@ void C_INIT_RtEnvCull::InitNewParticlesBlock( CParticleCollection *pParticles,
 
 			if ( m_bLifeAdjust )
 			{
-				if ( IsAnyNegative( fl4HitMask ) )
+				if ( IsAnyTrue( fl4HitMask ) )
 				{
 					fl4Velocity = AddSIMD( fl4Velocity, Four_Epsilons );
 					fl4Lifespan = DivSIMD( Result.HitDistance, fl4Velocity );
@@ -7100,7 +7100,7 @@ void C_INIT_RtEnvCull::InitNewParticlesBlock( CParticleCollection *pParticles,
 				{
 					FourVectors fvCullNormal;
 					fvCullNormal.DuplicateVector( m_vecTestNormal );
-					fltx4 fl4NormalMask;
+					bi32x4 fl4NormalMask;
 					fl4NormalMask = CmpEqSIMD( fvCullNormal.x, Result.surface_normal.x );
 					fl4NormalMask = AndSIMD( fl4NormalMask, CmpEqSIMD( fvCullNormal.y, Result.surface_normal.y ) );
 					fl4NormalMask = AndSIMD( fl4NormalMask, CmpEqSIMD( fvCullNormal.z, Result.surface_normal.z ) );
@@ -7114,7 +7114,7 @@ void C_INIT_RtEnvCull::InitNewParticlesBlock( CParticleCollection *pParticles,
 				{
 					FourVectors fvCullNormal;
 					fvCullNormal.DuplicateVector( m_vecTestNormal );
-					fltx4 fl4NormalMask;
+					bi32x4 fl4NormalMask;
 					fl4NormalMask = CmpEqSIMD( fvCullNormal.x, Result.surface_normal.x );
 					fl4NormalMask = AndSIMD( fl4NormalMask, CmpEqSIMD( fvCullNormal.y, Result.surface_normal.y ) );
 					fl4NormalMask = AndSIMD( fl4NormalMask, CmpEqSIMD( fvCullNormal.z, Result.surface_normal.z ) );
@@ -7476,6 +7476,140 @@ void C_INIT_RemapSpeedToScalar::InitNewParticlesScalar(
 
 
 //-----------------------------------------------------------------------------
+// CP Snapshot Initializer
+//-----------------------------------------------------------------------------
+class C_INIT_InitFromCPSnapshot : public CParticleInitializerOperatorInstance
+{
+	DECLARE_PARTICLE_OPERATOR( C_INIT_InitFromCPSnapshot );
+
+	int m_nControlPointNumber;
+	int m_nAttributeToRead;
+	int m_nAttributeToWrite;
+	int m_nLocalSpaceCP;
+
+	virtual uint32 GetWrittenAttributes( void ) const
+	{
+		return ( ( m_nAttributeToWrite == -1 ) ? 0 : ( 1 << m_nAttributeToWrite ) );
+	}
+
+	virtual uint32 GetReadAttributes( void ) const
+	{
+		return 0;
+	}
+
+	virtual uint64 GetReadControlPointMask() const
+	{
+		uint64 nMask = 0;
+		if ( m_nControlPointNumber != -1 )
+			nMask |= ( 1ULL << m_nControlPointNumber );
+		if ( m_nLocalSpaceCP != -1 )
+			nMask |= ( 1ULL << m_nLocalSpaceCP );
+		return nMask;
+	}
+
+	virtual void InitParams( CParticleSystemDefinition *pDef, CDmxElement *pElement )
+	{
+		m_nControlPointNumber = MAX( 0, MIN( MAX_PARTICLE_CONTROL_POINTS-1, m_nControlPointNumber    ) );
+		m_nLocalSpaceCP       = MAX( 0, MIN( MAX_PARTICLE_CONTROL_POINTS-1, m_nLocalSpaceCP          ) );
+		// If m_nAttributeToRead is not specified, just ask the snapshot for the written attribute
+		if ( m_nAttributeToRead == -1 )
+			m_nAttributeToRead = m_nAttributeToWrite;
+	}
+
+	// NOTE: InitNewParticlesBlock is not implemented, because InitNewParticlesScalar is just as efficient in this case
+	virtual void InitNewParticlesScalar( CParticleCollection *pParticles, int start_p,
+		int nParticleCount, int nAttributeWriteMask,
+		void *pContext) const;
+};
+
+DEFINE_PARTICLE_OPERATOR( C_INIT_InitFromCPSnapshot, "Init From CP Snapshot", OPERATOR_GENERIC );
+
+BEGIN_PARTICLE_INITIALIZER_OPERATOR_UNPACK( C_INIT_InitFromCPSnapshot ) 
+DMXELEMENT_UNPACK_FIELD(			"snapshot control point number",	"0",  int,	m_nControlPointNumber	)
+DMXELEMENT_UNPACK_FIELD_USERDATA(	"field to write",					"0",  int,	m_nAttributeToWrite, "intchoice particlefield" )
+DMXELEMENT_UNPACK_FIELD_USERDATA(	"field to read",					"-1", int,	m_nAttributeToRead,  "intchoice particlefield" )
+DMXELEMENT_UNPACK_FIELD(			"local space control point number",	"-1", int,	m_nLocalSpaceCP			)
+END_PARTICLE_OPERATOR_UNPACK( C_INIT_InitFromCPSnapshot )
+
+void C_INIT_InitFromCPSnapshot::InitNewParticlesScalar( 
+	CParticleCollection *pParticles, int start_p,
+	int nParticleCount, int nAttributeWriteMask, void *pContext ) const
+{
+	if ( m_nAttributeToWrite == -1 )
+		return;
+
+	CParticleSnapshot *pSnapshot = pParticles->GetControlPointSnapshot( m_nControlPointNumber );
+	EAttributeDataType nAttributeType = g_pParticleSystemMgr->GetParticleAttributeDataType( m_nAttributeToWrite );
+
+	// NOTE: HasAttribute() returns false if the read/write attributes are not of the same datatype
+	int nAttributeMask = ( 1 << m_nAttributeToWrite );
+	if ( pSnapshot && ( nAttributeWriteMask & nAttributeMask ) && pSnapshot->HasAttribute( m_nAttributeToRead, nAttributeType ) )
+	{
+		matrix3x4_t cpTransform;
+		int nTransformableAttributesMask = PARTICLE_ATTRIBUTE_XYZ_MASK | PARTICLE_ATTRIBUTE_PREV_XYZ_MASK | PARTICLE_ATTRIBUTE_NORMAL_MASK;
+		bool bUseCPTransform = ( m_nLocalSpaceCP != -1 ) && ( nAttributeMask & nTransformableAttributesMask );
+		if ( bUseCPTransform )
+		{
+			// Transform normals/positions as if they are specified in the local space of the given control point
+			pParticles->GetControlPointTransformAtCurrentTime( m_nLocalSpaceCP, &cpTransform );
+			if ( nAttributeMask == PARTICLE_ATTRIBUTE_NORMAL_MASK )
+				cpTransform[0][3] = cpTransform[1][3] = cpTransform[2][3] = 0.0f;
+		}
+
+		// Check we can read/write the specified data range:
+		Assert( pSnapshot->NumCols() >= ( start_p + nParticleCount ) );
+		Assert( pParticles->GetFloatAttributePtrForWrite( m_nAttributeToWrite, 0 ) );
+		if ( ( pSnapshot->NumCols() < ( start_p + nParticleCount ) ) ||
+			 !pParticles->GetFloatAttributePtrForWrite( m_nAttributeToWrite, 0 ) )
+			return;
+
+		switch( nAttributeType )
+		{
+			case ATTRDATATYPE_FLOAT:
+			{
+				const float *pSrcAttributeData = pSnapshot->ElementPointer<float>( m_nAttributeToRead, start_p );
+				float       *pDstAttributeData = pParticles->GetFloatAttributePtrForWrite( m_nAttributeToWrite, start_p );
+				memcpy( pDstAttributeData, pSrcAttributeData, nParticleCount*sizeof( float ) );
+				break;
+			}
+
+			case ATTRDATATYPE_INT:
+			{
+				const int *pSrcAttributeData = pSnapshot->ElementPointer<int>( m_nAttributeToRead, start_p );
+				int       *pDstAttributeData = pParticles->GetIntAttributePtrForWrite( m_nAttributeToWrite, start_p );
+				memcpy( pDstAttributeData, pSrcAttributeData, nParticleCount*sizeof( int ) );
+				break;
+			}
+			case ATTRDATATYPE_4V:
+			{
+				// The source/dest data type is Vector, interleaved in FourVectors objects
+				// TODO: OPTIMIZATION: if the source/dest indices have the same alignment modulo 4, and the range is contiguous, then memcpy the middle N complete FourVectors directly (and apply cpTransform to FourVectors instead of Vector)
+				for( ; nParticleCount--; start_p++ )
+				{
+					const float *pSrcAttributeData = (const float *)pSnapshot->ElementPointer4V( m_nAttributeToRead, start_p );
+					float       *pDstAttributeData = pParticles->GetFloatAttributePtrForWrite( m_nAttributeToWrite, start_p );
+					Vector srcAttributeData, srcAttributeDataTmp;
+					SetVectorFromAttribute( srcAttributeData, pSrcAttributeData );
+					if ( bUseCPTransform )
+					{
+						VectorTransform( srcAttributeData, cpTransform, srcAttributeDataTmp );
+						srcAttributeData = srcAttributeDataTmp;
+					}
+					SetVectorAttribute( pDstAttributeData, srcAttributeData );
+				}
+				break;
+			}
+
+			default:
+				// Don't support ATTRDATATYPE_POINTER
+				ExecuteNTimes( 10, Warning( "C_INIT_InitFromCPSnapshot: Unsupported attribute data type! (%d)\n", nAttributeType) );
+				Assert( 0 );
+				break;
+		}
+	}
+}
+
+//-----------------------------------------------------------------------------
 // Parent Killed Particles Initializer
 //-----------------------------------------------------------------------------
 class C_INIT_InitFromParentKilled : public CParticleInitializerOperatorInstance
@@ -7832,6 +7966,7 @@ void AddBuiltInParticleInitializers( void )
 	REGISTER_PARTICLE_OPERATOR( FUNCTION_INITIALIZER, C_INIT_NormalOffset );
 	REGISTER_PARTICLE_OPERATOR( FUNCTION_INITIALIZER, C_INIT_VelocityFromCP );		
 	REGISTER_PARTICLE_OPERATOR( FUNCTION_INITIALIZER, C_INIT_SequenceFromCP );		
+	REGISTER_PARTICLE_OPERATOR( FUNCTION_INITIALIZER, C_INIT_InitFromCPSnapshot );
 	REGISTER_PARTICLE_OPERATOR( FUNCTION_INITIALIZER, C_INIT_InitFromParentKilled );
 	REGISTER_PARTICLE_OPERATOR( FUNCTION_INITIALIZER, C_INIT_SetHitboxToModel );
 	REGISTER_PARTICLE_OPERATOR( FUNCTION_INITIALIZER, C_INIT_InheritFromParentParticles );	

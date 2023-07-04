@@ -20,7 +20,6 @@
 #include "bitmap/psheet.h"
 #include "particles_internal.h"
 #include "tier0/vprof.h"
-
 #ifdef USE_BLOBULATOR
 // TODO: These should be in public by the time the SDK ships
 	#include "../common/blobulator/implicit/impdefines.h"
@@ -1436,7 +1435,7 @@ void C_OP_RenderSprites::Render( IMatRenderContext *pRenderContext, CParticleCol
 			int indexCount	= bUseInstancing ? 0					: nParticlesInBatch * 6;
 			
 			IMesh* pMesh = pRenderContext->GetDynamicMesh( true );
-
+			
 			// See if we have a cached batch
 			ICachedPerFrameMeshData *pCachedBatch = pCachedBatches ? pCachedBatches->GetCachedBatch( nBatchCount ) : NULL;
 			if ( pCachedBatch )
@@ -2251,6 +2250,7 @@ void C_OP_RenderSpritesTrail::Render( IMatRenderContext *pRenderContext, CPartic
 					pCachedBatches->SetCachedBatch( nBatchCount, pCachedBatch );
 				}
 			}
+
 		}
 		else
 		{
@@ -2437,7 +2437,6 @@ class C_OP_RenderRope : public CParticleOperatorInstance
 	virtual int GetParticlesToRender( CParticleCollection *pParticles, void *pContext, int nFirstParticle, int nRemainingVertices, int nRemainingIndices, int *pVertsUsed, int *pIndicesUsed ) const;
 	virtual void Render( IMatRenderContext *pRenderContext, CParticleCollection *pParticles, const Vector4D &vecDiffuseModulation, void *pContext, int nViewRecursionDepth ) const;
 	void RenderSpriteCard( CParticleCollection *pParticles, const Vector4D &vecDiffuseModulation, void *pContext, IMaterial *pMaterial ) const;
-	void RenderSpriteCard_Old( CParticleCollection *pParticles, const Vector4D &vecDiffuseModulation, void *pContext, IMatRenderContext *pRenderContext, IMesh *pMesh, CMeshBuilder &meshBuilder, IMaterial *pMaterial ) const;
 	virtual void RenderUnsorted( CParticleCollection *pParticles, void *pContext, IMatRenderContext *pRenderContext, CMeshBuilder &meshBuilder, int nVertexOffset, int nFirstParticle, int nParticleCount ) const;
 
 	template< class T >
@@ -2906,170 +2905,10 @@ void C_OP_RenderRope::RenderSpriteCard( CParticleCollection *pParticles, const V
 			}
 			else
 			{
-				RenderSpriteCard_Old( pParticles, vecDiffuseModulation, pContext, pRenderContext, pMesh, meshBuilder, pMaterial );
 				Assert( 0 );
 			}
 		}
 	}
-}
-
-
-#define OUTPUT_2SPLINE_VERTS( t ) 																								   \
-			meshBuilder.Color4ub( FastFToC( vecColor.x ), FastFToC( vecColor.y), FastFToC( vecColor.z), FastFToC( vecColor.w ) );  \
-			meshBuilder.Position3f( (t), flU, 0 );																				   \
-			meshBuilder.TexCoord4fv( 0, vecP0.Base() );																			   \
-			meshBuilder.TexCoord4fv( 1, vecP1.Base() );																			   \
-			meshBuilder.TexCoord4fv( 2, vecP2.Base() );																			   \
-			meshBuilder.TexCoord4fv( 3, vecP3.Base() );																			   \
-            meshBuilder.AdvanceVertex();																						   \
-			meshBuilder.Color4ub( FastFToC( vecColor.x ), FastFToC( vecColor.y), FastFToC( vecColor.z), FastFToC( vecColor.w ) );  \
-			meshBuilder.Position3f( (t), flU, 1 );																				   \
-			meshBuilder.TexCoord4fv( 0, vecP0.Base() );																			   \
-			meshBuilder.TexCoord4fv( 1, vecP1.Base() );																			   \
-			meshBuilder.TexCoord4fv( 2, vecP2.Base() );																			   \
-			meshBuilder.TexCoord4fv( 3, vecP3.Base() );																			   \
-			meshBuilder.AdvanceVertex();
-
-void C_OP_RenderRope::RenderSpriteCard_Old( CParticleCollection *pParticles, const Vector4D &vecDiffuseModulation, void *pContext, IMatRenderContext *pRenderContext, IMesh *pMesh, CMeshBuilder &meshBuilder, IMaterial *pMaterial ) const
-{
-	int nParticles = pParticles->m_nActiveParticles; 
-
-	int nSegmentsToRender = nParticles - 1;
-	if ( ! nSegmentsToRender )
-		return;
-
-	pRenderContext->Bind( pMaterial );
-
-	int nMaxVertices = pRenderContext->GetMaxVerticesToRender( pMaterial );
-	int nMaxIndices = pRenderContext->GetMaxIndicesToRender();
-
-	int nNumIndicesPerSegment = 6 * m_nSubdivCount;
-	int nNumVerticesPerSegment = 2 * m_nSubdivCount;
-
-	int nNumSegmentsPerBatch = MIN( ( nMaxVertices - 2 )/nNumVerticesPerSegment,
-									( nMaxIndices ) / nNumIndicesPerSegment );
-
-	const float *pXYZ = pParticles->GetFloatAttributePtr( 
-		PARTICLE_ATTRIBUTE_XYZ, 0 );
-	const float *pColor = pParticles->GetFloatAttributePtr( 
-		PARTICLE_ATTRIBUTE_TINT_RGB, 0 );
-
-	const float *pRadius = pParticles->GetFloatAttributePtr( 
-		PARTICLE_ATTRIBUTE_RADIUS, 0 );
-	const float *pAlpha = pParticles->GetFloatAttributePtr( 
-		PARTICLE_ATTRIBUTE_ALPHA, 0 );
-	
-	int nNumSegmentsIWillRenderPerBatch = MIN( nNumSegmentsPerBatch, nSegmentsToRender );
-	
-	bool bFirstPoint = true;
-
-	float flTexOffset = m_flTextureScrollRate * pParticles->m_flCurTime;
-	float flU = flTexOffset;
-
-	// initialize first spline segment
-	Vector4D vecP1( pXYZ[0], pXYZ[4], pXYZ[8], pRadius[0] );
-	Vector4D vecP2( pXYZ[1], pXYZ[5], pXYZ[9], pRadius[1] );
-	Vector4D vecP0 = vecP1;
-	Vector4D vecColor( pColor[0], pColor[4], pColor[8], pAlpha[0] );
-	Vector4D vecDelta = vecP2;
-	vecDelta -= vecP1;
-	vecP0 -= vecDelta;
-
-	Vector4D vecP3;
-
-	if ( nParticles < 3 )
-	{
-		vecP3 = vecP2;
-		vecP3 += vecDelta;
-	}
-	else
-	{
-		vecP3.Init( pXYZ[2], pXYZ[6], pXYZ[10], pRadius[2] );
-	}
-	int nPnt = 3;
-	int nCurIDX = 0;
-
-	int nSegmentsAvailableInBuffer = nNumSegmentsIWillRenderPerBatch;
-
-
-	float flDUScale = ( m_flTStep * m_flTexelSizeInUnits );
-	float flT = 0;
-
-	do
-	{
-		if ( ! nSegmentsAvailableInBuffer )
-		{
-			meshBuilder.End();
-			pMesh->DrawModulated( vecDiffuseModulation );
-
-			meshBuilder.Begin( pMesh, MATERIAL_TRIANGLES, 2 + nNumSegmentsIWillRenderPerBatch * nNumVerticesPerSegment,
-							   nNumIndicesPerSegment * nNumSegmentsIWillRenderPerBatch );
-
-			// copy the last emitted points
-			OUTPUT_2SPLINE_VERTS( flT );
-			nSegmentsAvailableInBuffer = nNumSegmentsIWillRenderPerBatch;
-			nCurIDX = 0;
-		}
-		nSegmentsAvailableInBuffer--;
-		flT = 0.;
-		float flDu = flDUScale * ( vecP2.AsVector3D() - vecP1.AsVector3D() ).Length();
-		for( int nSlice = 0 ; nSlice < m_nSubdivCount; nSlice++ )
-		{
-			OUTPUT_2SPLINE_VERTS( flT );
-			flT += m_flTStep;
-			flU += flDu;
-			if ( ! bFirstPoint )
-			{
-				meshBuilder.FastIndex( nCurIDX );
-				meshBuilder.FastIndex( nCurIDX+1 );
-				meshBuilder.FastIndex( nCurIDX+2 );
-				meshBuilder.FastIndex( nCurIDX+1 );
-				meshBuilder.FastIndex( nCurIDX+3 );
-				meshBuilder.FastIndex( nCurIDX+2 );
-				nCurIDX += 2;
-			}
-			bFirstPoint = false;
-		}
-		// next segment
-		if ( nSegmentsToRender > 1 )
-		{
-			vecP0 = vecP1;
-			vecP1 = vecP2;
-			vecP2 = vecP3;
-			pRadius = pParticles->GetFloatAttributePtr( 
-				PARTICLE_ATTRIBUTE_RADIUS, nPnt );
-			pAlpha = pParticles->GetFloatAttributePtr( 
-				PARTICLE_ATTRIBUTE_ALPHA, nPnt -2  );
-			vecColor.Init( pColor[0], pColor[4], pColor[8], pAlpha[0] );
-
-			if ( nPnt < nParticles )
-			{
-				pXYZ = pParticles->GetFloatAttributePtr( 
-					PARTICLE_ATTRIBUTE_XYZ, nPnt );
-				vecP3.Init( pXYZ[0], pXYZ[4], pXYZ[8], pRadius[0] );
-				nPnt++;
-			}
-			else
-			{
-				// fake last point by extrapolating
-				vecP3 += vecP2;
-				vecP3 -= vecP1;
-			}
-		}
-	} while( --nSegmentsToRender );
-
-	// output last piece
-	OUTPUT_2SPLINE_VERTS( 1.0 );
-	meshBuilder.FastIndex( nCurIDX );
-	meshBuilder.FastIndex( nCurIDX+1 );
-	meshBuilder.FastIndex( nCurIDX+2 );
-	meshBuilder.FastIndex( nCurIDX+1 );
-	meshBuilder.FastIndex( nCurIDX+3 );
-	meshBuilder.FastIndex( nCurIDX+2 );
-
-
-	meshBuilder.End();
-	pMesh->DrawModulated( vecDiffuseModulation );
 }
 
 //-----------------------------------------------------------------------------
@@ -3218,7 +3057,7 @@ void C_OP_RenderRope::RenderUnsorted( CParticleCollection *pParticles, void *pCo
 			BeamSeg_t &subDivSeg = seg[nPrev];
 			Vector4D vecColor, vecNextColor;
 			seg[nPrev].GetColor( &vecColor );
-			seg[nCurr].GetColor( &vecNextColor );
+			seg[nCurr].GetColor( &vecNextColor ); 
 			Vector4D vecColorInc;
 			Vector4DSubtract( vecNextColor, vecColor, vecColorInc );
 			vecColorInc *= flOOSubDivCount;
@@ -3802,9 +3641,8 @@ void C_OP_RenderProjected::Render( IMatRenderContext *pRenderContext, CParticleC
 		const float *pAlpha = pParticles->GetFloatAttributePtr( PARTICLE_ATTRIBUTE_ALPHA, i );
 		const float *pAlpha2 = pParticles->GetFloatAttributePtr( PARTICLE_ATTRIBUTE_ALPHA2, i );
 		const float *pColor = pParticles->GetFloatAttributePtr( PARTICLE_ATTRIBUTE_TINT_RGB, i );
-		// PiMoN TODO: this requires shader changes!!!
-		/*const float* pRadius = pParticles->GetFloatAttributePtr(PARTICLE_ATTRIBUTE_RADIUS, i);
-		const float *pRotation = pParticles->GetFloatAttributePtr( PARTICLE_ATTRIBUTE_ROTATION, i );*/
+		const float *pRadius = pParticles->GetFloatAttributePtr( PARTICLE_ATTRIBUTE_RADIUS, i );
+		const float *pRotation = pParticles->GetFloatAttributePtr( PARTICLE_ATTRIBUTE_ROTATION, i );
 
 		FlashlightState_t state;
 		VMatrix WorldToTexture;
@@ -3815,9 +3653,8 @@ void C_OP_RenderProjected::Render( IMatRenderContext *pRenderContext, CParticleC
 		state.m_Color[1] = pColor[ 1 ] * flAlpha;
 		state.m_Color[2] = pColor[ 2 ] * flAlpha;
 		state.m_Color[3] = 0.0f; // fixme: need to make ambient work m_flAmbient;
-		// PiMoN TODO: this requires shader changes!!!
-		/*state.m_flProjectionSize = pRadius[0];
-		state.m_flProjectionRotation = pRotation[ 0 ];*/
+		state.m_flProjectionSize = pRadius[ 0 ];
+		state.m_flProjectionRotation = pRotation[ 0 ];
 
 		pRenderContext->SetFlashlightState( state, WorldToTexture );
 

@@ -13,7 +13,7 @@
 #include "mathlib/mathlib.h"
 #include "mathlib/vector.h"
 #include "mathlib/ssemath.h"
-#include "appframework/IAppSystem.h"
+#include "appframework/iappsystem.h"
 #if 1
 #include "materialsystem/imaterialsystem.h"
 #include "materialsystem/MaterialSystemUtil.h"
@@ -572,6 +572,10 @@ public:
 	float GetSimFallbackThresholdMs() const;
 	float GetSimFallbackBaseMultiplier() const;
 
+	void SetSystemLevel( int nCPULevel, int nGPULevel );
+	int GetParticleCPULevel() const;
+	int GetParticleGPULevel() const;
+
 	void LevelShutdown( void );								// called at level unload time
 
 
@@ -669,6 +673,9 @@ private:
 	float m_flSimFallbackBaseMultiplier;
 	float m_flSimThresholdMs;
 
+	int m_nCPULevel;
+	int m_nGPULevel;
+
 	static ParticleAttribute_t s_AttributeTable[MAX_PARTICLE_ATTRIBUTES];
 
 	friend class CParticleSystemDefinition;
@@ -718,7 +725,6 @@ public:
 	virtual ParticleOperatorId_t GetId() const = 0;
 	virtual uint32 GetFilter() const = 0;
 	virtual bool IsObsolete() const = 0;
-	virtual size_t GetClassSize() const = 0;
 
 #if MEASURE_PARTICLE_PERF
 	// performance monitoring
@@ -1149,11 +1155,6 @@ public:
 		return m_bIsObsolete; 
 	}
 
-	virtual size_t GetClassSize() const
-	{
-		return sizeof( T );
-	}
-
 	virtual uint32 GetFilter() const { T temp; return temp.GetFilter(); }
 
 private:
@@ -1251,11 +1252,11 @@ struct ParticleRenderData_t
 	float m_flSortKey;					// what we sort by
 	int   m_nIndex;						// index or fudged index (for child particles)
 	float m_flRadius;					// effective radius, using visibility
-#if VALVE_LITTLE_ENDIAN
+#if PLAT_LITTLE_ENDIAN
 	uint8 m_nAlpha;						// effective alpha, combining alpha and alpha2 and vis. 0 - 255
 	uint8 m_nAlphaPad[3];				// this will be written to
 #endif
-#if VALVE_BIG_ENDIAN
+#if PLAT_BIG_ENDIAN
 	uint8 m_nAlphaPad[3];				// this will be written to
 	uint8 m_nAlpha;						// effective alpha, combining alpha and alpha2 and vis. 0 - 255
 #endif
@@ -1331,21 +1332,20 @@ struct ParticleRenderDataWithNormal_SIMD_View : public ParticleFullRenderData_SI
 
 };
 
+#if (defined(__i386__) || defined (_WIN64) || defined(__amd64__) || defined(__arm__) || defined(__aarch64__)) && !defined(VALVE_LITTLE_ENDIAN)
+#define VALVE_LITTLE_ENDIAN 1
+#endif
 
+#if defined( _SGI_SOURCE ) || defined( _X360 )
+#define	VALVE_BIG_ENDIAN 1
+#endif
 
 // definitions for byte fields ( colors ). endian-ness matters here.
-#if VALVE_LITTLE_ENDIAN
+
 #define BYTE_FIELD(x)							\
     uint8 x;									\
     uint8 x##_Pad[3 + 3 * 4 ];
-#endif
 
-#if VALVE_BIG_ENDIAN
-#define BYTE_FIELD(x)							\
-    uint8 x##_Pad0[3];							\
-	uint8 x;									\
-    uint8 x##_Pad[3 * 4 ];
-#endif
 
 #define FLOAT_FIELD( x )						\
     float x;									\
@@ -1366,12 +1366,12 @@ struct ParticleBaseRenderData_Scalar_View
 
 	FLOAT_FIELD( m_flRadius );
 	FLOAT_FIELD( m_flAnimationTimeValue );
-#if VALVE_LITTLE_ENDIAN
+#if PLAT_LITTLE_ENDIAN
 	uint8 m_nSequenceID;
 	uint8 m_nSequenceID1;
 	uint8 m_nPadSequence[2 + 3 * 4];
 #endif
-#if VALVE_BIG_ENDIAN
+#if PLAT_BIG_ENDIAN
 	uint8 m_nPadSequence[2];
 	uint8 m_nSequenceID1;
 	uint8 m_nSequenceID;
@@ -1446,6 +1446,114 @@ int GenerateExtendedSortedIndexList( Vector vecCamera, Vector *pCameraFwd, CPart
 
 
 //------------------------------------------------------------------------------
+// CParticleSnapshot wraps a CSOAContainer, so that a particle system
+// can write to it or read from it (e.g. this can be attached to a control point).
+//------------------------------------------------------------------------------
+class CParticleSnapshot
+{
+	DECLARE_DMXELEMENT_UNPACK();
+
+public:
+	CParticleSnapshot()  { Purge(); }
+	~CParticleSnapshot() { Purge(); }
+
+	struct AttributeMap
+	{
+		AttributeMap( int nContainerAttribute, int nParticleAttribute ) : m_nContainerAttribute( nContainerAttribute ), m_nParticleAttribute( nParticleAttribute ) {}
+		int m_nContainerAttribute, m_nParticleAttribute;
+	};
+	typedef CUtlVector< AttributeMap > AttributeMapVector;
+
+	// Has the CParticleSnapshot been fully initialized?
+	bool IsValid( void ) { return !!m_pContainer; }
+
+	// Initialize from a .psf DMX file:
+	bool Unserialize( const char *pFullPath );
+	// Serialize to a .psf DMX file (NOTE: external containers will serialize out fine, but won't be external when read back in)
+	bool Serialize( const char *pFullPath, bool bTextMode = true ); // TODO: once this stabilizes, switch to binary mode
+
+	// Initialize by creating a new container, with a specified attribute mapping (will clear out old data if it exists)
+	//  - each map entry specifies container attribute and associated particle attribute
+	//  - the mapping should be one-to-one (container attributes are 'labeled' with particle attributes),
+	//    so each particle attribute and container field should be used *AT MOST* once
+	//  - NOTE: many-to-one and one-to-many mappings may be implemented by particle read/write operators
+	bool Init( int nX, int nY, int nZ, const AttributeMapVector &attributeMaps );
+	// Same as the other Init, except the attribute mapping are specified with varargs instead of a vector
+	// (pairs of int params specify container attribute and associated particle attribute, terminated by -1)
+	bool Init( int nX, int nY, int nZ, ... );
+
+	// Initialize by wrapping a pre-existing container, with a specified attribute mapping
+	//  - same conditions/parameters as above
+	//  - existing container attributes are expected to match the particle attribute data types
+	//  - if a new attribute is added to the external container, call InitExternal again to update the snapshot
+	bool InitExternal( CSOAContainer *pContainer, const AttributeMapVector &attributeMaps );
+	bool InitExternal( CSOAContainer *pContainer, ... );
+
+	// Clear the snapshot (and container) back to its initial state
+	void Purge( void );
+
+	// This provides READ-ONLY access to the snapshot's container (all write accessors should have wrappers here, to ensure
+	// that the container's set of attributes is not modified, which would invalidate the snapshot attribute mapping table)
+	const CSOAContainer *GetContainer( void ) { return m_pContainer; }
+
+
+	// Does the snapshot have data (of the appropriate type) for the given particle attribute?
+	bool HasAttribute( int nParticleAttribute, EAttributeDataType nDataType ) const
+	{
+		Assert( ( nParticleAttribute >= 0 ) && ( nParticleAttribute < MAX_PARTICLE_ATTRIBUTES ) );
+		int nContainerIndex = m_ParticleAttributeToContainerAttribute[ nParticleAttribute ];
+		return ( ( nContainerIndex != -1 ) && ( m_pContainer->GetAttributeType( nContainerIndex ) == nDataType ) );
+	}
+
+	// ---------- Wrappers for CSOAContainer members ---------- 
+	int NumCols( void ) { return m_pContainer->NumCols(); }
+	int NumRows( void ) { return m_pContainer->NumRows(); }
+	int NumSlices( void ) { return m_pContainer->NumSlices(); }
+	// Read data from the container for the given particle attribute, at index (nIndex,0,0)
+	template<class T> T *ElementPointer( int nParticleAttribute, int nX = 0, int nY = 0, int nZ = 0 ) const
+	{
+		Assert( ( nParticleAttribute >= 0 ) && ( nParticleAttribute < MAX_PARTICLE_ATTRIBUTES ) );
+		Assert( m_ParticleAttributeToContainerAttribute[ nParticleAttribute ] != -1 );
+		return m_pContainer->ElementPointer<T>( m_ParticleAttributeToContainerAttribute[ nParticleAttribute ], nX, nY, nZ );
+	}
+	FourVectors *ElementPointer4V( int nParticleAttribute, int nX = 0, int nY = 0, int nZ = 0 ) const
+	{
+		Assert( ( nParticleAttribute >= 0 ) && ( nParticleAttribute < MAX_PARTICLE_ATTRIBUTES ) );
+		Assert( m_ParticleAttributeToContainerAttribute[ nParticleAttribute ] != -1 );
+		return m_pContainer->ElementPointer4V( m_ParticleAttributeToContainerAttribute[ nParticleAttribute ], nX, nY, nZ );
+	}
+	// ---------- Wrappers for CSOAContainer members ---------- 
+
+
+private:
+
+	enum ParticleSnapshotDmxVersion_t { PARTICLE_SNAPSHOT_DMX_VERSION = 1 };
+
+	// Whether we're using an external container (as opposed to our embedded one)
+	bool UsingExternalContainer( void ) { return ( m_pContainer && ( m_pContainer != &m_Container ) ); }
+
+	// Utility function used by the Init methods to add+validate an attribute mapping pair:
+	bool AddAttributeMapping(      int nFieldNumber, int nParticleAttribute, const char *pFunc );
+	// Utility function used by the Init methods to validate data types for an attribute mapping pair:
+	bool ValidateAttributeMapping( int nFieldNumber, int nParticleAttribute, const char *pFunc );
+
+	// Utility function to validate the embedded container after it is unserialized
+	bool EmbeddedContainerIsValid( void );
+
+	// Check whether the particle system's defined attributes have been changed (this won't compile if they have), so we can update the serialization code if need be
+	void CheckParticleAttributesForChanges( void );
+
+
+	CSOAContainer	m_Container;	// Embedded container
+	CSOAContainer *	m_pContainer;	// Pointer either to the embedded container or an external one
+
+	// For each particle attribute, this contains the index of the corresponding container attribute (-1 means 'none')
+	int m_ParticleAttributeToContainerAttribute[ MAX_PARTICLE_ATTRIBUTES ];
+	int m_ContainerAttributeToParticleAttribute[ MAX_SOA_FIELDS ]; // Reverse mapping (used for error-checking)
+};
+
+
+//------------------------------------------------------------------------------
 // structure describing the parameter block used by operators which use the path between two points to
 // control particles.
 //------------------------------------------------------------------------------
@@ -1480,6 +1588,9 @@ struct CParticleControlPoint
 
 	// parent for hierarchies
 	int m_nParent;
+
+	// CParticleSnapshot which particles can read data from or write data to:
+	CParticleSnapshot *m_pSnapshot;
 };
 
 struct CParticleCPInfo
@@ -1652,6 +1763,7 @@ public:
 	void SetControlPointUpVector( int nWhichPoint, const Vector &v );
 	void SetControlPointRightVector( int nWhichPoint, const Vector &v );
 	void SetControlPointParent( int nWhichPoint, int n );
+	void SetControlPointSnapshot( int nWhichPoint, CParticleSnapshot *pSnapshot );
 
 	void SetControlPointOrientation( int nWhichPoint, const Quaternion &q );
 
@@ -1684,7 +1796,7 @@ public:
 	void Simulate( float dt );
 	void SkipToTime( float t );
 
-	// the camera object may be compared for equality against control point objects
+	// the camera objetc may be compared for equality against control point objects
 	void Render( int nViewRecursionLevel, IMatRenderContext *pRenderContext, const Vector4D &vecDiffuseModulation, bool bTranslucentOnly = false, void *pCameraObject = NULL );
 
 	bool IsValid( void ) const { return m_pDef != NULL; }
@@ -1717,6 +1829,7 @@ public:
 	void GetControlPointTransformAtCurrentTime( int nControlPoint, matrix3x4_t *pMat );
 	void GetControlPointTransformAtCurrentTime( int nControlPoint, VMatrix *pMat );
 	int GetControlPointParent( int nControlPoint ) const;
+	CParticleSnapshot *GetControlPointSnapshot( int nWhichPoint ) const;
 
 	// Used to retrieve the position of a control point
 	// somewhere between m_fCurTime and m_fCurTime - m_fPreviousDT
@@ -1774,7 +1887,7 @@ public:
 	bool IsTranslucent() const;
 
 	// Is the particle system two-pass?
-	bool IsParticleTwoPass() const;
+	bool IsTwoPass() const;
 
 	// Is the particle system batchable?
 	bool IsBatchable() const;
@@ -2129,8 +2242,9 @@ public:
 class CM128AttributeWriteIterator : public CStridedPtr<fltx4>
 {
 public:
-	FORCEINLINE CM128AttributeWriteIterator( void ) = default;
-
+	FORCEINLINE CM128AttributeWriteIterator( void )
+	{
+	}
 	FORCEINLINE void Init ( int nAttribute, CParticleCollection *pParticles )
 	{
 		m_pData = pParticles->GetM128AttributePtrForWrite( nAttribute, &m_nStride );
@@ -2475,6 +2589,19 @@ inline void CParticleCollection::SetControlPointParent( int nWhichPoint, int n )
 	for( CParticleCollection *i = m_Children.m_pHead; i; i=i->m_pNext )
 	{
 		i->SetControlPointParent( nWhichPoint, n );
+	}
+}
+
+inline void CParticleCollection::SetControlPointSnapshot( int nWhichPoint, CParticleSnapshot *pSnapshot )
+{
+	Assert( ( nWhichPoint >= 0 ) && ( nWhichPoint < MAX_PARTICLE_CONTROL_POINTS ) );
+	if ( nWhichPoint < m_nNumControlPointsAllocated )
+	{
+		ControlPoint( nWhichPoint ).m_pSnapshot = pSnapshot;
+	}
+	for( CParticleCollection *i = m_Children.m_pHead; i; i=i->m_pNext )
+	{
+		i->SetControlPointSnapshot( nWhichPoint, pSnapshot );
 	}
 }
 
@@ -2904,6 +3031,9 @@ public:
 	bool HasFallback() const;
 	CParticleSystemDefinition *GetFallbackReplacementDefinition() const;
 
+	int GetMinCPULevel() const;
+	int GetMinGPULevel() const;
+
 	// Control point read
 	void MarkReadsControlPoint( int nPoint );
 	bool ReadsControlPoint( int nPoint ) const;
@@ -2980,6 +3110,9 @@ private:
 	float m_flMinimumTimeStep;				  // for simulating at < frame rate
 
 	int m_nMinimumFrames;					  // number of frames to apply max/min simulation times
+
+	int m_nMinCPULevel;						// minimum CPU/GPU levels for a 
+	int m_nMinGPULevel;						// particle system to be allowed to spawn
 
 
 
@@ -3143,6 +3276,16 @@ inline bool CParticleSystemDefinition::HasFallback() const
 	return ( m_nFallbackMaxCount > 0 );
 }
 
+inline int CParticleSystemDefinition::GetMinCPULevel() const
+{
+	return m_nMinCPULevel;
+}
+
+inline int CParticleSystemDefinition::GetMinGPULevel() const
+{
+	return m_nMinGPULevel;
+}
+
 inline void CParticleSystemDefinition::MarkReadsControlPoint( int nPoint ) 
 { 
 	m_nControlPointReadMask |= ( 1ULL << nPoint );
@@ -3232,6 +3375,14 @@ FORCEINLINE int CParticleCollection::GetControlPointParent( int nControlPoint ) 
 	Assert( nControlPoint <= GetHighestControlPoint() );
 	Assert( !m_pDef || m_pDef->ReadsControlPoint( nControlPoint ) );
 	return ControlPoint( nControlPoint ).m_nParent;
+}
+
+FORCEINLINE CParticleSnapshot *CParticleCollection::GetControlPointSnapshot( int nControlPoint ) const
+{
+	Assert( nControlPoint <= GetHighestControlPoint() );
+	if ( nControlPoint == -1 )
+		return NULL;
+	return ControlPoint( nControlPoint ).m_pSnapshot;
 }
 
 

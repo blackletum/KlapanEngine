@@ -44,7 +44,7 @@ def build(bld):
 
 	defines = ['RAD_TELEMETRY_DISABLED']
 
-	libs = ['bonesetup','responserules_runtime','tier0','particles','dmxloader','tier1','tier2','tier3','mathlib','vstdlib','choreoobjects','steam_api','interfaces']
+	libs = ['bonesetup','responserules_runtime','tier0','particles','dmxloader','tier1','tier2','tier3','mathlib','vstdlib','choreoobjects','steam_api','interfaces','bitmap']
 	if bld.env.DEST_OS == 'win32':
 		libs += ['USER32']
 

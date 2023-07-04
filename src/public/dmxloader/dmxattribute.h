@@ -1,4 +1,4 @@
-//========= Copyright Valve Corporation, All rights reserved. ============//
+//====== Copyright © 1996-2004, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -25,11 +25,51 @@
 class CDmxElement;
 
 
+
+
+
+#define DECLARE_DMX_ATTRIBUTE_TYPE_INTERNAL( _className, _storageType, _attributeType, _attributeName, _defaultSetStatement ) \
+	template< > class CDmAttributeInfo< _className >						\
+	{																		\
+	private:																\
+		enum { ATTRIBUTE_TYPE = _attributeType };							\
+		typedef _storageType StorageType_t;									\
+		static DmAttributeType_t AttributeType() { return _attributeType; }	\
+		static const char *AttributeTypeName() { return _attributeName; }	\
+		static void SetDefaultValue( _className& value ) { _defaultSetStatement }	\
+		friend class CDmxAttribute;											\
+		friend class CDmxElement;											\
+	};																		\
+
+#define DECLARE_DMX_ATTRIBUTE_ARRAY_TYPE_INTERNAL( _className, _storageType, _attributeType, _attributeName ) \
+	template< > class CDmAttributeInfo< CUtlVector<_className> >				\
+	{																			\
+	private:																	\
+		enum { ATTRIBUTE_TYPE = _attributeType };								\
+		typedef _storageType StorageType_t;										\
+		static DmAttributeType_t AttributeType() { return _attributeType; }		\
+		static const char *AttributeTypeName() { return _attributeName; }		\
+		static void SetDefaultValue( CUtlVector< _className >& value ) { value.RemoveAll(); }	\
+		friend class CDmxAttribute;												\
+		friend class CDmxElement;												\
+	};																			\
+
+#define DECLARE_DMX_ATTRIBUTE_TYPE( _className, _attributeType, _attributeName, _defaultSetStatement ) \
+	DECLARE_DMX_ATTRIBUTE_TYPE_INTERNAL( _className, _className, _attributeType, _attributeName, _defaultSetStatement )
+
+#define DECLARE_DMX_ATTRIBUTE_ARRAY_TYPE( _className, _attributeType, _attributeName )\
+	DECLARE_DMX_ATTRIBUTE_ARRAY_TYPE_INTERNAL( _className, CUtlVector< _className >, _attributeType, _attributeName )
+
+
+
 //-----------------------------------------------------------------------------
 // Attribute info, modified for use in mod code
 //-----------------------------------------------------------------------------
-DECLARE_ATTRIBUTE_TYPE( CDmxElement*,		AT_ELEMENT,				"element",		value = 0; )
-DECLARE_ATTRIBUTE_ARRAY_TYPE( CDmxElement*,	AT_ELEMENT_ARRAY,		"element_array" )
+DECLARE_DMX_ATTRIBUTE_TYPE( CDmxElement*,		AT_ELEMENT,				"element",		value = 0; )
+DECLARE_DMX_ATTRIBUTE_ARRAY_TYPE( CDmxElement*,	AT_ELEMENT_ARRAY,		"element_array" )
+
+DECLARE_DMX_ATTRIBUTE_TYPE( CUtlString,			AT_STRING,				"string",		value.Set( NULL ); )
+DECLARE_DMX_ATTRIBUTE_ARRAY_TYPE( CUtlString,	AT_STRING_ARRAY,		"string_array" )
 
 
 //-----------------------------------------------------------------------------
@@ -48,7 +88,7 @@ public:
 	// Returns the name. NOTE: The utlsymbol
 	// can be turned into a string by using g_pDataModel->String();
 	const char *GetName() const;
-	CUtlSymbol GetNameSymbol() const;
+	CUtlSymbolLarge GetNameSymbol() const;
 	void SetName( const char *pName );
 
 	// Gets values
@@ -59,6 +99,7 @@ public:
 	// Sets values (+ type)
 	template< class T > void SetValue( const T& value );
 	void SetValue( const char *pString );
+	void SetValue( char *pString );
 	void SetValue( const void *pBuffer, size_t nLen );
 	void SetValue( const CDmxAttribute *pAttribute );
 
@@ -91,13 +132,14 @@ public:
 
 private:
 	CDmxAttribute( const char *pAttributeName );
-	CDmxAttribute( CUtlSymbol attributeName );
+	CDmxAttribute( CUtlSymbolLarge attributeName );
 	~CDmxAttribute();
 
 	// Allocate, free memory for data
 	void AllocateDataMemory( DmAttributeType_t type );
 	void AllocateDataMemory_AndConstruct( DmAttributeType_t type );
 	void FreeDataMemory( );
+
 
 	// Untyped methods for getting/setting used by unpack
 	void SetValue( DmAttributeType_t type, const void *pSrc, int nLen );
@@ -120,13 +162,19 @@ private:
 	template < class VT, class T > void UnserializeTypedElement( bool &bSuccess, CUtlBuffer &buf );
 	template < class VT, class T > void SetDefaultValue( void );
 
+
 	DmAttributeType_t m_Type;
-	CUtlSymbol m_Name;
+	CUtlSymbolLarge m_Name;
 	void *m_pData;
 
-	static CUtlSymbolTableMT s_AttributeNameSymbols;
+	static CUtlSymbolTableLargeMT s_AttributeNameSymbols;
 
 	friend class CDmxElement;
+
+public: 
+	
+	static const char *s_pAttributeTypeName[AT_TYPE_COUNT];
+
 };
 
 
@@ -143,7 +191,7 @@ template< class T > inline bool CDmxAttribute::IsA() const
 	return GetType() == CDmAttributeInfo< T >::ATTRIBUTE_TYPE;
 }
 
-inline CUtlSymbol CDmxAttribute::GetNameSymbol() const
+inline CUtlSymbolLarge CDmxAttribute::GetNameSymbol() const
 {
 	return m_Name;
 }

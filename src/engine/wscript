@@ -199,7 +199,7 @@ def build(bld):
 		#'audio/vox.cpp',
 		'audio/private/vox.cpp',
 		#'masterserver.cpp',
-            
+            	'netconsole.cpp',
 		'audio/private/snd_op_sys/sos_entry_match_system.cpp',
 		'audio/private/snd_op_sys/sos_op.cpp',
 		'audio/private/snd_op_sys/sos_op_block_entry.cpp',

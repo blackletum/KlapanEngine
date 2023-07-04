@@ -159,7 +159,7 @@ void C_OP_ParentVortices::AddForces( FourVectors *pAccumulatedForces,
 				FourVectors v4Ofs = *pPos;
 				v4Ofs -= pVortices[v].m_v4Center;
 				fltx4 v4DistSQ = v4Ofs * v4Ofs;
-				fltx4 bGoodLen = CmpGtSIMD( v4DistSQ, Four_Epsilons );
+				bi32x4 bGoodLen = CmpGtSIMD( v4DistSQ, Four_Epsilons );
 				v4Ofs.VectorNormalize();
 				FourVectors v4Parallel_comp = v4Ofs;
 				v4Parallel_comp *= ( v4Ofs * pVortices[v].m_v4TwistAxis );
@@ -236,7 +236,7 @@ void C_OP_TwistAroundAxis::AddForces( FourVectors *pAccumulatedForces,
 	{
 		FourVectors ofs=*pPos;
 		ofs -= Center;
-		fltx4 bGoodLen = CmpGtSIMD( ofs*ofs, Four_Epsilons );
+		bi32x4 bGoodLen = CmpGtSIMD( ofs*ofs, Four_Epsilons );
 		ofs.VectorNormalize();
 		FourVectors parallel_comp=ofs;
 		parallel_comp *= ( ofs*Twist_AxisInWorldSpace );
@@ -318,7 +318,7 @@ void C_OP_AttractToControlPoint::AddForces( FourVectors *pAccumulatedForces,
 		fltx4 len = ofs.length();
 		ofs *= MulSIMD( fForceScale, ReciprocalSaturateSIMD( len )); // normalize and scale
 		ofs *= Pow_FixedPoint_Exponent_SIMD( len, power_frac ); // * 1/pow(dist, exponent)
-		fltx4 bGood = CmpGtSIMD( len, Four_Epsilons );
+		bi32x4 bGood = CmpGtSIMD( len, Four_Epsilons );
 		ofs.x = AndSIMD( bGood, ofs.x );
 		ofs.y = AndSIMD( bGood, ofs.y );
 		ofs.z = AndSIMD( bGood, ofs.z );
