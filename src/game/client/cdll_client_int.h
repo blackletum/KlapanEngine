@@ -101,7 +101,8 @@ extern IInputSystem *inputsystem;
 extern ISceneFileCache *scenefilecache;
 extern IXboxSystem *xboxsystem;	// Xbox 360 only
 extern IMatchmaking *matchmaking;
-extern IVideoServices *g_pVideo;
+//extern IVideoServices *g_pVideo;
+IVideoServices* g_pVideo = NULL;
 extern IUploadGameStats *gamestatsuploader;
 extern CSteamAPIContext *steamapicontext;
 extern IReplaySystem *g_pReplay;

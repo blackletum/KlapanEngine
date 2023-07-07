@@ -13,7 +13,7 @@
 #elif defined( PLATFORM_OSX )
 #include <sys/sysctl.h>
 #endif
-#include "fasttimer.h"
+
 #ifndef _PS3
 #include "tier0_strtools.h"
 #endif
@@ -541,7 +541,6 @@ const tchar* GetProcessorBrand()
 
 #endif
 }
-
 
 // Return the build's architecture
 const tchar* GetProcessorArchName()

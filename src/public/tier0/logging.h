@@ -325,7 +325,7 @@ public:
 			if ( Plat_IsInDebugSession() )
 				DebuggerBreak();
 
-		//	Plat_MessageBox( "Error", pMessage );
+			Plat_MessageBox( "Error", pMessage );
 		}
 	}
 };

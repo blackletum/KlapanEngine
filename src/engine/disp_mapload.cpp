@@ -80,7 +80,7 @@ static bool FindExtraDependency( unsigned short *pDependencies, int nDependencie
 
 static CDispGroup* FindCombo( CUtlVector<CDispGroup*> &combos, int idLMPage, IMaterial *pMaterial )
 {
-	for( int i=0; i < combos.Size(); i++ )
+	for( int i=0; i < combos.Count(); i++ )
 	{
 		if( combos[i]->m_LightmapPageID == idLMPage && combos[i]->m_pMaterial == pMaterial )
 			return combos[i];
@@ -405,13 +405,13 @@ void DispInfo_LinkToParentFaces( model_t *pWorld, const ddispinfo_t *pMapDisps, 
 void DispInfo_CreateEmptyStaticBuffers( model_t *pWorld, const ddispinfo_t *pMapDisps )
 {
 	// For each combo, create empty buffers.
-	for( int i=0; i < g_DispGroups.Size(); i++ )
+	for( int i=0; i < g_DispGroups.Count(); i++ )
 	{
 		CDispGroup *pCombo = g_DispGroups[i];
 
 		int nTotalVerts=0, nTotalIndices=0;
 		int iStart = 0;
-		for( int iDisp=0; iDisp < pCombo->m_DispInfos.Size(); iDisp++ )
+		for( int iDisp=0; iDisp < pCombo->m_DispInfos.Count(); iDisp++ )
 		{
 			const ddispinfo_t *pMapDisp = &pMapDisps[pCombo->m_DispInfos[iDisp]];
 
@@ -430,7 +430,7 @@ void DispInfo_CreateEmptyStaticBuffers( model_t *pWorld, const ddispinfo_t *pMap
 				iStart = iDisp;
 				--iDisp;
 			}
-			else if( iDisp == pCombo->m_DispInfos.Size()-1 )
+			else if( iDisp == pCombo->m_DispInfos.Count()-1 )
 			{
 				AddEmptyMesh( pWorld, pCombo, pMapDisps, &pCombo->m_DispInfos[iStart], iDisp-iStart+1, nTotalVerts+nVerts, nTotalIndices+nIndices );
 				break;
@@ -770,11 +770,11 @@ void DispInfo_ReleaseMaterialSystemObjects( model_t *pWorld )
 	CMatRenderContextPtr pRenderContext( materials );
 
 	// Free all the static meshes.
-	for( int iGroup=0; iGroup < g_DispGroups.Size(); iGroup++ )
+	for( int iGroup=0; iGroup < g_DispGroups.Count(); iGroup++ )
 	{
 		CDispGroup *pGroup = g_DispGroups[iGroup];
 	
-		for( int iMesh=0; iMesh < pGroup->m_Meshes.Size(); iMesh++ )
+		for( int iMesh=0; iMesh < pGroup->m_Meshes.Count(); iMesh++ )
 		{
 			CGroupMesh *pMesh = pGroup->m_Meshes[iMesh];
 

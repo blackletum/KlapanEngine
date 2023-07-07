@@ -2501,7 +2501,7 @@ void R_DrawDecalsAll_Gathered( IMatRenderContext *pRenderContext, decal_t **ppDe
 		{
 			// Create a batch for this bucket = material/lightmap pair.
 			// Todo: we also could flush it right here and continue.
-			if ( meshList.m_aBatches.Size() + 1 > meshList.m_aBatches.NumAllocated() )
+			if ( meshList.m_aBatches.Count() + 1 > meshList.m_aBatches.NumAllocated() )
 			{
 				Warning( "R_DrawDecalsAll: overflowing m_aBatches. Reduce %d decals in the scene.\n", nDecalSortMaxVerts * meshList.m_aBatches.NumAllocated() );
 				meshBuilder.End();
@@ -2755,7 +2755,7 @@ void R_DrawDecalsAll( IMatRenderContext *pRenderContext, int iGroup, int iTreeTy
 				{
 					// Create a batch for this bucket = material/lightmap pair.
 					// Todo: we also could flush it right here and continue.
-					if ( meshList.m_aBatches.Size() + 1 > meshList.m_aBatches.NumAllocated() )
+					if ( meshList.m_aBatches.Count() + 1 > meshList.m_aBatches.NumAllocated() )
 					{
 						Warning( "R_DrawDecalsAll: overflowing m_aBatches. Reduce %d decals in the scene.\n", nDecalSortMaxVerts * meshList.m_aBatches.NumAllocated() );
 						meshBuilder.End();

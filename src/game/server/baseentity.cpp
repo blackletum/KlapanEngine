@@ -1714,7 +1714,7 @@ class CThinkContextsSaveDataOps : public CDefSaveRestoreOps
 
 		pSave->StartBlock();
 		// Now write out all the functions
-		for ( int i = 0; i < pUtlVector->Size(); i++ )
+		for ( int i = 0; i < pUtlVector->Count(); i++ )
 		{
 #ifdef WIN32
 			void **ppV = (void**)&((*pUtlVector)[i].m_pfnThink);
@@ -1744,7 +1744,7 @@ class CThinkContextsSaveDataOps : public CDefSaveRestoreOps
 
 		pRestore->StartBlock();
 		// Now read in all the functions
-		for ( int i = 0; i < pUtlVector->Size(); i++ )
+		for ( int i = 0; i < pUtlVector->Count(); i++ )
 		{
 			bool bHasFunc;
 			pRestore->ReadBool( &bHasFunc, 1 );
@@ -2932,7 +2932,7 @@ bool CBaseEntity::FVisible( CBaseEntity *pEntity, int traceMask, CBaseEntity **p
 	Vector vecTargetOrigin = pEntity->EyePosition();
 
 	trace_t tr;
-	if ( !IsXbox() && ai_LOS_mode.GetBool() )
+	if ( !IsGameConsole() && ai_LOS_mode.GetBool() )
 	{
 		UTIL_TraceLine(vecLookerOrigin, vecTargetOrigin, traceMask, this, COLLISION_GROUP_NONE, &tr);
 	}

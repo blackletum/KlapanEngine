@@ -23,9 +23,9 @@
 #endif
 #include "tier0/threadtools.h"
 #include "tier0/minidump.h"
-
+#include "icommandline.h"
 #include "tier0/memalloc.h"
-#include "ICOMMANDLINE.H"
+
 #if defined( _PS3 )
 #include <cell/fios/fios_common.h>
 #include <cell/fios/fios_memory.h>
@@ -541,21 +541,6 @@ PLATFORM_INTERFACE const char *Plat_GetCommandLineA()
 #endif
 }
 
-bool Is64BitOS()
-{
-	typedef BOOL (WINAPI *LPFN_ISWOW64PROCESS) (HANDLE, PBOOL);
-	static LPFN_ISWOW64PROCESS pfnIsWow64Process = (LPFN_ISWOW64PROCESS)GetProcAddress( GetModuleHandle("kernel32"), "IsWow64Process" );
-
-	static BOOL bIs64bit = FALSE;
-	static bool bInitialized = false;
-	if ( bInitialized ) 
-		return bIs64bit == (BOOL)TRUE;
-	else
-	{
-		bInitialized = true;
-		return pfnIsWow64Process && pfnIsWow64Process(GetCurrentProcess(), &bIs64bit) && bIs64bit;
-	}
-}
 
 //-----------------------------------------------------------------------------
 // Dynamically load a function
@@ -826,4 +811,3 @@ bool GetMemoryInformation( MemoryInformation *pOutMemoryInfo )
 
 	return true;
 }
-

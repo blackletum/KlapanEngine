@@ -520,7 +520,7 @@ void AddSurfacepropFile( const char *pFileName, IPhysicsSurfaceProps *pProps, IF
 
 		// read the file
 		int nBufSize = len+1;
-		if ( IsXbox() )
+		if ( IsGameConsole() )
 		{
 			nBufSize = AlignValue( nBufSize , 512 );
 		}

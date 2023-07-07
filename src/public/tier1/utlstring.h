@@ -237,7 +237,7 @@ public:
 	CUtlString &operator+=( double rhs );
 	
 	CUtlString operator+( const char *pOther )const;
-	CUtlString operator+( int rhs )const;
+//	CUtlString operator+( int rhs )const;
 
 	bool MatchesPattern( const CUtlString &Pattern, int nFlags = 0 );		// case SENSITIVE, use * for wildcard in pattern string
 
@@ -430,7 +430,7 @@ public:
 	static char		  *Duplicate( const char *pValue ) { return strdup( pValue ); }
 	static void		   Copy( char *out_pOut, const char *pIn, int iLength ) { strncpy( out_pOut, pIn, iLength ); }
 	static int		   Compare( const char *pLhs, const char *pRhs ) { return strcmp( pLhs, pRhs ); }
-		static int		   CaselessCompare( const char *pLhs, const char *pRhs ) { return Q_strcasecmp( pLhs, pRhs ); }
+	static int		   CaselessCompare( const char *pLhs, const char *pRhs ) { return Q_strcasecmp( pLhs, pRhs ); }
 	static int		   Length( const char *pValue ) { return (int)strlen( pValue ); }
 	static const char *FindChar( const char *pStr, const char cSearch ) { return strchr( pStr, cSearch ); }
 	static const char *EmptyString() { return ""; }

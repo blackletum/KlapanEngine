@@ -301,7 +301,7 @@ CON_COMMAND_F_COMPLETION( cl_animationinfo, "Hud element to examine.", 0, HudEle
 	// Find it
 	CHudElement *element = NULL;
 	
-	for ( int i = 0; i < gHUD.m_HudList.Size(); i++ )
+	for ( int i = 0; i < gHUD.m_HudList.Count(); i++ )
 	{
 		if ( stricmp( gHUD.m_HudList[i]->GetName(), args[1]  ) == 0 )
 		{

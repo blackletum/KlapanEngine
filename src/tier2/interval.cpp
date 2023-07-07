@@ -1,4 +1,4 @@
-//========= Copyright Valve Corporation, All rights reserved. ============//
+//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -6,8 +6,7 @@
 //=============================================================================//
 
 #include "tier0/platform.h"
-//#include "interval.h"
-#include "../public/tier2/interval.h"
+#include "tier2/interval.h"
 #include "tier1/strtools.h"
 #include "vstdlib/random.h"
 

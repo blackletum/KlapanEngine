@@ -1176,7 +1176,7 @@ void CBasePlayer::SimulatePlayerSimulatedEntities( void )
 //-----------------------------------------------------------------------------
 void CBasePlayer::ClearPlayerSimulationList( void )
 {
-	int c = m_SimulatedByThisPlayer.Size();
+	int c = m_SimulatedByThisPlayer.Count();
 	int i;
 
 	for ( i = c - 1; i >= 0; i-- )

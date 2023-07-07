@@ -8,7 +8,6 @@ top = '.'
 PROJECT_NAME = 'tier3'
 
 def options(opt):
-	# stub
 	return
 
 def configure(conf):
@@ -16,11 +15,11 @@ def configure(conf):
 
 def build(bld):
 	source = [
-		'tier3.cpp',
-		'mdlutils.cpp',
 		'choreoutils.cpp',
+		'mdlutils.cpp',
 		'scenetokenprocessor.cpp',
-		'studiohdrstub.cpp'
+		'studiohdrstub.cpp',
+		'tier3.cpp',
 	]
 
 	includes = [
@@ -30,12 +29,10 @@ def build(bld):
 		'../public/tier0',
 		'../public/tier1',
 		'../public/tier2',
-		'../public/tier3',
-		'../thirdparty',
-		'../public/resourcefile',
+		'../public/tier3'
 	]
 
-	defines = ['RAD_TELEMETRY_DISABLED']
+	defines = []
 
 	libs = []
 

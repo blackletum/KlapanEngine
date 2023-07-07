@@ -24,7 +24,7 @@
 #include "tier0/memdbgon.h"
 
 
-#define MOD_DIR ( IsXbox() ? "DEFAULT_WRITE_PATH" : "MOD" )
+#define MOD_DIR ( IsGameConsole() ? "DEFAULT_WRITE_PATH" : "MOD" )
 
 
 const char g_pszMedalNames[4][8] =

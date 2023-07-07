@@ -16,7 +16,6 @@
 #include <wchar.h>
 
 #include "filesystem.h"
-
 #include "vgui_internal.h"
 #include "vgui/ILocalize.h"
 #include "vgui/ISystem.h"

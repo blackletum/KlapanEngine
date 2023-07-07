@@ -1,0 +1,13 @@
+"vpc_cache"
+{
+	"CacheVersion"		"1"
+	"win32"
+	{
+		"CRCFile"		"server_csso.vcxproj.vpc_crc"
+		"OutputFiles"
+		{
+			"0"		"server_csso.vcxproj"
+			"1"		"server_csso.vcxproj.filters"
+		}
+	}
+}

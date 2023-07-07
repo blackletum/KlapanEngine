@@ -1,4 +1,4 @@
-//========= Copyright Valve Corporation, All rights reserved. ============//
+//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -12,21 +12,7 @@
 #endif
 
 #include "tier0/basetypes.h"
-
-#ifdef _WIN32
-#pragma warning(push, 1)
-#pragma warning(disable:4701 4702 4530)
-#endif
-
-#undef min
-#undef max
-#include <fstream>
-#include "valve_minmax_on.h"
-
-#ifdef _WIN32
-#pragma warning(pop)
-#endif
-
+#include "tier2/utlstreambuffer.h"
 #include <assert.h>
 
 
@@ -50,7 +36,7 @@ typedef enum
 #define MAX_STRING 128 + 1
 
 
-class TokenReader : private std::ifstream
+class TokenReader
 {
 public:
 
@@ -70,13 +56,11 @@ public:
 	inline int GetErrorCount(void);
 
 private:
-	// compiler can't generate an assignment operator since descended from std::ifstream
-	inline TokenReader(TokenReader const &);
-	inline int operator=(TokenReader const &);
 
 	trtoken_t GetString(char *pszStore, int nSize);
 	bool SkipWhiteSpace(void);
 
+	CUtlStreamBuffer m_file;
 	int m_nLine;
 	int m_nErrorCount;
 

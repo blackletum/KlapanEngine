@@ -1486,5 +1486,4 @@ int V_StrTrim( char *pStr );
 #define FMT_WS L"%s"
 #endif
 
-
 #endif	// TIER1_STRTOOLS_H

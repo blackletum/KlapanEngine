@@ -569,7 +569,7 @@ void DispInfo_DrawPrimLists( ERenderDepthMode DepthMode )
 #ifndef SWDS
 	VPROF("DispInfo_DrawPrimLists");
 
-	int nDispGroupsSize = g_DispGroups.Size();
+	int nDispGroupsSize = g_DispGroups.Count();
 
 	int nFullbright = g_pMaterialSystemConfig->nFullbright;
 
@@ -652,7 +652,7 @@ void DispInfo_DrawPrimLists( ERenderDepthMode DepthMode )
 			}
 		}
 
-		int nMeshesSize = pGroup->m_Meshes.Size();
+		int nMeshesSize = pGroup->m_Meshes.Count();
 
 		for( int iMesh=0; iMesh < nMeshesSize; iMesh++ )
 		{

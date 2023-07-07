@@ -3684,7 +3684,7 @@ bool CAI_BaseNPC::PreNPCThink()
 #ifdef _DEBUG
 	const float NPC_THINK_LIMIT = 30.0 / 1000.0;
 #else
-	const float NPC_THINK_LIMIT = ( !IsXbox() ) ? (10.0 / 1000.0) : (12.5 / 1000.0);
+	const float NPC_THINK_LIMIT = ( !IsGameConsole() ) ? (10.0 / 1000.0) : (12.5 / 1000.0);
 #endif
 
 	g_StartTimeCurThink = 0;
@@ -7596,7 +7596,7 @@ void CAI_BaseNPC::RememberUnreachable(CBaseEntity *pEntity, float duration )
 
 	const float NPC_UNREACHABLE_TIMEOUT = ( duration > 0.0 ) ? duration : 3;
 	// Only add to list if not already on it
-	for (int i=m_UnreachableEnts.Size()-1;i>=0;i--)
+	for (int i=m_UnreachableEnts.Count()-1;i>=0;i--)
 	{
 		// If record already exists just update mark time
 		if (pEntity == m_UnreachableEnts[i].hUnreachableEnt)
@@ -7626,7 +7626,7 @@ bool CAI_BaseNPC::IsUnreachable(CBaseEntity *pEntity)
 
 	// Note that it's ok to remove elements while I'm iterating
 	// as long as I iterate backwards and remove them using FastRemove
-	for (int i=m_UnreachableEnts.Size()-1;i>=0;i--)
+	for (int i=m_UnreachableEnts.Count()-1;i>=0;i--)
 	{
 		// Remove any dead elements
 		if (m_UnreachableEnts[i].hUnreachableEnt == NULL)

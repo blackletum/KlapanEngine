@@ -1,4 +1,4 @@
-//========= Copyright Valve Corporation, All rights reserved. ============//
+//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======//
 //
 // Purpose: 
 //
@@ -10,12 +10,17 @@
 #include "tier0/platform.h"
 
 #ifdef IS_WINDOWS_PC
-#include <windows.h> // UUIDCreate
+#include <windows.h> // uuidcreate
 #else
 #include "checksum_crc.h"
 #endif
 #include "tier1/uniqueid.h"
 #include "tier1/utlbuffer.h"
+
+// NOTE: This has to be the last file included!
+#include "tier0/memdbgon.h"
+
+
 
 //-----------------------------------------------------------------------------
 // Creates a new unique id
@@ -163,7 +168,7 @@ bool Unserialize( CUtlBuffer &buf, UniqueId_t &dest )
 	{
 		int nTextLen = buf.PeekStringLength();
 		char *pBuf = (char*)stackalloc( nTextLen );
-		buf.GetStringManualCharCount( pBuf, nTextLen );
+		buf.GetString( pBuf, nTextLen );
 		UniqueIdFromString( &dest, pBuf, nTextLen );
 	}
 	else

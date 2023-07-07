@@ -192,7 +192,7 @@ void CPDumpPanel::PredictionDumpColor( bool networked, bool errorchecked, bool d
 //-----------------------------------------------------------------------------
 void CPDumpPanel::DumpEntity( C_BaseEntity *ent, int commands_acknowledged )
 {
-	if ( IsXbox() )
+	if ( IsGameConsole() )
 	{
 		return;
 	}
@@ -277,7 +277,7 @@ void CPDumpPanel::Paint()
 		}
 	}
 
-	int c = m_DumpEntityInfo.Size();
+	int c = m_DumpEntityInfo.Count();
 	int fonttall = vgui::surface()->GetFontTall( m_FontSmall ) - 3;
 	int fonttallMedium = vgui::surface()->GetFontTall( m_FontMedium );
 	int fonttallBig = vgui::surface()->GetFontTall( m_FontBig );

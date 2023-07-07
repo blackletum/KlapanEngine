@@ -1469,7 +1469,7 @@ void CNetworkStringTableContainer::WriteBaselines( bf_write &buf )
 
 void CNetworkStringTableContainer::WriteStringTables( bf_write& buf )
 {
-	int numTables = m_Tables.Size();
+	int numTables = m_Tables.Count();
 
 	buf.WriteByte( numTables );
 	for ( int i = 0; i < numTables; i++ )

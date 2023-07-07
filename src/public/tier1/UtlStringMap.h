@@ -1,4 +1,4 @@
-//========= Copyright Valve Corporation, All rights reserved. ============//
+//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -16,7 +16,10 @@ template <class T>
 class CUtlStringMap
 {
 public:
-	CUtlStringMap( bool caseInsensitive = true ) : m_SymbolTable( 0, 32, caseInsensitive )
+	typedef UtlSymId_t IndexType_t;
+	CUtlStringMap( bool caseInsensitive = true, int initsize = 32 ) : 
+	  m_SymbolTable( 0, 32, caseInsensitive ),
+		  m_Vector( initsize )
 	{
 	}
 
@@ -35,14 +38,20 @@ public:
 	// Get data by the string's symbol table ID - only used to retrieve a pre-existing symbol, not create a new one!
 	T& operator[]( UtlSymId_t n )
 	{
-		Assert( n >=0 && n <= m_Vector.Count() );
+		Assert( n <= m_Vector.Count() );
 		return m_Vector[n];
 	}
 
 	const T& operator[]( UtlSymId_t n ) const
 	{
-		Assert( n >=0 && n <= m_Vector.Count() );
+		Assert( n <= m_Vector.Count() );
 		return m_Vector[n];
+	}
+
+	unsigned int Count() const
+	{
+		Assert( m_Vector.Count() == m_SymbolTable.GetNumStrings() );
+		return m_Vector.Count();
 	}
 
 	bool Defined( const char *pString ) const
@@ -55,7 +64,7 @@ public:
 		return m_SymbolTable.Find( pString );
 	}
 
-		UtlSymId_t AddString( const char *pString )
+	UtlSymId_t AddString( const char *pString )
 	{
 		CUtlSymbol symbol = m_SymbolTable.AddString( pString );
 		int index = ( int )( UtlSymId_t )symbol;
@@ -94,10 +103,36 @@ public:
 		return index;
 	}
 
+	/// iterate, not in any particular order.
+	IndexType_t First() const 
+	{
+		if ( Count() > 0 )
+		{
+			return 0;
+		}
+		else
+		{
+			return InvalidIndex();
+		}
+	}
+
 	static UtlSymId_t InvalidIndex()
 	{
 		return UTL_INVAL_SYMBOL;
 	}
+
+	// iterators (for uniformity with other map types)
+	inline UtlSymId_t Head() const
+	{
+		return m_SymbolTable.GetNumStrings() > 0 ? 0 : InvalidIndex();
+	}
+
+	inline UtlSymId_t Next( const UtlSymId_t &i ) const
+	{
+		UtlSymId_t n = i+1;
+		return n < m_SymbolTable.GetNumStrings() ? n : InvalidIndex();
+	}
+
 
 	int GetNumStrings( void ) const
 	{
@@ -133,6 +168,18 @@ public:
 private:
 	CUtlVector<T> m_Vector;
 	CUtlSymbolTable m_SymbolTable;
+};
+
+
+template< class T >
+class CUtlStringMapAutoPurge : public CUtlStringMap < T >
+{
+public:
+	~CUtlStringMapAutoPurge( void )
+	{
+		this->PurgeAndDeleteElements();
+	}
+
 };
 
 #endif // UTLSTRINGMAP_H

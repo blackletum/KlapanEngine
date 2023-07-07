@@ -2720,7 +2720,7 @@ void Mod_LoadPlanes( void )
 //-----------------------------------------------------------------------------
 int Mod_GameLumpVersion( int lumpId )
 {
-	for ( int i = g_GameLumpDict.Size(); --i >= 0; )
+	for ( int i = g_GameLumpDict.Count(); --i >= 0; )
 	{
 		if ( g_GameLumpDict[i].id == lumpId )
 		{
@@ -2737,7 +2737,7 @@ int Mod_GameLumpVersion( int lumpId )
 //-----------------------------------------------------------------------------
 int Mod_GameLumpSize( int lumpId )
 {
-	for ( int i = g_GameLumpDict.Size(); --i >= 0; )
+	for ( int i = g_GameLumpDict.Count(); --i >= 0; )
 	{
 		if ( g_GameLumpDict[i].id == lumpId )
 		{
@@ -2755,7 +2755,7 @@ int Mod_GameLumpSize( int lumpId )
 bool Mod_LoadGameLump( int lumpId, void *pOutBuffer, int size )
 {
 	int i;
-	for ( i = g_GameLumpDict.Size(); --i >= 0; )
+	for ( i = g_GameLumpDict.Count(); --i >= 0; )
 	{
 		if ( g_GameLumpDict[i].id == lumpId )
 		{
@@ -4161,7 +4161,7 @@ int Mod_GetMaterialCount( model_t* mod )
 					uniqueMaterials.AddToTail(pMaterial);
 			}
 
-			return uniqueMaterials.Size();
+			return uniqueMaterials.Count();
 		}
 		break;
 

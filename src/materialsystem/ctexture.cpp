@@ -4821,9 +4821,6 @@ CON_COMMAND_F( mat_texture_list_txlod_sync, "'reset' - resets all run-time chang
 	}
 	else if ( !stricmp( szCmd, "save" ) )
 	{
-		CP4Requirement p4req;
-		if ( !p4 )
-			g_p4factory->SetDummyMode( true );
 
 		for ( int k = 0; k < s_OverrideMap.GetNumStrings(); ++ k )
 		{
@@ -4898,10 +4895,6 @@ CON_COMMAND_F( mat_texture_list_txlod_sync, "'reset' - resets all run-time chang
 				SetBufferValue( ( char * ) bufTxtFileBuffer.Base(), "maxheight", chMaxHeight );
 				bufTxtFileBuffer.SeekPut( CUtlBuffer::SEEK_HEAD, strlen( ( char * ) bufTxtFileBuffer.Base() ) );
 
-				// Check out or add the file
-				g_p4factory->SetOpenFileChangeList( "Texture LOD Autocheckout" );
-				CP4AutoEditFile autop4_edit( szTextureContentPath );
-
 				// Save the file contents
 				if ( g_pFullFileSystem->WriteFile( szTextureContentPath, 0, bufTxtFileBuffer ) )
 				{
@@ -4941,8 +4934,6 @@ CON_COMMAND_F( mat_texture_list_txlod_sync, "'reset' - resets all run-time chang
 				// Save the file contents
 				if ( g_pFullFileSystem->WriteFile( szTxtFileName, 0, bufTxtFileBuffer ) )
 				{
-					g_p4factory->SetOpenFileChangeList( "Texture LOD Autocheckout" );
-					CP4AutoEditFile autop4_edit( szTextureContentPath );
 
 					sprintf( chCommand, "/C psdinfo -write \"%s\" < \"%s\"", szTextureContentPath, szTxtFileName );
 					Sleep( 200 );

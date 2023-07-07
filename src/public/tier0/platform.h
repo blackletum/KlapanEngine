@@ -9,7 +9,6 @@
 #ifndef PLATFORM_H
 #define PLATFORM_H
 
-
 #ifdef STAGING_ONLY
 #define	DebuggerBreakIfDebugging_StagingOnly() if ( !Plat_IsInDebugSession() ) ; else DebuggerBreak()
 #else
@@ -280,12 +279,6 @@
 // place the defines for these in here.
 //-----------------------------------------------------------------------------
 
-// Adding IsPlatformOpenGL() to help fix a bunch of code that was using IsPosix() to infer if the DX->GL translation layer was being used.
-#if defined( DX_TO_GL_ABSTRACTION )
-	#define IsPlatformOpenGL() true
-#else
-	#define IsPlatformOpenGL() false
-#endif
 
 //-----------------------------------------------------------------------------
 // Set up platform defines.
@@ -302,11 +295,9 @@
     #define PLATFORM_OPENGL 0
 
 	#ifndef _X360
-		#define IsWindows() 1
 		#define IsPlatformX360() 0
 		#define IsPlatformWindowsPC() 1
 		#define PLATFORM_WINDOWS_PC 1
-		#define IsConsole() 0
 
 		#ifdef _WIN64
 			#define IsPlatformWindowsPC64() 1
@@ -394,8 +385,10 @@
 // IsXXXX platform pseudo-functions
 #if ( defined( PLATFORM_WINDOWS ) && ( PLATFORM_WINDOWS ) )
 #define IsPlatformWindows() 1
+#define IsWindows()			1
 #else
 #define IsPlatformWindows() 0
+#define IsWindows()			0
 #endif
 
 #ifndef _PS3
@@ -463,10 +456,6 @@
 #define HasVxConsole() 0
 #endif
 
-// Deprecating, infavor of IsX360() which will revert to IsXbox()
-// after confidence of xbox 1 code flush
-#define IsXbox()	false
-
 //-----------------------------------------------------------------------------
 // Set up platform type defines.
 //-----------------------------------------------------------------------------
@@ -476,9 +465,13 @@
 	#endif
 	#define IsPC()		0
 	#define IsGameConsole() 1
+	#define IsConsole()		1
+	#define IsXbox()		1
 #else
 	#define IsPC()		1
 	#define IsGameConsole() 0
+	#define IsConsole()		0
+	#define IsXbox()		0
 #endif
 
 	#ifdef PLATFORM_BSD
@@ -1657,12 +1650,10 @@ inline T QWordSwapC( T dw )
 // The typically used methods.
 //-------------------------------------
 
-#if (defined(__i386__) || defined (_WIN64) || defined(__amd64__) || defined(__arm__) || defined(__aarch64__)) && !defined(VALVE_LITTLE_ENDIAN)
-#define VALVE_LITTLE_ENDIAN 1
-#endif
-
-#if defined( _SGI_SOURCE ) || defined( _X360 )
-#define	VALVE_BIG_ENDIAN 1
+#if defined( _SGI_SOURCE ) || defined( PLATFORM_X360 ) || defined( _PS3 )
+#define	PLAT_BIG_ENDIAN 1
+#else
+#define PLAT_LITTLE_ENDIAN 1
 #endif
 
 
@@ -2033,11 +2024,6 @@ PLATFORM_INTERFACE void* Plat_SimpleLog( const tchar* file, int line );
 #define Plat_FastMemset memset
 #define Plat_FastMemcpy memcpy
 #endif
-
-//-----------------------------------------------------------------------------
-// Returns true if running on a 64 bit (windows) OS
-//-----------------------------------------------------------------------------
-PLATFORM_INTERFACE bool Is64BitOS();
 
 //-----------------------------------------------------------------------------
 // XBOX Components valid in PC compilation space
@@ -2656,6 +2642,20 @@ PLATFORM_INTERFACE bool Plat_GetExecutablePath(char* pBuff, size_t nBuff);
 
 #endif /* PLATFORM_H */
 
+#define IS_LOCAL_PLAYER_RESOLVABLE true
+#define SET_LOCAL_PLAYER_RESOLVABLE( a, b, c ) true
+#define SET_ACTIVE_SPLIT_SCREEN_PLAYER_SLOT( x )
+
+#define ACTIVE_SPLITSCREEN_PLAYER_GUARD( slot )
+#define FORCE_DEFAULT_SPLITSCREEN_PLAYER_GUARD
+
+#define FOR_EACH_VALID_SPLITSCREEN_PLAYER( iteratorName ) for ( int iteratorName = 0; iteratorName == 0; ++iteratorName )
+
+#define ASSERT_LOCAL_PLAYER_RESOLVABLE()
+#define GET_ACTIVE_SPLITSCREEN_SLOT() ( 0 )
+#define GET_NUM_SPLIT_SCREEN_PLAYERS() 1
+#define IS_VALID_SPLIT_SCREEN_SLOT( i ) ( ( i ) == 0 )
+
 #define MEMORY_INFORMATION_VERSION 0
 
 struct MemoryInformation
@@ -2676,18 +2676,3 @@ struct MemoryInformation
 };
 
 PLATFORM_INTERFACE bool GetMemoryInformation( MemoryInformation *pOutMemoryInfo );
-
-
-#define IS_LOCAL_PLAYER_RESOLVABLE true
-#define SET_LOCAL_PLAYER_RESOLVABLE( a, b, c ) true
-#define SET_ACTIVE_SPLIT_SCREEN_PLAYER_SLOT( x )
-
-#define ACTIVE_SPLITSCREEN_PLAYER_GUARD( slot )
-#define FORCE_DEFAULT_SPLITSCREEN_PLAYER_GUARD
-
-#define FOR_EACH_VALID_SPLITSCREEN_PLAYER( iteratorName ) for ( int iteratorName = 0; iteratorName == 0; ++iteratorName )
-
-#define ASSERT_LOCAL_PLAYER_RESOLVABLE()
-#define GET_ACTIVE_SPLITSCREEN_SLOT() ( 0 )
-#define GET_NUM_SPLIT_SCREEN_PLAYERS() 1
-#define IS_VALID_SPLIT_SCREEN_SLOT( i ) ( ( i ) == 0 )

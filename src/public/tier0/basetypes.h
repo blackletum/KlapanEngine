@@ -105,7 +105,7 @@ T abs( const T &a )
 #ifndef M_PI
 #define M_PI			3.14159265358979323846
 #endif
-#include "valve_minmax_on.h"
+
 
 // #define COMPILETIME_MAX and COMPILETIME_MIN for max/min in constant expressions
 #define COMPILETIME_MIN( a, b ) ( ( ( a ) < ( b ) ) ? ( a ) : ( b ) )
@@ -117,6 +117,9 @@ T abs( const T &a )
 #ifndef MAX
 #define MAX( a, b ) ( ( ( a ) > ( b ) ) ? ( a ) : ( b ) )
 #endif
+
+
+
 
 #ifdef __cplusplus
 

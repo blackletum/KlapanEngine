@@ -5,6 +5,10 @@
 //
 // Do not #include other files here
 
+#if _MSC_VER >= 1900 // vs 2015 or higher
+#include <memory> // auto_ptr is deprecated
+#endif
+
 #ifndef _PS3
 // this is defined in the .cpp for the PS3 to avoid introducing a dependency for files including the header
 CTHREADLOCALPTR(CThread) g_pCurThread;
@@ -75,7 +79,7 @@ INLINE_ON_PS3 const char *CThread::GetName()
 #elif defined( _PS3 )
 		snprintf( m_szName, sizeof(m_szName) - 1, "Thread(%p)", this );
 #elif defined( POSIX )
-		_snprintf( m_szName, sizeof(m_szName) - 1, "Thread(%p/0x%p)", this, (void*)m_threadId );
+		_snprintf( m_szName, sizeof(m_szName) - 1, "Thread(%p/0x%p)", this, m_threadId );
 #endif
 		m_szName[sizeof(m_szName) - 1] = 0;
 	}
@@ -120,7 +124,7 @@ INLINE_ON_PS3 bool CThread::Start( unsigned nBytesStack, ThreadPriorityEnum_t nP
 	}
 #endif
 
-#ifdef _WIN32
+#ifdef PLATFORM_WINDOWS
 	m_hThread = (HANDLE)CreateThread( NULL,
 		nBytesStack,
 		(LPTHREAD_START_ROUTINE)GetThreadProc(),
@@ -168,7 +172,7 @@ INLINE_ON_PS3 bool CThread::Start( unsigned nBytesStack, ThreadPriorityEnum_t nP
 	}
 
 	bInitSuccess = true;
-#elif POSIX
+#elif PLATFORM_POSIX
 	pthread_attr_t attr;
 	pthread_attr_init( &attr );
 	pthread_attr_setstacksize( &attr, MAX( nBytesStack, 1024u*1024 ) );
@@ -236,7 +240,7 @@ INLINE_ON_PS3 bool CThread::Start( unsigned nBytesStack, ThreadPriorityEnum_t nP
 
 INLINE_ON_PS3 bool CThread::IsAlive()
 {
-#ifdef _WIN32
+#ifdef PLATFORM_WINDOWS
 	DWORD dwExitCode;
 	return (
 		m_hThread 
@@ -451,6 +455,7 @@ INLINE_ON_PS3 void CThread::Yield()
 	sys_timer_usleep( 60 );
 #elif defined(POSIX)
 	sched_yield();
+	//pthread_yield(); // tyabus: marked as deprecated 
 #endif
 }
 
@@ -526,17 +531,17 @@ INLINE_ON_PS3 void CThread::ThreadProcRunWithMinidumpHandler( void *pv )
 	pInit->pThread->m_result = pInit->pThread->Run();
 }
 
-#ifdef _WIN32
+#ifdef PLATFORM_WINDOWS
 unsigned long STDCALL CThread::ThreadProc(LPVOID pv)
 #else
 INLINE_ON_PS3 void* CThread::ThreadProc(LPVOID pv)
 #endif
 {
-// #if defined( POSIX ) || defined( _PS3 )
+#if defined( POSIX ) || defined( _PS3 )
 	ThreadInit_t *pInit = reinterpret_cast<ThreadInit_t*>(pv);
-// #else
-// 	std::auto_ptr<ThreadInit_t> pInit((ThreadInit_t *)pv);
-// #endif
+#else
+	std::auto_ptr<ThreadInit_t> pInit((ThreadInit_t *)pv);
+#endif
 
 #ifdef _X360
 	// Make sure all threads are consistent w.r.t floating-point math

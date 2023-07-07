@@ -13,6 +13,11 @@
 #pragma once
 #endif
 
+#if defined( DX_TO_GL_ABSTRACTION )
+#define IsPlatformOpenGL() true
+#else
+#define IsPlatformOpenGL() false
+#endif
 
 #include "tier1/interface.h"
 #include "icommandline.h"

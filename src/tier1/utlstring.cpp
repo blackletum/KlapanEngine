@@ -644,12 +644,6 @@ CUtlString CUtlString::PathJoin( const char *pStr1, const char *pStr2 )
 	return CUtlString( szPath );
 }
 
-CUtlString CUtlString::operator+( int rhs ) const
-{
-	CUtlString ret = *this;
-	ret += rhs;
-	return ret;
-}
 
 //-----------------------------------------------------------------------------
 // Purpose: concatenate the provided string to our current content

@@ -1216,7 +1216,7 @@ void CHLClient::PostInit()
 #endif
 
 	#if defined(GAMEPADUI)
-	if ( IsSteamDeck() )
+	if ( IsGameConsole() )
 	{
 		CSysModule* pGamepadUIModule = g_pFullFileSystem->LoadModule( "gamepadui", "GAMEBIN", false );
 		if ( pGamepadUIModule != nullptr )
@@ -2349,7 +2349,7 @@ void OnRenderStart()
 
 	C_BaseAnimating::ThreadedBoneSetup();
 	{
-		VPROF_BUDGET( "C_BaseAnimating::ThreadedInvalidBoneSetup 1", VPROF_BUDGETGROUP_CLIENT_ANIMATION_THREADED );
+	//	VPROF_BUDGET( "C_BaseAnimating::ThreadedInvalidBoneSetup 1", VPROF_BUDGETGROUP_CLIENT_ANIMATION_THREADED );
 		C_BaseAnimating::ThreadedInvalidBoneSetup();
 	}
 
@@ -2388,7 +2388,7 @@ void OnRenderStart()
 
 	C_BaseAnimating::AllowInvalidBonesQueueThread( false );
 	{
-		VPROF_BUDGET( "C_BaseAnimating::ThreadedInvalidBoneSetup 2", VPROF_BUDGETGROUP_CLIENT_ANIMATION_THREADED );
+	//	VPROF_BUDGET( "C_BaseAnimating::ThreadedInvalidBoneSetup 2", VPROF_BUDGETGROUP_CLIENT_ANIMATION_THREADED );
 		C_BaseAnimating::ThreadedInvalidBoneSetup();
 	}
 

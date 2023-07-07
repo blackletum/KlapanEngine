@@ -27,7 +27,6 @@
 #include "voice_status.h"
 #include "c_cs_playerresource.h"
 
-
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -772,7 +771,7 @@ CHudChatHistory *CBaseHudChat::GetChatHistory( void )
 
 void CBaseHudChat::Init( void )
 {
-	if ( IsXbox() )
+	if ( IsGameConsole() )
 		return;
 
 	ListenForGameEvent( "hltv_chat" );

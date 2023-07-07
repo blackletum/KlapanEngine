@@ -24,6 +24,7 @@
 #include "mathlib/ssemath.h"
 
 
+
 // strided pointers. gives you a class that acts like a pointer, but the ++ and += operators do the
 // right thing
 template<class T> class CStridedPtr

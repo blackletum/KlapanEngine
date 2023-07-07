@@ -1,4 +1,4 @@
-﻿//========== Copyright � 2005, Valve Corporation, All rights reserved. ========
+//========== Copyright � 2005, Valve Corporation, All rights reserved. ========
 //
 // Purpose:	A utility for a discrete job-oriented worker thread.
 //
@@ -108,7 +108,7 @@ struct ThreadPoolStartParams_t
 		: bIOThreads( bIOThreads ), nThreads( nThreads ), nThreadsMax( -1 ), fDistribute( fDistribute ), nStackSize( nStackSize ), iThreadPriority( iThreadPriority )
 	{
 		bExecOnThreadPoolThreadsOnly = false;
-#if defined( DEDICATED ) && IsLinux()
+#if defined( DEDICATED ) && IsPlatformLinux()
 		bEnableOnLinuxDedicatedServer = false; // by default, thread pools don't start up on Linux DS
 #endif
 
@@ -134,7 +134,7 @@ struct ThreadPoolStartParams_t
 	bool			bIOThreads : 1;
 	bool			bUseAffinityTable : 1;
 	bool			bExecOnThreadPoolThreadsOnly : 1;
-#if defined( DEDICATED ) && IsLinux()
+#if defined( DEDICATED ) && IsPlatformLinux()
 	bool			bEnableOnLinuxDedicatedServer : 1;
 #endif
 };

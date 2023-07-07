@@ -435,7 +435,6 @@ protected:
 
 	// NOTE: Pass in nPut here even though it is just a copy of m_Put.  This is almost always called immediately 
 	// after modifying m_Put and this lets it stay in a register
-	void AddNullTermination( );
 	void AddNullTermination( int nPut );
 
 	// Methods to help with pretty-printing
@@ -672,7 +671,7 @@ inline void CUtlBuffer::GetObject( T *dest )
 	{
 		if ( !m_Byteswap.IsSwappingBytes() || ( sizeof( T ) == 1 ) )
 		{
-			memcpy( dest, PeekGet(), sizeof( T ) );
+			*dest = *(T *)PeekGet();
 		}
 		else
 		{
@@ -704,7 +703,7 @@ inline void CUtlBuffer::GetTypeBin( T &dest )
 	{
 		if ( !m_Byteswap.IsSwappingBytes() || ( sizeof( T ) == 1 ) )
 		{
-			memcpy(&dest, PeekGet(), sizeof(T) );
+			dest = *(T *)PeekGet();
 		}
 		else
 		{
@@ -734,7 +733,8 @@ inline void CUtlBuffer::GetTypeBin< float >( float &dest )
 		}
 		else
 		{
-			memcpy( &dest, (void*)pData, sizeof(float) );
+			// aligned read
+			dest = *(float *)pData;
 		}
 		if ( m_Byteswap.IsSwappingBytes() )
 		{
@@ -1049,7 +1049,7 @@ inline void CUtlBuffer::PutObject( T *src )
 	{
 		if ( !m_Byteswap.IsSwappingBytes() || ( sizeof( T ) == 1 ) )
 		{
-			memcpy( PeekPut(), src, sizeof( T ) );
+			*(T *)PeekPut() = *src;
 		}
 		else
 		{
@@ -1078,7 +1078,7 @@ inline void CUtlBuffer::PutTypeBin( T src )
 	{
 		if ( !m_Byteswap.IsSwappingBytes() || ( sizeof( T ) == 1 ) )
 		{
-			memcpy( PeekPut(), &src, sizeof( T ) );
+			*(T *)PeekPut() = src;
 		}
 		else
 		{
@@ -1356,14 +1356,14 @@ inline bool CUtlBuffer::IsReadOnly() const
 //-----------------------------------------------------------------------------
 // Buffer base and size
 //-----------------------------------------------------------------------------
-inline const void* CUtlBuffer::Base() const
-{
-	return m_Memory.Base();
+inline const void* CUtlBuffer::Base() const	
+{ 
+	return m_Memory.Base(); 
 }
 
 inline void* CUtlBuffer::Base()
 {
-	return m_Memory.Base();
+	return m_Memory.Base(); 
 }
 
 inline const void* CUtlBuffer::String() const
@@ -1372,9 +1372,9 @@ inline const void* CUtlBuffer::String() const
 	return reinterpret_cast<const char*>( m_Memory.Base() );
 }
 
-inline int CUtlBuffer::Size() const
-{
-	return m_Memory.NumAllocated();
+inline int CUtlBuffer::Size() const			
+{ 
+	return m_Memory.NumAllocated(); 
 }
 
 

@@ -1,25 +1,51 @@
-//========= Copyright Valve Corporation, All rights reserved. ============//
+//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
 // $NoKeywords: $
 //=============================================================================//
 
-#include <vstdlib/IKeyValuesSystem.h>
-#include <KeyValues.h>
-#include "mempool.h"
+#include <vstdlib/ikeyvaluessystem.h>
+#include <keyvalues.h>
+#include "tier1/mempool.h"
 #include "utlsymbol.h"
+#include "utlmap.h"
 #include "tier0/threadtools.h"
 #include "tier1/memstack.h"
-#include "tier1/utlmap.h"
-#include "tier1/utlstring.h"
-#include "tier1/fmtstr.h"
-#include "convar.h"
+#include "tier1/convar.h"
+
+#ifdef _PS3
+#include "ps3/ps3_core.h"
+#endif
+#include "fmtstr.h"
 // memdbgon must be the last include file in a .cpp file!!!
 #include <tier0/memdbgon.h>
 
 #ifdef NO_SBH // no need to pool if using tier0 small block heap
 #define KEYVALUES_USE_POOL 1
+#endif
+
+//
+// Defines platform-endian-specific macros:
+// MEM_4BYTES_AS_0_AND_3BYTES :  present a 4 byte uint32 as a memory
+//                               layout where first memory byte is zero
+//                               and the other 3 bytes represent value
+// MEM_4BYTES_FROM_0_AND_3BYTES: unpack from memory with first zero byte
+//                               and 3 value bytes the original uint32 value
+//
+// used for efficiently reading/writing storing 3 byte values into memory
+// region immediately following a null-byte-terminated string, essentially
+// sharing the null-byte-terminator with the first memory byte
+//
+#if defined( PLAT_LITTLE_ENDIAN )
+// Number in memory has lowest-byte in front, use shifts to make it zero
+#define MEM_4BYTES_AS_0_AND_3BYTES( x4bytes ) ( ( (uint32) (x4bytes) ) << 8 )
+#define MEM_4BYTES_FROM_0_AND_3BYTES( x03bytes ) ( ( (uint32) (x03bytes) ) >> 8 )
+#endif
+#if defined( PLAT_BIG_ENDIAN )
+// Number in memory has highest-byte in front, use masking to make it zero
+#define MEM_4BYTES_AS_0_AND_3BYTES( x4bytes ) ( ( (uint32) (x4bytes) ) & 0x00FFFFFF )
+#define MEM_4BYTES_FROM_0_AND_3BYTES( x03bytes ) ( ( (uint32) (x03bytes) ) & 0x00FFFFFF )
 #endif
 
 //-----------------------------------------------------------------------------
@@ -63,6 +89,9 @@ public:
 	virtual void InvalidateCache();
 	virtual void InvalidateCacheForFile( const char *resourceName, const char *pathID );
 
+	// symbol table access from code with case-preserving requirements (used for key names)
+	virtual HKeySymbol GetSymbolForStringCaseSensitive( HKeySymbol &hCaseInsensitiveSymbol, const char *name, bool bCreate = true );
+
 private:
 #ifdef KEYVALUES_USE_POOL
 	CUtlMemoryPool *m_pMemPool;
@@ -70,10 +99,36 @@ private:
 	int m_iMaxKeyValuesSize;
 
 	// string hash table
+	/*
+	Here's the way key values system data structures are laid out:
+	hash table with 2047 hash buckets:
+	[0] { hash_item_t }
+	[1]
+	[2]
+	...
+	each hash_item_t's stringIndex is an offset in m_Strings memory
+	at that offset we store the actual null-terminated string followed
+	by another 3 bytes for an alternative capitalization.
+	These 3 trailing bytes are set to 0 if no alternative capitalization
+	variants are present in the dictionary.
+	These trailing 3 bytes are interpreted as stringIndex into m_Strings
+	memory for the next	alternative capitalization
+
+	Getting a string value by HKeySymbol : constant time access at the
+	string memory represented by stringIndex
+
+	Getting a symbol for a string value:
+	1)	compute the hash
+	2)	start walking the hash-bucket using special version of stricmp
+		until a case insensitive match is found
+	3a) for case-insensitive lookup return the found stringIndex
+	3b) for case-sensitive lookup keep walking the list of alternative
+		capitalizations using strcmp until exact case match is found
+	*/
 	CMemoryStack m_Strings;
 	struct hash_item_t
 	{
-		intp stringIndex;
+		int stringIndex;
 		hash_item_t *next;
 	};
 	CUtlMemoryPool m_HashItemMemPool;
@@ -84,7 +139,7 @@ private:
 
 	struct MemoryLeakTracker_t
 	{
-		intp nameIndex;
+		int nameIndex;
 		void *pMem;
 	};
 	static bool MemoryLeakTrackerLessFunc( const MemoryLeakTracker_t &lhs, const MemoryLeakTracker_t &rhs )
@@ -166,8 +221,6 @@ CKeyValuesSystem::~CKeyValuesSystem()
 
 	delete m_pMemPool;
 #endif
-
-	DoInvalidateCache();
 }
 
 //-----------------------------------------------------------------------------
@@ -183,7 +236,6 @@ void CKeyValuesSystem::RegisterSizeofKeyValues(int size)
 	}
 }
 
-#ifdef KEYVALUES_USE_POOL
 static void KVLeak( char const *fmt, ... )
 {
 	va_list argptr; 
@@ -195,7 +247,6 @@ static void KVLeak( char const *fmt, ... )
 
 	Msg( "%s", data );
 }
-#endif
 
 //-----------------------------------------------------------------------------
 // Purpose: allocates a KeyValues object from the shared mempool
@@ -206,7 +257,7 @@ void *CKeyValuesSystem::AllocKeyValuesMemory(int size)
 	// allocate, if we don't have one yet
 	if (!m_pMemPool)
 	{
-		m_pMemPool = new CUtlMemoryPool(m_iMaxKeyValuesSize, 1024, UTLMEMORYPOOL_GROW_FAST, "CKeyValuesSystem::m_pMemPool" );
+		m_pMemPool = new CUtlMemoryPool(m_iMaxKeyValuesSize, 1024, CUtlMemoryPool::GROW_FAST, "CKeyValuesSystem::m_pMemPool" );
 		m_pMemPool->SetErrorReportFunc( KVLeak );
 	}
 
@@ -239,6 +290,7 @@ HKeySymbol CKeyValuesSystem::GetSymbolForString( const char *name, bool bCreate 
 	}
 
 	AUTO_LOCK( m_mutex );
+	MEM_ALLOC_CREDIT();
 
 	int hash = CaseInsensitiveHash(name, m_HashTable.Count());
 	int i = 0;
@@ -270,14 +322,130 @@ HKeySymbol CKeyValuesSystem::GetSymbolForString( const char *name, bool bCreate 
 
 			// build up the new item
 			item->next = NULL;
-			char *pString = (char *)m_Strings.Alloc( V_strlen(name) + 1 );
+			int numStringBytes = strlen(name);
+			char *pString = (char *)m_Strings.Alloc( numStringBytes + 1 + 3 );
 			if ( !pString )
 			{
 				Error( "Out of keyvalue string space" );
 				return -1;
 			}
 			item->stringIndex = pString - (char *)m_Strings.GetBase();
-			strcpy(pString, name);
+			Q_memcpy( pString, name, numStringBytes );
+			* reinterpret_cast< uint32 * >( pString + numStringBytes ) = 0;	// string null-terminator + 3 alternative spelling bytes
+			return (HKeySymbol)item->stringIndex;
+		}
+
+		item = item->next;
+	}
+
+	// shouldn't be able to get here
+	Assert(0);
+	return (-1);
+}
+
+//-----------------------------------------------------------------------------
+// Purpose: symbol table access (used for key names)
+//-----------------------------------------------------------------------------
+HKeySymbol CKeyValuesSystem::GetSymbolForStringCaseSensitive( HKeySymbol &hCaseInsensitiveSymbol, const char *name, bool bCreate )
+{
+	if ( !name )
+	{
+		return (-1);
+	}
+
+	AUTO_LOCK( m_mutex );
+	MEM_ALLOC_CREDIT();
+
+	int hash = CaseInsensitiveHash(name, m_HashTable.Count());
+	int numNameStringBytes = -1;
+	int i = 0;
+	hash_item_t *item = &m_HashTable[hash];
+	while (1)
+	{
+		char *pCompareString = (char *)m_Strings.GetBase() + item->stringIndex;
+		int iResult = _V_stricmp_NegativeForUnequal( name, pCompareString );
+		if ( iResult == 0 )
+		{
+			// strings are exactly equal matching every letter's case
+			hCaseInsensitiveSymbol = (HKeySymbol)item->stringIndex;
+			return (HKeySymbol)item->stringIndex;
+		}
+		else if ( iResult > 0 )
+		{
+			// strings are equal in a case-insensitive compare, but have different case for some letters
+			// Need to walk the case-resolving chain
+			numNameStringBytes = Q_strlen( pCompareString );
+			uint32 *pnCaseResolveIndex = reinterpret_cast< uint32 * >( pCompareString + numNameStringBytes );
+			hCaseInsensitiveSymbol = (HKeySymbol)item->stringIndex;
+			while ( int nAlternativeStringIndex = MEM_4BYTES_FROM_0_AND_3BYTES( *pnCaseResolveIndex ) )
+			{
+				pCompareString = (char *)m_Strings.GetBase() + nAlternativeStringIndex;
+				int iResult = strcmp( name, pCompareString );
+				if ( !iResult )
+				{
+					// found an exact match
+					return (HKeySymbol)nAlternativeStringIndex;
+				}
+				// Keep traversing alternative case-resolving chain
+				pnCaseResolveIndex = reinterpret_cast< uint32 * >( pCompareString + numNameStringBytes );
+			}
+			// Reached the end of alternative case-resolving chain, pnCaseResolveIndex is pointing at 0 bytes
+			// indicating no further alternative stringIndex
+			if ( !bCreate )
+			{
+				// If we aren't interested in creating the actual string index,
+				// then return symbol with default capitalization
+				// NOTE: this is not correct value, but it cannot be used to create a new value anyway,
+				// only for locating a pre-existing value and lookups are case-insensitive
+				return (HKeySymbol)item->stringIndex;
+			}
+			else
+			{
+				char *pString = (char *)m_Strings.Alloc( numNameStringBytes + 1 + 3 );
+				if ( !pString )
+				{
+					Error( "Out of keyvalue string space" );
+					return -1;
+				}
+				int nNewAlternativeStringIndex = pString - (char *)m_Strings.GetBase();
+				Q_memcpy( pString, name, numNameStringBytes );
+				* reinterpret_cast< uint32 * >( pString + numNameStringBytes ) = 0;	// string null-terminator + 3 alternative spelling bytes
+				*pnCaseResolveIndex = MEM_4BYTES_AS_0_AND_3BYTES( nNewAlternativeStringIndex );	// link previous spelling entry to the new entry
+				return (HKeySymbol)nNewAlternativeStringIndex;
+			}
+		}
+
+		i++;
+
+		if (item->next == NULL)
+		{
+			if ( !bCreate )
+			{
+				// not found
+				return -1;
+			}
+
+			// we're not in the table
+			if (item->stringIndex != 0)
+			{
+				// first item is used, an new item
+				item->next = (hash_item_t *)m_HashItemMemPool.Alloc(sizeof(hash_item_t));
+				item = item->next;
+			}
+
+			// build up the new item
+			item->next = NULL;
+			int numStringBytes = strlen(name);
+			char *pString = (char *)m_Strings.Alloc( numStringBytes + 1 + 3 );
+			if ( !pString )
+			{
+				Error( "Out of keyvalue string space" );
+				return -1;
+			}
+			item->stringIndex = pString - (char *)m_Strings.GetBase();
+			Q_memcpy( pString, name, numStringBytes );
+			* reinterpret_cast< uint32 * >( pString + numStringBytes ) = 0;	// string null-terminator + 3 alternative spelling bytes
+			hCaseInsensitiveSymbol = (HKeySymbol)item->stringIndex;
 			return (HKeySymbol)item->stringIndex;
 		}
 
@@ -349,7 +517,7 @@ void CKeyValuesSystem::AddFileKeyValuesToCache(const KeyValues* _kv, const char 
 	CUtlString identString( CFmtStr( "%s::%s", resourceName ? resourceName : "", pathID ? pathID : "" ) );
 	// Some files actually have multiple roots, and if you use regular MakeCopy (without passing true), those 
 	// will be missed. This caused a bug in soundscapes on dedicated servers.
-	m_KeyValueCache.Insert( identString, _kv->MakeCopy( true ) );
+	m_KeyValueCache.Insert( identString, _kv->MakeCopy( ) );
 }
 
 //-----------------------------------------------------------------------------
@@ -536,4 +704,3 @@ void CKeyValuesSystem::DoInvalidateCache()
 	// have an empty map but it still iterates over elements. Awesome?
 	m_KeyValueCache.Purge();
 }
-

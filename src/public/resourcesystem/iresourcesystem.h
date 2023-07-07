@@ -169,7 +169,7 @@ inline IResourceTypeManager *IResourceSystem::GetResourceManagerForType( )
 
 inline void IResourceSystem::MarkFinishedFrameCounter( uint32 *pFrameCounter )
 {
-	*pFrameCounter = g_nResourceFrameCount;
+//	*pFrameCounter = g_nResourceFrameCount;
 }
 
 

@@ -33,22 +33,22 @@ class CFSIOReadBinary : public IFileReadBinary
 {
 public:
 	// inherited from IFileReadBinary
-	virtual FileHandle_t open(const char* pFileName);
-	virtual int read(void* pOutput, int size, FileHandle_t file);
-	virtual void seek(FileHandle_t file, int pos);
-	virtual unsigned int tell(FileHandle_t file);
-	virtual unsigned int size(FileHandle_t file);
-	virtual void close(FileHandle_t file);
+	virtual FileHandle_t open( const char *pFileName );
+	virtual int read( void *pOutput, int size, FileHandle_t file );
+	virtual void seek( FileHandle_t file, int pos );
+	virtual unsigned int tell( FileHandle_t file );
+	virtual unsigned int size( FileHandle_t file );
+	virtual void close( FileHandle_t file );
 };
 
 class CFSIOWriteBinary : public IFileWriteBinary
 {
 public:
-	virtual FileHandle_t create(const char* pFileName);
-	virtual int write(void* pData, int size, FileHandle_t file);
-	virtual void close(FileHandle_t file);
-	virtual void seek(FileHandle_t file, int pos);
-	virtual unsigned int tell(FileHandle_t file);
+	virtual FileHandle_t create( const char *pFileName );
+	virtual int write( void *pData, int size, FileHandle_t file );
+	virtual void close( FileHandle_t file );
+	virtual void seek( FileHandle_t file, int pos );
+	virtual unsigned int tell( FileHandle_t file );
 };
 
 
@@ -58,86 +58,86 @@ public:
 static CFSIOReadBinary s_FSIoIn;
 static CFSIOWriteBinary s_FSIoOut;
 
-IFileReadBinary* g_pFSIOReadBinary = &s_FSIoIn;
-IFileWriteBinary* g_pFSIOWriteBinary = &s_FSIoOut;
+IFileReadBinary *g_pFSIOReadBinary = &s_FSIoIn;
+IFileWriteBinary *g_pFSIOWriteBinary = &s_FSIoOut;
 
 
 //-----------------------------------------------------------------------------
 // RIFF reader that use the file system
 //-----------------------------------------------------------------------------
-FileHandle_t CFSIOReadBinary::open(const char* pFileName)
+FileHandle_t CFSIOReadBinary::open( const char *pFileName )
 {
-	return g_pFullFileSystem->Open(pFileName, "rb");
+	return g_pFullFileSystem->Open( pFileName, "rb" );
 }
 
-int CFSIOReadBinary::read(void* pOutput, int size, FileHandle_t file)
+int CFSIOReadBinary::read( void *pOutput, int size, FileHandle_t file )
 {
-	if (!file)
+	if ( !file )
 		return 0;
 
-	return g_pFullFileSystem->Read(pOutput, size, file);
+	return g_pFullFileSystem->Read( pOutput, size, file );
 }
 
-void CFSIOReadBinary::seek(FileHandle_t file, int pos)
+void CFSIOReadBinary::seek( FileHandle_t file, int pos )
 {
-	if (!file)
+	if ( !file )
 		return;
 
-	g_pFullFileSystem->Seek(file, pos, FILESYSTEM_SEEK_HEAD);
+	g_pFullFileSystem->Seek( file, pos, FILESYSTEM_SEEK_HEAD );
 }
 
-unsigned int CFSIOReadBinary::tell(FileHandle_t file)
+unsigned int CFSIOReadBinary::tell( FileHandle_t file )
 {
-	if (!file)
+	if ( !file )
 		return 0;
 
-	return g_pFullFileSystem->Tell(file);
+	return g_pFullFileSystem->Tell( file );
 }
 
-unsigned int CFSIOReadBinary::size(FileHandle_t file)
+unsigned int CFSIOReadBinary::size( FileHandle_t file )
 {
-	if (!file)
+	if ( !file )
 		return 0;
 
-	return g_pFullFileSystem->Size(file);
+	return g_pFullFileSystem->Size( file );
 }
 
-void CFSIOReadBinary::close(FileHandle_t file)
+void CFSIOReadBinary::close( FileHandle_t file )
 {
-	if (!file)
+	if ( !file )
 		return;
 
-	g_pFullFileSystem->Close(file);
+	g_pFullFileSystem->Close( file );
 }
 
 
 //-----------------------------------------------------------------------------
 // RIFF writer that use the file system
 //-----------------------------------------------------------------------------
-FileHandle_t CFSIOWriteBinary::create(const char* pFileName)
+FileHandle_t CFSIOWriteBinary::create( const char *pFileName )
 {
-	g_pFullFileSystem->SetFileWritable(pFileName, true);
-	return g_pFullFileSystem->Open(pFileName, "wb");
+	g_pFullFileSystem->SetFileWritable( pFileName, true );
+	return g_pFullFileSystem->Open( pFileName, "wb" );
 }
 
-int CFSIOWriteBinary::write(void* pData, int size, FileHandle_t file)
+int CFSIOWriteBinary::write( void *pData, int size, FileHandle_t file )
 {
-	return g_pFullFileSystem->Write(pData, size, file);
+	return g_pFullFileSystem->Write( pData, size, file );
 }
 
-void CFSIOWriteBinary::close(FileHandle_t file)
+void CFSIOWriteBinary::close( FileHandle_t file )
 {
-	g_pFullFileSystem->Close(file);
+	g_pFullFileSystem->Close( file );
 }
 
-void CFSIOWriteBinary::seek(FileHandle_t file, int pos)
+void CFSIOWriteBinary::seek( FileHandle_t file, int pos )
 {
-	g_pFullFileSystem->Seek(file, pos, FILESYSTEM_SEEK_HEAD);
+	g_pFullFileSystem->Seek( file, pos, FILESYSTEM_SEEK_HEAD );
 }
 
-unsigned int CFSIOWriteBinary::tell(FileHandle_t file)
+unsigned int CFSIOWriteBinary::tell( FileHandle_t file )
 {
-	return g_pFullFileSystem->Tell(file);
+	return g_pFullFileSystem->Tell( file );
 }
 
 
@@ -145,38 +145,38 @@ unsigned int CFSIOWriteBinary::tell(FileHandle_t file)
 //-----------------------------------------------------------------------------
 // Returns the duration of a wav file
 //-----------------------------------------------------------------------------
-float GetWavSoundDuration(const char* pWavFile)
+float GetWavSoundDuration( const char *pWavFile )
 {
-	InFileRIFF riff(pWavFile, *g_pFSIOReadBinary);
+	InFileRIFF riff( pWavFile, *g_pFSIOReadBinary );
 
 	// UNDONE: Don't use printf to handle errors
-	if (riff.RIFFName() != RIFF_WAVE)
+	if ( riff.RIFFName() != RIFF_WAVE )
 		return 0.0f;
 
 	int nDataSize = 0;
 
 	// set up the iterator for the whole file (root RIFF is a chunk)
-	IterateRIFF walk(riff, riff.RIFFSize());
+	IterateRIFF walk( riff, riff.RIFFSize() );
 
 	// This chunk must be first as it contains the wave's format
 	// break out when we've parsed it
-	char pFormatBuffer[1024];
+	char pFormatBuffer[ 1024 ];
 	int nFormatSize;
 	bool bFound = false;
-	for (; walk.ChunkAvailable(); walk.ChunkNext())
+	for ( ; walk.ChunkAvailable( ); walk.ChunkNext() )
 	{
-		switch (walk.ChunkName())
+		switch ( walk.ChunkName() )
 		{
 		case WAVE_FMT:
 			bFound = true;
-			if (walk.ChunkSize() > sizeof(pFormatBuffer))
+			if ( walk.ChunkSize() > sizeof(pFormatBuffer) )
 			{
-				Warning("oops, format tag too big!!!");
+				Warning( "oops, format tag too big!!!" );
 				return 0.0f;
 			}
 
 			nFormatSize = walk.ChunkSize();
-			walk.ChunkRead(pFormatBuffer);
+			walk.ChunkRead( pFormatBuffer );
 			break;
 
 		case WAVE_DATA:
@@ -185,21 +185,21 @@ float GetWavSoundDuration(const char* pWavFile)
 		}
 	}
 
-	if (!bFound)
+	if ( !bFound )
 		return 0.0f;
 
-	const WAVEFORMATEX* pHeader = (const WAVEFORMATEX*)pFormatBuffer;
+	const WAVEFORMATEX *pHeader = (const WAVEFORMATEX *)pFormatBuffer;
 
 	int format = pHeader->wFormatTag;
 
 	int nBits = pHeader->wBitsPerSample;
 	int nRate = pHeader->nSamplesPerSec;
 	int nChannels = pHeader->nChannels;
-	int nSampleSize = (nBits * nChannels) / 8;
+	int nSampleSize = ( nBits * nChannels ) / 8;
 
 	// this can never be zero -- other functions divide by this. 
 	// This should never happen, but avoid crashing
-	if (nSampleSize <= 0)
+	if ( nSampleSize <= 0 )
 	{
 		nSampleSize = 1;
 	}
@@ -207,12 +207,12 @@ float GetWavSoundDuration(const char* pWavFile)
 	int nSampleCount = 0;
 	float flTrueSampleSize = nSampleSize;
 
-	if (format == WAVE_FORMAT_ADPCM)
+	if ( format == WAVE_FORMAT_ADPCM )
 	{
 		nSampleSize = 1;
 
-		ADPCMWAVEFORMAT* pFormat = (ADPCMWAVEFORMAT*)pFormatBuffer;
-		int blockSize = ((pFormat->wSamplesPerBlock - 2) * pFormat->wfx.nChannels) / 2;
+		ADPCMWAVEFORMAT *pFormat = (ADPCMWAVEFORMAT *)pFormatBuffer;
+		int blockSize = ((pFormat->wSamplesPerBlock - 2) * pFormat->wfx.nChannels ) / 2;
 		blockSize += 7 * pFormat->wfx.nChannels;
 
 		int blockCount = nSampleCount / blockSize;
@@ -222,7 +222,7 @@ float GetWavSoundDuration(const char* pWavFile)
 		nSampleCount = blockCount * pFormat->wSamplesPerBlock;
 
 		// add remaining in a short block
-		if (blockRem)
+		if ( blockRem )
 		{
 			nSampleCount += pFormat->wSamplesPerBlock - (((blockSize - blockRem) * 2) / nChannels);
 		}

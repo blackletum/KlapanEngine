@@ -2276,7 +2276,7 @@ void CStaticPropMgr::AddColorDecalToStaticProp( Vector const& rayStart, Vector c
 {
 #ifndef SWDS
 	// Invalid static prop? Blow it off! 
-	if (staticPropIndex >= m_StaticProps.Size())
+	if (staticPropIndex >= m_StaticProps.Count())
 	{
 		memset( &tr, 0, sizeof(trace_t) );
 		tr.fraction = 1.0f;
@@ -2362,7 +2362,7 @@ void CStaticPropMgr::GetStaticPropMaterialColorAndLighting( trace_t* pTrace,
 {
 #ifndef SWDS
 	// Invalid static prop? Blow it off! 
-	if (staticPropIndex >= m_StaticProps.Size())
+	if (staticPropIndex >= m_StaticProps.Count())
 	{
 		lighting.Init( 0, 0, 0 );
 		matColor.Init( 1, 1, 1 );
