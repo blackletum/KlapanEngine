@@ -562,8 +562,8 @@ int CInput::KeyEvent( int down, ButtonCode_t code, const char *pszCurrentBinding
 			return 0;
 	}
 
-	if ( g_pClientMode )
-		return g_pClientMode->KeyInput(down, code, pszCurrentBinding);
+	if ( GetClientMode() )
+		return GetClientMode()->KeyInput(down, code, pszCurrentBinding);
 
 	return 1;
 }
@@ -1068,7 +1068,7 @@ void CInput::ExtraMouseSample( float frametime, bool active )
 	}
 
 	// Let the move manager override anything it wants to.
-	if ( g_pClientMode->CreateMove( frametime, cmd ) )
+	if ( GetClientMode()->CreateMove(frametime, cmd))
 	{
 		// Get current view angles after the client mode tweaks with it
 		engine->SetViewAngles( cmd->viewangles );
@@ -1220,7 +1220,7 @@ void CInput::CreateMove ( int sequence_number, float input_sample_frametime, boo
 	}
 
 	// Let the move manager override anything it wants to.
-	if ( g_pClientMode->CreateMove( input_sample_frametime, cmd ) )
+	if ( GetClientMode()->CreateMove(input_sample_frametime, cmd))
 	{
 		// Get current view angles after the client mode tweaks with it
 #ifdef SIXENSE

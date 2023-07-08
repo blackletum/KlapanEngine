@@ -85,9 +85,9 @@ ConVar hud_autoreloadscript("hud_autoreloadscript", "0", FCVAR_NONE, "Automatica
 
 void hud_autoreloadscript_callback( IConVar *var, const char *pOldValue, float flOldValue )
 {
-	if ( g_pClientMode && g_pClientMode->GetViewportAnimationController() )
+	if ( GetClientMode && GetClientMode()->GetViewportAnimationController())
 	{
-		g_pClientMode->GetViewportAnimationController()->SetAutoReloadScript( hud_autoreloadscript.GetBool() );
+		GetClientMode()->GetViewportAnimationController()->SetAutoReloadScript(hud_autoreloadscript.GetBool());
 	}
 }
 
@@ -654,7 +654,7 @@ void CBaseViewport::OnThink()
 	{
 		m_OldSize[ 0 ] = w;
 		m_OldSize[ 1 ] = h;
-		g_pClientMode->Layout();
+		GetClientMode()->Layout();
 	}
 
 	BaseClass::OnThink();
@@ -746,7 +746,7 @@ void CBaseViewport::ReloadScheme(const char *fromFile)
 	SetProportional( true );
 	
 	KeyValuesAD pConditions( "conditions" );
-	g_pClientMode->ComputeVguiResConditions( pConditions );
+	GetClientMode()->ComputeVguiResConditions(pConditions);
 
 	// reload the .res file from disk
 	LoadControlSettings( "scripts/HudLayout.res", NULL, NULL, pConditions );

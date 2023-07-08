@@ -78,7 +78,7 @@ using namespace vgui;
 
 CMapOverview::CMapOverview( const char *pElementName ) : BaseClass( NULL, pElementName ), CHudElement( pElementName )
 {
-	SetParent( g_pClientMode->GetViewport()->GetVPanel() );
+	SetParent( GetClientMode()->GetViewport()->GetVPanel());
 
 	SetBounds( 0,0, 256, 256 );
 	ShowPanel( false );
@@ -958,7 +958,7 @@ void CMapOverview::SetMode(int mode)
 	{
 		ShowPanel( false );
 
-		g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "MapOff" );
+		GetClientMode()->GetViewportAnimationController()->StartAnimationSequence("MapOff");
 	}
 
 	// finally set mode

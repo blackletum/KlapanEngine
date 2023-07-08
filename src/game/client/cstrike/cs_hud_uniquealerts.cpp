@@ -68,7 +68,7 @@ DECLARE_HUDELEMENT( CHudUniqueAlerts );
 //-----------------------------------------------------------------------------
 CHudUniqueAlerts::CHudUniqueAlerts( const char *pElementName ): CHudElement( pElementName ), EditablePanel( NULL, "HudUniqueAlerts" )
 {
-	vgui::Panel *pParent = g_pClientMode->GetViewport();
+	vgui::Panel *pParent = GetClientMode()->GetViewport();
 	SetParent( pParent );
 
 	m_flNextAlertTick = 0.0f;
@@ -164,13 +164,13 @@ void CHudUniqueAlerts::ShowAlertText( const wchar_t *szMsg, bool oneShot, Color 
 	m_bLastAlertIsOneShot = oneShot;
 	m_pAlertLabel->SetFgColor( clrText );
 	m_pAlertLabel->SetText( szMsg );
-	g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( oneShot ? "AlertShowOneShot" : "AlertShow", false );
+	GetClientMode()->GetViewportAnimationController()->StartAnimationSequence(oneShot ? "AlertShowOneShot" : "AlertShow", false);
 }
 
 void CHudUniqueAlerts::HideAlertText()
 {
 	if ( !m_bLastAlertIsOneShot )
-		g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "AlertHide" );
+		GetClientMode()->GetViewportAnimationController()->StartAnimationSequence("AlertHide");
 }
 
 void CHudUniqueAlerts::ProcessAlertBar()

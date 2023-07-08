@@ -45,7 +45,7 @@ DECLARE_HUDELEMENT( CHudVoiceDisabledPanel );
 CHudVoiceDisabledPanel::CHudVoiceDisabledPanel( const char *pName ):
 	vgui::EditablePanel( NULL, "HudVoiceDisabledPanel" ), CHudElement( pName )
 {
-	SetParent( g_pClientMode->GetViewport() );
+	SetParent( GetClientMode()->GetViewport());
 
 	m_pIcon = new vgui::VectorImagePanel( this, "MutedIcon" );
 	m_pLabel = new vgui::Label( this, "MutedLabel", "#Cstrike_Voice_Disabled" );
@@ -152,7 +152,7 @@ DECLARE_HUDELEMENT( CHudVoiceStatus );
 CHudVoiceStatus::CHudVoiceStatus( const char *pName ) :
 	vgui::Panel( NULL, "HudVoiceStatus" ), CHudElement( pName )
 {
-	SetParent( g_pClientMode->GetViewport() );
+	SetParent( GetClientMode()->GetViewport());
 
 	m_pVoiceIcon = NULL;
 

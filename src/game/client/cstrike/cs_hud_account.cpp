@@ -62,7 +62,7 @@ DECLARE_HUDELEMENT( CHudAccount );
 //-----------------------------------------------------------------------------
 CHudAccount::CHudAccount( const char *pElementName ) : CHudElement( pElementName ), EditablePanel(NULL, "HudAccount")
 {
-	vgui::Panel *pParent = g_pClientMode->GetViewport();
+	vgui::Panel *pParent = GetClientMode()->GetViewport();
 	SetParent( pParent );
 
 	SetHiddenBits( HIDEHUD_NOT_OBSERVING_PLAYERS );

@@ -549,6 +549,11 @@ public:
 	virtual void SetGamestatsData( CGamestatsData *pGamestatsData );
 	virtual CGamestatsData *GetGamestatsData();
 
+	// New Methods
+
+	virtual void	SetBlurFade( float scale );
+
+
 #if defined( USE_SDL )
 	virtual void GetMouseDelta( int &x, int &y, bool bIgnoreNextMouseDelta );
 #endif
@@ -2264,4 +2269,9 @@ void CEngineClient::TakeScreenshot( const char *pszFilename, const char *pszFold
 	{
 		Shader_SwapBuffers();
 	}
+}
+
+void CEngineClient::SetBlurFade( float scale )
+{
+	g_ClientDLL->SetBlurFade( scale );
 }

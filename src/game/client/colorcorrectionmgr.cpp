@@ -199,7 +199,7 @@ void CColorCorrectionMgr::UpdateColorCorrection()
 {
 	ResetColorCorrectionWeights();
 	C_BasePlayer *pPlayer = C_BasePlayer::GetLocalPlayer();
-	IClientMode *pClientMode = g_pClientMode;
+	IClientMode *pClientMode = GetClientMode();
 
 	Assert( pClientMode );
 	if ( !pPlayer || !pClientMode )

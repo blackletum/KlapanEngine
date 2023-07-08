@@ -69,7 +69,13 @@ ConVar cl_draw_only_deathnotices( "cl_draw_only_deathnotices", "0", FCVAR_CHEAT,
 
 ConVar default_fov( "default_fov", "90", FCVAR_CHEAT );
 
-IClientMode *g_pClientMode = NULL;
+static IClientMode *g_pClientMode[ MAX_SPLITSCREEN_PLAYERS ];
+IClientMode *GetClientMode()
+{
+	ASSERT_LOCAL_PLAYER_RESOLVABLE();
+	return g_pClientMode[ GET_ACTIVE_SPLITSCREEN_SLOT() ];
+}
+
 
 STUB_WEAPON_CLASS( cycler_weapon,	WeaponCycler,	C_BaseCombatWeapon );
 STUB_WEAPON_CLASS( weapon_cubemap,	WeaponCubemap,	C_BaseCombatWeapon );
@@ -287,15 +293,22 @@ IVModeManager *modemanager = ( IVModeManager * )&g_ModeManager;
 
 void CCSModeManager::Init()
 {
-	g_pClientMode = GetClientModeNormal();
-	
+	for( int i = 0; i < MAX_SPLITSCREEN_PLAYERS; ++i )
+	{
+		ACTIVE_SPLITSCREEN_PLAYER_GUARD( i );
+		g_pClientMode[ i ] = GetClientModeNormal();
+	}
+
 	PanelMetaClassMgr()->LoadMetaClassDefinitionFile( SCREEN_FILE );
 }
 
 void CCSModeManager::LevelInit( const char *newmap )
 {
-	g_pClientMode->LevelInit( newmap );
-
+	for( int i = 0; i < MAX_SPLITSCREEN_PLAYERS; ++i )
+	{
+		ACTIVE_SPLITSCREEN_PLAYER_GUARD( i );
+		GetClientMode()->LevelInit( newmap );
+	}
 	SetBuyData( cl_autobuy, "autobuy.txt" );
 	SetBuyData( cl_rebuy, "rebuy.txt" );
 
@@ -326,7 +339,11 @@ void CCSModeManager::LevelInit( const char *newmap )
 
 void CCSModeManager::LevelShutdown( void )
 {
-	g_pClientMode->LevelShutdown();
+	for( int i = 0; i < MAX_SPLITSCREEN_PLAYERS; ++i )
+	{
+		ACTIVE_SPLITSCREEN_PLAYER_GUARD( i );
+		GetClientMode()->LevelShutdown();
+	}
 }
 
 //-----------------------------------------------------------------------------

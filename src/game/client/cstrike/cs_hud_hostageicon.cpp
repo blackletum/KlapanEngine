@@ -52,7 +52,7 @@ DECLARE_HUDELEMENT( CHudScenarioHostageIcon );
 CHudScenarioHostageIcon::CHudScenarioHostageIcon( const char *pName ) :
 	vgui::EditablePanel( NULL, "HudScenarioHostageIcon" ), CHudElement( pName )
 {
-	SetParent( g_pClientMode->GetViewport() );
+	SetParent( GetClientMode()->GetViewport());
 
 	m_pHostageIcon1 = new VectorImagePanel( this, "HostageIcon1" );
 	m_pHostageIcon2 = new VectorImagePanel( this, "HostageIcon2" );

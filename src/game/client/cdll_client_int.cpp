@@ -758,6 +758,8 @@ public:
 public:
 	void PrecacheMaterial( const char *pMaterialName );
 
+	virtual void			SetBlurFade( float scale );
+
 	virtual bool IsConnectedUserInfoChangeAllowed( IConVar *pCvar );
 	virtual void IN_TouchEvent(uint data, uint data2, uint data3, uint data4);
 
@@ -1080,17 +1082,17 @@ int CHLClient::Init( CreateInterfaceFn appSystemFactory, CreateInterfaceFn physi
 
 	modemanager->Init( );
 
-	g_pClientMode->InitViewport();
+	GetClientMode()->InitViewport();
 
 	gHUD.Init();
 	gTouch.Init();
 
-	g_pClientMode->Init();
+	GetClientMode()->Init();
 
 	if ( !IGameSystem::InitAllSystems() )
 		return false;
 
-	g_pClientMode->Enable();
+	GetClientMode()->Enable();
 
 	if ( !view )
 	{
@@ -1290,8 +1292,8 @@ void CHLClient::Shutdown( void )
 
 	Initializer::FreeAllObjects();
 
-	g_pClientMode->Disable();
-	g_pClientMode->Shutdown();
+	GetClientMode()->Disable();
+	GetClientMode()->Shutdown();
 
 	input->Shutdown_All();
 	C_BaseTempEntity::ClearDynamicTempEnts();
@@ -1373,7 +1375,7 @@ int CHLClient::HudVidInit( void )
 //-----------------------------------------------------------------------------
 void CHLClient::HudProcessInput( bool bActive )
 {
-	g_pClientMode->ProcessInput( bActive );
+	GetClientMode()->ProcessInput( bActive );
 }
 
 //-----------------------------------------------------------------------------
@@ -2945,5 +2947,14 @@ void CHLClient::IN_TouchEvent(uint data, uint data2, uint data3, uint data4)
 	ev.dy = ifconv.f;
 
 	gTouch.ProcessEvent(&ev);
+}
+
+void CHLClient::SetBlurFade( float scale )
+{
+	FOR_EACH_VALID_SPLITSCREEN_PLAYER( hh )
+	{
+		ACTIVE_SPLITSCREEN_PLAYER_GUARD( hh );
+		GetClientMode()->SetBlurFade( scale );
+	}
 }
 

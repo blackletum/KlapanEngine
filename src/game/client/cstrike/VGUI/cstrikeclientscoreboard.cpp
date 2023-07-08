@@ -146,10 +146,10 @@ CCSClientScoreBoardDialog::CCSClientScoreBoardDialog( IViewPort *pViewPort ) : C
 	m_nGameType = -1;
 	m_nGameMode = -1;
 
-	if ( g_pClientMode &&
-		 g_pClientMode->GetMapName() )
+	if ( GetClientMode() &&
+		GetClientMode()->GetMapName())
 	{
-		V_wcsncpy( m_pMapName, g_pClientMode->GetMapName(), sizeof( m_pMapName ) );
+		V_wcsncpy( m_pMapName, GetClientMode()->GetMapName(), sizeof(m_pMapName));
 
 		const char* pszLocalizedGameModeName = g_pVGuiLocalize->FindAsUTF8( g_pGameTypes->GetCurrentGameModeNameID() );
 		if ( pszLocalizedGameModeName )
@@ -208,9 +208,9 @@ void CCSClientScoreBoardDialog::ApplySchemeSettings( vgui::IScheme *pScheme )
 
 	// Set the server name (in the case of a resolution change).
 	if ( m_pServerName[0] == L'\0' &&
-		 g_pClientMode->GetServerName() != NULL )
+		 GetClientMode()->GetServerName() != NULL)
 	{
-		V_wcsncpy( m_pServerName, g_pClientMode->GetServerName(), sizeof( m_pServerName ) );
+		V_wcsncpy( m_pServerName, GetClientMode()->GetServerName(), sizeof(m_pServerName));
 
 		if ( m_pServerLabel )
 		{
@@ -1065,9 +1065,9 @@ void CCSClientScoreBoardDialog::FireGameEvent( IGameEvent *event )
 			}
 
 			// Save the server name for use after this panel is reconstructed
-			if ( g_pClientMode )
+			if ( GetClientMode() )
 			{
-				g_pClientMode->SetServerName( m_pServerName );
+				GetClientMode()->SetServerName(m_pServerName);
 			}
 		}
     }
@@ -1092,9 +1092,9 @@ void CCSClientScoreBoardDialog::FireGameEvent( IGameEvent *event )
 			}
 
 			// Save the map name for use after this panel is reconstructed
-			if ( g_pClientMode )
+			if ( GetClientMode() )
 			{
-				g_pClientMode->SetMapName( m_pMapName );
+				GetClientMode()->SetMapName(m_pMapName);
 			}
 		}
 

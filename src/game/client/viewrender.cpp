@@ -1614,7 +1614,7 @@ static bool GetFogEnable( fogparams_t *pFogParams )
 		return false;
 
 	// Ask the clientmode
-	if ( g_pClientMode->ShouldDrawFog() == false )
+	if ( GetClientMode()->ShouldDrawFog() == false)
 		return false;
 
 	if( fog_override.GetInt() )
@@ -1647,7 +1647,7 @@ static float GetFogMaxDensity( fogparams_t *pFogParams )
 		return 1.0f;
 
 	// Ask the clientmode
-	if ( !g_pClientMode->ShouldDrawFog() )
+	if ( !GetClientMode()->ShouldDrawFog())
 		return 1.0f;
 
 	if ( fog_override.GetInt() )
@@ -1778,7 +1778,7 @@ static float GetSkyboxFogMaxDensity()
 		return 1.0f;
 
 	// Ask the clientmode
-	if ( !g_pClientMode->ShouldDrawFog() )
+	if ( !GetClientMode()->ShouldDrawFog())
 		return 1.0f;
 
 	if ( fog_override.GetInt() )
@@ -2145,7 +2145,7 @@ void CViewRender::RenderView( const CViewSetup &viewRender, int nClearFlags, int
 
 		PerformScreenSpaceEffects( 0, 0, viewRender.width, viewRender.height );
 
-		g_pClientMode->DoPostScreenSpaceEffects( &viewRender );
+		GetClientMode()->DoPostScreenSpaceEffects(&viewRender);
 
 		CleanupMain3DView( viewRender );
 
@@ -2340,7 +2340,7 @@ void CViewRender::RenderView( const CViewSetup &viewRender, int nClearFlags, int
 
 		VGui_PostRender();
 
-		g_pClientMode->PostRenderVGui();
+		GetClientMode()->PostRenderVGui();
 		pRenderContext = materials->GetRenderContext();
 		if (pTexture)
 		{
@@ -2364,7 +2364,7 @@ void CViewRender::RenderView( const CViewSetup &viewRender, int nClearFlags, int
 
 				// TODO - a bit of a shonky test - basically trying to catch the main menu, the briefing screen, the loadout screen, etc.
 				bool bTranslucent = !g_pMatSystemSurface->IsCursorVisible();
-				g_ClientVirtualReality.RenderHUDQuad( g_pClientMode->ShouldBlackoutAroundHUD(), bTranslucent );
+				g_ClientVirtualReality.RenderHUDQuad( GetClientMode()->ShouldBlackoutAroundHUD(), bTranslucent);
 				CleanupMain3DView( viewRender );
 			}
 		}
@@ -3372,7 +3372,7 @@ void CRendering3dView::SetupRenderablesList( int viewID )
 		setupInfo.m_nRenderFrame = m_pMainView->BuildRenderablesListsNumber();	// only one incremented?
 		setupInfo.m_nDetailBuildFrame = m_pMainView->BuildWorldListsNumber();	//
 		setupInfo.m_pRenderList = m_pRenderablesList;
-		setupInfo.m_bDrawDetailObjects = g_pClientMode->ShouldDrawDetailObjects() && r_DrawDetailProps.GetInt();
+		setupInfo.m_bDrawDetailObjects = GetClientMode()->ShouldDrawDetailObjects() && r_DrawDetailProps.GetInt();
 		setupInfo.m_bDrawTranslucentObjects = (viewID != VIEW_SHADOW_DEPTH_TEXTURE);
 
 		setupInfo.m_vecRenderOrigin = origin;

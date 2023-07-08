@@ -1465,7 +1465,7 @@ void C_BasePlayer::AddEntity( void )
 
 	// If set to invisible, skip. Do this before resetting the entity pointer so it has 
 	// valid data to decide whether it's visible.
-	if ( !IsVisible() || !g_pClientMode->ShouldDrawLocalPlayer( this ) )
+	if ( !IsVisible() || !GetClientMode()->ShouldDrawLocalPlayer(this))
 	{
 		return;
 	}

@@ -33,7 +33,7 @@ extern ConVar cl_draw_only_deathnotices;
 //-----------------------------------------------------------------------------
 WinPanel_Round::WinPanel_Round( const char *pElementName ): CHudElement( pElementName ), EditablePanel( NULL, pElementName )
 {
-	SetParent( g_pClientMode->GetViewport() );
+	SetParent( GetClientMode()->GetViewport());
 
 	// listen for events
 	ListenForGameEvent( "round_end" );
@@ -83,11 +83,11 @@ void WinPanel_Round::OnThink()
 	if ( m_flFunFactShowTime > 0.0f && gpGlobals->curtime >= m_flFunFactShowTime )
 	{
 		m_flFunFactShowTime = 0.0f;
-		g_pClientMode->GetViewportAnimationController()->RunAnimationCommand( m_pFunFactLabel, "Alpha", 255.0f, 0.0f, 0.05f, AnimationController::Interpolators_e::INTERPOLATOR_LINEAR );
-		g_pClientMode->GetViewportAnimationController()->RunAnimationCommand( m_pGGTRNextWeaponBackground, "Alpha", 255.0f, 0.0f, 0.05f, AnimationController::Interpolators_e::INTERPOLATOR_LINEAR );
-		g_pClientMode->GetViewportAnimationController()->RunAnimationCommand( m_pGGTRNextWeaponLabel, "Alpha", 255.0f, 0.0f, 0.05f, AnimationController::Interpolators_e::INTERPOLATOR_LINEAR );
-		g_pClientMode->GetViewportAnimationController()->RunAnimationCommand( m_pGGTRNextWeaponIcon, "Alpha", 255.0f, 0.0f, 0.05f, AnimationController::Interpolators_e::INTERPOLATOR_LINEAR );
-		g_pClientMode->GetViewportAnimationController()->RunAnimationCommand( m_pGGTRBonusGrenadeIcon, "Alpha", 255.0f, 0.0f, 0.05f, AnimationController::Interpolators_e::INTERPOLATOR_LINEAR );
+		GetClientMode()->GetViewportAnimationController()->RunAnimationCommand(m_pFunFactLabel, "Alpha", 255.0f, 0.0f, 0.05f, AnimationController::Interpolators_e::INTERPOLATOR_LINEAR);
+		GetClientMode()->GetViewportAnimationController()->RunAnimationCommand( m_pGGTRNextWeaponBackground, "Alpha", 255.0f, 0.0f, 0.05f, AnimationController::Interpolators_e::INTERPOLATOR_LINEAR );
+		GetClientMode()->GetViewportAnimationController()->RunAnimationCommand( m_pGGTRNextWeaponLabel, "Alpha", 255.0f, 0.0f, 0.05f, AnimationController::Interpolators_e::INTERPOLATOR_LINEAR );
+		GetClientMode()->GetViewportAnimationController()->RunAnimationCommand( m_pGGTRNextWeaponIcon, "Alpha", 255.0f, 0.0f, 0.05f, AnimationController::Interpolators_e::INTERPOLATOR_LINEAR );
+		GetClientMode()->GetViewportAnimationController()->RunAnimationCommand( m_pGGTRBonusGrenadeIcon, "Alpha", 255.0f, 0.0f, 0.05f, AnimationController::Interpolators_e::INTERPOLATOR_LINEAR );
 
 		bool bShowGunGameTRPanel = false;
 		bool bShowGunGameBonusGrenade = false;
@@ -383,7 +383,7 @@ void WinPanel_Round::Show( void )
 	{
 		gHUD.LockRenderGroup( iRenderGroup );
 	}
-	g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "WinPanelShow" );
+	GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "WinPanelShow" );
 	m_flFunFactShowTime = gpGlobals->curtime + 1.0f;
 }
 
@@ -394,7 +394,7 @@ void WinPanel_Round::Hide( void )
 	{
 		gHUD.UnlockRenderGroup( iRenderGroup );
 	}
-	g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "WinPanelHide" );
+	GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "WinPanelHide" );
 	m_flFunFactShowTime = 0.0f;
 }
 

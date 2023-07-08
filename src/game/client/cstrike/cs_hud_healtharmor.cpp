@@ -209,7 +209,7 @@ DECLARE_HUDELEMENT( CHudHealthArmor );
 //-----------------------------------------------------------------------------
 CHudHealthArmor::CHudHealthArmor( const char *pElementName ) : CHudElement( pElementName ), EditablePanel(NULL, "HudHealthArmor")
 {
-	vgui::Panel *pParent = g_pClientMode->GetViewport();
+	vgui::Panel *pParent = GetClientMode()->GetViewport();
 	SetParent( pParent );
 
 	SetHiddenBits( HIDEHUD_NOT_OBSERVING_PLAYERS );
@@ -357,20 +357,20 @@ void CHudHealthArmor::OnThink()
 		if ( iRealHealth <= 20 )
 		{
 			// we are badly injured
-			g_pClientMode->GetViewportAnimationController()->CancelAnimationsForPanel( this );
-			g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "HealthLow" );
+			GetClientMode()->GetViewportAnimationController()->CancelAnimationsForPanel(this);
+			GetClientMode()->GetViewportAnimationController()->StartAnimationSequence("HealthLow");
 		}
 		else if ( iRealHealth < m_iHealth )
 		{
 			// took a hit
-			g_pClientMode->GetViewportAnimationController()->CancelAnimationsForPanel( this );
-			g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( gHUD.GetSequenceNameForHUDColor( "HealthTookDamage", m_iHUDColor ) );
+			GetClientMode()->GetViewportAnimationController()->CancelAnimationsForPanel(this);
+			GetClientMode()->GetViewportAnimationController()->StartAnimationSequence(gHUD.GetSequenceNameForHUDColor("HealthTookDamage", m_iHUDColor));
 		}
 		else
 		{
 			// round restarted, we have 100 again
-			g_pClientMode->GetViewportAnimationController()->CancelAnimationsForPanel( this );
-			g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( gHUD.GetSequenceNameForHUDColor( "HealthRestored", m_iHUDColor ) );
+			GetClientMode()->GetViewportAnimationController()->CancelAnimationsForPanel(this);
+			GetClientMode()->GetViewportAnimationController()->StartAnimationSequence(gHUD.GetSequenceNameForHUDColor("HealthRestored", m_iHUDColor));
 		}
 
 		m_iHealth = iRealHealth;

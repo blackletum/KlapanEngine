@@ -39,7 +39,7 @@ DECLARE_HUDELEMENT( CHudC4 );
 CHudC4::CHudC4( const char *pName ) :
 	vgui::VectorImagePanel( NULL, "HudC4" ), CHudElement( pName )
 {
-	SetParent( g_pClientMode->GetViewport() );
+	SetParent( GetClientMode()->GetViewport());
 
 	SetHiddenBits( HIDEHUD_PLAYERDEAD );
 }

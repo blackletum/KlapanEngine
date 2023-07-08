@@ -703,7 +703,7 @@ void CViewRender::SetUpViews()
 
 		// Even if the engine is paused need to override the view
 		// for keeping the camera control during pause.
-		g_pClientMode->OverrideView( &viewEye );
+		GetClientMode()->OverrideView(&viewEye);
 	}
 
 #if defined ( CSTRIKE_DLL )
@@ -737,7 +737,7 @@ void CViewRender::SetUpViews()
 	float flFOVOffset = fDefaultFov - viewEye.fov;
 
 	//Adjust the viewmodel's FOV to move with any FOV offsets on the viewer's end
-	viewEye.fovViewmodel = g_pClientMode->GetViewModelFOV() - flFOVOffset;
+	viewEye.fovViewmodel = GetClientMode()->GetViewModelFOV() - flFOVOffset;
 
 	if ( UseVR() )
 	{
@@ -752,7 +752,7 @@ void CViewRender::SetUpViews()
 			g_ClientVirtualReality.ProcessCurrentTrackingState ( viewEye.fov );
 		}
 
-		HeadtrackMovementMode_t hmmOverrideMode = g_pClientMode->ShouldOverrideHeadtrackControl();
+		HeadtrackMovementMode_t hmmOverrideMode = GetClientMode()->ShouldOverrideHeadtrackControl();
 		g_ClientVirtualReality.OverrideView( &m_View, &viewEye.origin, &viewEye.angles, hmmOverrideMode );
 
 		// left and right stereo views should default to being the same as the mono/middle view
@@ -1131,9 +1131,9 @@ void CViewRender::Render( vrect_t *rect )
 		viewEye.fovViewmodel = ScaleFOVByWidthRatio( viewEye.fovViewmodel, aspectRatio );
 
 	    // Let the client mode hook stuff.
-	    g_pClientMode->PreRender(&viewEye );
+		GetClientMode()->PreRender(&viewEye );
 
-	    g_pClientMode->AdjustEngineViewport( vr.x, vr.y, vr.width, vr.height );
+		GetClientMode()->AdjustEngineViewport( vr.x, vr.y, vr.width, vr.height );
 
 	    ToolFramework_AdjustEngineViewport( vr.x, vr.y, vr.width, vr.height );
 
@@ -1214,7 +1214,7 @@ void CViewRender::Render( vrect_t *rect )
 	    }
 
 	    // Determine if we should draw view model ( client mode override )
-	    bool drawViewModel = g_pClientMode->ShouldDrawViewModel();
+	    bool drawViewModel = GetClientMode()->ShouldDrawViewModel();
 
 	    if ( cl_leveloverview.GetFloat() > 0 )
 	    {
@@ -1269,14 +1269,14 @@ void CViewRender::Render( vrect_t *rect )
 			{
 				// TODO - a bit of a shonky test - basically trying to catch the main menu, the briefing screen, the loadout screen, etc.
 				bool bTranslucent = !g_pMatSystemSurface->IsCursorVisible();
-				g_ClientVirtualReality.OverlayHUDQuadWithUndistort( viewEye, bDoUndistort, g_pClientMode->ShouldBlackoutAroundHUD(), bTranslucent );
+				g_ClientVirtualReality.OverlayHUDQuadWithUndistort( viewEye, bDoUndistort, GetClientMode()->ShouldBlackoutAroundHUD(), bTranslucent );
 			}
 		}
     }
 
 
 	// TODO: should these be inside or outside the stereo eye stuff?
-	g_pClientMode->PostRender();
+	GetClientMode()->PostRender();
 	engine->EngineStats_EndFrame();
 
 #if !defined( _X360 )

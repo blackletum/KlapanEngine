@@ -559,6 +559,13 @@ public:
 
 	virtual void			ResetDemoInterpolation( void ) = 0;
 
+	// New Methods
+
+	virtual void			SetBlurFade( float scale ) = 0;
+
+//	virtual void SetBlurFade( float amount ) = 0; 
+//	virtual bool IsTransitioningToLoad() = 0;
+
 	virtual void SetTimescale( float flTimescale ) = 0;
 
 	// Methods to set/get a gamestats data container so client & server running in same process can send combined data
@@ -625,6 +632,12 @@ public:
 abstract_class IBaseClientDLL
 {
 public:
+
+	// New Methods
+
+	virtual void			SetBlurFade( float scale ) = 0;
+
+
 	// Called once when the client DLL is loaded
 	virtual int				Init( CreateInterfaceFn appSystemFactory, 
 									CreateInterfaceFn physicsFactory,

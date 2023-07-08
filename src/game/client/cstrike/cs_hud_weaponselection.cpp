@@ -21,7 +21,7 @@ DECLARE_HUDELEMENT( CCSHudWeaponSelection );
 
 CCSHudWeaponSelection::CCSHudWeaponSelection( const char* pElementName ) : CHudElement( pElementName ), BaseClass( NULL, "CSHudWeaponSelection" )
 {
-	vgui::Panel *pParent = g_pClientMode->GetViewport();
+	vgui::Panel *pParent = GetClientMode()->GetViewport();
 	SetParent( pParent );
 
 	SetHiddenBits( HIDEHUD_NOT_OBSERVING_PLAYERS );
@@ -435,8 +435,8 @@ void CCSHudWeaponSelection::ShowAndUpdateSelection( int nType, C_BaseCombatWeapo
 
 	if ( !cl_showloadout.GetBool() )
 	{
-		g_pClientMode->GetViewportAnimationController()->CancelAnimationsForPanel( this );
-		g_pClientMode->GetViewportAnimationController()->RunAnimationCommand( this, "alpha", 0, WEAPON_SELECTION_FADE_DELAY, WEAPON_SELECTION_FADE_TIME_SEC, vgui::AnimationController::INTERPOLATOR_LINEAR );
+		GetClientMode()->GetViewportAnimationController()->CancelAnimationsForPanel(this);
+		GetClientMode()->GetViewportAnimationController()->RunAnimationCommand(this, "alpha", 0, WEAPON_SELECTION_FADE_DELAY, WEAPON_SELECTION_FADE_TIME_SEC, vgui::AnimationController::INTERPOLATOR_LINEAR);
 	}
 }
 

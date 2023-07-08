@@ -145,8 +145,12 @@ public:
 	virtual bool	IsInfoPanelAllowed() = 0;
 	virtual void	InfoPanelDisplayed() = 0;
 	virtual bool	IsHTMLInfoPanelAllowed() = 0;
+
+	virtual void	SetBlurFade( float scale ) = 0;
+
 };	
 
-extern IClientMode *g_pClientMode;
+extern IClientMode* GetClientMode();
+extern IClientMode* GetFullscreenClientMode();
 
 #endif

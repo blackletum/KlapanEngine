@@ -80,7 +80,7 @@ DECLARE_HUDELEMENT( CHudAmmo );
 //-----------------------------------------------------------------------------
 CHudAmmo::CHudAmmo( const char *pElementName ): CHudElement( pElementName ), EditablePanel( NULL, "HudAmmo" )
 {
-	vgui::Panel *pParent = g_pClientMode->GetViewport();
+	vgui::Panel *pParent = GetClientMode()->GetViewport();
 	SetParent( pParent );
 
 	SetHiddenBits( HIDEHUD_WEAPONSELECTION | HIDEHUD_NOT_OBSERVING_PLAYERS );
@@ -144,7 +144,7 @@ void CHudAmmo::ApplySettings( KeyValues *inResourceData )
 
 void CHudAmmo::Reset()
 {
-	g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( gHUD.GetSequenceNameForHUDColor( "AmmoCounterReset", m_iHUDColor ) );
+	GetClientMode()->GetViewportAnimationController()->StartAnimationSequence(gHUD.GetSequenceNameForHUDColor("AmmoCounterReset", m_iHUDColor));
 }
 
 //-----------------------------------------------------------------------------
@@ -231,12 +231,12 @@ void CHudAmmo::OnThink()
 	if ( m_bUsesClips )
 	{
 		if ( m_iAmmoCount < m_pActiveWeapon->Clip1() )
-			g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( gHUD.GetSequenceNameForHUDColor( "AmmoCounterReset", m_iHUDColor ) );
+			GetClientMode()->GetViewportAnimationController()->StartAnimationSequence(gHUD.GetSequenceNameForHUDColor("AmmoCounterReset", m_iHUDColor));
 
 		m_iAmmoCount = m_pActiveWeapon->Clip1();
 
 		if ( ((float) m_iAmmoCount) / ((float) pWeapon->GetMaxClip1()) <= 0.2f ) // 20% or fewer bullets remaining
-			g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "AmmoCounterLow" );
+			GetClientMode()->GetViewportAnimationController()->StartAnimationSequence("AmmoCounterLow");
 
 		wchar_t unicode[8];
 		V_snwprintf( unicode, ARRAYSIZE( unicode ), L"%d", m_iAmmoCount );

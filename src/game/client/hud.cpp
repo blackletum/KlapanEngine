@@ -1204,7 +1204,7 @@ void CHud::UpdateHud( bool bActive )
 	// clear the weapon bits.
 	gHUD.m_iKeyBits &= (~(IN_WEAPON1|IN_WEAPON2));
 
-	g_pClientMode->Update();
+	GetClientMode()->Update();
 
 	gLCD.Update();
 }
@@ -1220,7 +1220,7 @@ CON_COMMAND_F( testhudanim, "Test a hud element animation.\n\tArguments: <anim n
 		return;
 	}
 
-	g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( args[1] );
+	GetClientMode()->GetViewportAnimationController()->StartAnimationSequence(args[1]);
 }
 
 
@@ -1232,7 +1232,7 @@ Color CHud::GetHUDColor( int i )
 const char* CHud::GetSequenceNameForHUDColor( const char* szSeqName, int i )
 {
 	const char *szNewSeqName = UTIL_VarArgs( "%s%d", szSeqName, i );
-	if ( g_pClientMode->GetViewportAnimationController()->DoesSequenceExist( szNewSeqName ) )
+	if ( GetClientMode()->GetViewportAnimationController()->DoesSequenceExist(szNewSeqName))
 		return szNewSeqName;
 	else
 		return szSeqName;

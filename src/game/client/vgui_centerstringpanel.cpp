@@ -86,7 +86,7 @@ DECLARE_HUD_MESSAGE( CNotificationPanel, HintText );
 //-----------------------------------------------------------------------------
 CNotificationPanel::CNotificationPanel( const char *pElementName ) : CHudElement( pElementName ), EditablePanel(NULL, "NotificationPanel")
 {
-	vgui::Panel *pParent = g_pClientMode->GetViewport();
+	vgui::Panel *pParent = GetClientMode()->GetViewport();
 	SetParent( pParent );
 
 	m_flCentertimeOff = 0.0;
@@ -177,7 +177,7 @@ void CNotificationPanel::Print( char *text )
 	SetAlertVisibility( m_bIsAlert );
 
 	ComputeSize();
-	g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "NotificationShow" );
+	GetClientMode()->GetViewportAnimationController()->StartAnimationSequence("NotificationShow");
 	
 	m_flCentertimeOff = scr_centertime.GetFloat() + gpGlobals->curtime;
 }
@@ -192,7 +192,7 @@ void CNotificationPanel::Print( wchar_t *text )
 	SetAlertVisibility( m_bIsAlert );
 
 	ComputeSize();
-	g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "NotificationShow" );
+	GetClientMode()->GetViewportAnimationController()->StartAnimationSequence("NotificationShow");
 	
 	m_flCentertimeOff = scr_centertime.GetFloat() + gpGlobals->curtime;
 }
@@ -203,7 +203,7 @@ void CNotificationPanel::Print( wchar_t *text )
 void CNotificationPanel::Clear( void )
 {
 	m_flCentertimeOff = 0;
-	g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "NotificationHide" );
+	GetClientMode()->GetViewportAnimationController()->StartAnimationSequence("NotificationHide");
 }
 
 //-----------------------------------------------------------------------------
@@ -213,7 +213,7 @@ void CNotificationPanel::OnThink( void )
 {
 	if ( GetAlpha() != 0 && m_flCentertimeOff <= gpGlobals->curtime )
 	{
-		g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "NotificationHide" );
+		GetClientMode()->GetViewportAnimationController()->StartAnimationSequence("NotificationHide");
 	}
 }
 

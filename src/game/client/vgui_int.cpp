@@ -245,9 +245,9 @@ void VGui_Shutdown()
 	messagechars->Destroy();
 	loadingdisc->Destroy();
 
-	if ( g_pClientMode )
+	if ( GetClientMode() )
 	{
-		g_pClientMode->VGui_Shutdown();
+		GetClientMode()->VGui_Shutdown();
 	}
 
 	// Make sure anything "marked for deletion"

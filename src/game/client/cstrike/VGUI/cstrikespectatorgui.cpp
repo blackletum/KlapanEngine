@@ -2311,7 +2311,7 @@ void CCSMapOverview::SetMode(int mode)
 
 		float desiredZoom = 1.0f;
 
-		g_pClientMode->GetViewportAnimationController()->RunAnimationCommand( this, "zoom", desiredZoom, 0.0f, 0.2f, vgui::AnimationController::INTERPOLATOR_LINEAR );
+		GetClientMode()->GetViewportAnimationController()->RunAnimationCommand(this, "zoom", desiredZoom, 0.0f, 0.2f, vgui::AnimationController::INTERPOLATOR_LINEAR);
 	}
 
 	BaseClass::SetMode(mode);
@@ -2643,7 +2643,7 @@ DECLARE_HUDELEMENT( CHudLocation );
 
 CHudLocation::CHudLocation( const char *pName ) :	vgui::Label( NULL, "HudLocation", "" ), CHudElement( pName )
 {
-	SetParent( g_pClientMode->GetViewport() );
+	SetParent( GetClientMode()->GetViewport());
 }
 
 void CHudLocation::Init()

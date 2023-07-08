@@ -49,7 +49,7 @@ CCSFreezePanel::CCSFreezePanel( const char *pElementName ) :
 	EditablePanel( NULL, "FreezePanel" ), 
 	CHudElement( pElementName )
 {
-	SetParent(g_pClientMode->GetViewport());
+	SetParent(GetClientMode()->GetViewport());
 	m_bShouldBeVisible = false;
 	RegisterForRenderGroup( "hide_for_scoreboard" );
 
