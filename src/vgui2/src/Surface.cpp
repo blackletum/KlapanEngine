@@ -156,6 +156,7 @@ public:
 	virtual int	 DrawGetTextureId( char const *filename );
 	virtual void DrawSetTextureFile(int id, const char *filename, int hardwareFilter, bool forceReload = false);
 	virtual void DrawSetTexture(int id);	
+	virtual void DrawSetTextureRGBA(int id, const unsigned char *rgba, int wide, int tall );
 	virtual void DrawSetTextureRGBA(int id, const unsigned char *rgba, int wide, int tall, int hardwareFilter, bool forceReload = false);
 	virtual void DrawSetTextureRGBAEx(int id, const unsigned char *rgba, int wide, int tall, ImageFormat imageFormat );
 	virtual void DrawGetTextureSize(int id, int &wide, int &tall);
@@ -347,6 +348,7 @@ public:
 	virtual int GetTextureNumFrames( int id );
 	virtual void DrawSetTextureFrame( int id, int nFrame, unsigned int *pFrameCache );
 
+	virtual void DrawTexturedRectEx( DrawTexturedRectParms_t *pDrawParms );
 
 	virtual void DrawUpdateRegionTextureRGBA( int nTextureID, int x, int y, const unsigned char *pchData, int wide, int tall, ImageFormat imageFormat ) 
 	{
@@ -1192,6 +1194,10 @@ void CWin32Surface::DrawSetTextureFrame( int id, int nFrame, unsigned int *pFram
 	// not implemented
 }
 
+void CWin32Surface::DrawTexturedRectEx( DrawTexturedRectParms_t *pDrawParms )
+{
+	// not implemented
+}
 
 //-----------------------------------------------------------------------------
 // Purpose: 
@@ -1593,6 +1599,15 @@ void CWin32Surface::DrawSetTexture(int id)
 }
 
 HBITMAP staticCreateBitmapHandle(int wide, int tall, HDC hdc, int bpp, void **dib);
+
+//-----------------------------------------------------------------------------
+// Purpose: maps a texture from memory to an id, and uploads it into the engine
+//-----------------------------------------------------------------------------
+void CWin32Surface::DrawSetTextureRGBA( int id, const unsigned char* rgba, int wide, int tall )
+{
+	DrawSetTextureRGBAEx( id, rgba, wide, tall, IMAGE_FORMAT_RGBA8888 );
+}
+
 //-----------------------------------------------------------------------------
 // Purpose: maps a texture from memory to an id, and uploads it into the engine
 //-----------------------------------------------------------------------------

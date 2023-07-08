@@ -117,6 +117,7 @@ public:
 
 	virtual IVguiMatInfo *DrawGetTextureMatInfoFactory(int id);
 
+	virtual void DrawSetTextureRGBA( int id, const unsigned char *rgba, int wide, int tall );
 	virtual void DrawSetTextureRGBA(int id, const unsigned char *rgba, int wide, int tall, int hardwareFilter, bool forceReload);
 
 	virtual void DrawTexturedRect(int x0, int y0, int x1, int y1);
@@ -359,6 +360,8 @@ public:
 	virtual bool IsScreenPosOverrideActive( void );
 
 	virtual IMaterial *DrawGetTextureMaterial( int id );
+
+	virtual void DrawTexturedRectEx( DrawTexturedRectParms_t *pDrawParms );
 
 	virtual int GetTextureNumFrames( int id );
 	virtual void DrawSetTextureFrame( int id, int nFrame, unsigned int *pFrameCache );

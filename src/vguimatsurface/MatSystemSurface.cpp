@@ -4125,6 +4125,11 @@ bool CMatSystemSurface::BHTMLWindowNeedsPaint(IHTML *htmlwin)
 	TextureDictionary()->SetTextureRGBAEx( id, (const char *)rgba, wide, tall, IMAGE_FORMAT_RGBA8888 );
 }*/
 
+void CMatSystemSurface::DrawSetTextureRGBA( int id, const unsigned char* rgba, int wide, int tall )
+{
+	TextureDictionary()->SetTextureRGBAEx( id, (const char *)rgba, wide, tall, IMAGE_FORMAT_RGBA8888, k_ETextureScalingPointSample );
+}
+
 void CMatSystemSurface::DrawSetTextureRGBA(int id, const unsigned char* rgba, int wide, int tall, int hardwareFilter, bool forceUpload)
 {
 	TextureDictionary()->SetTextureRGBAEx( id, (const char *)rgba, wide, tall, IMAGE_FORMAT_RGBA8888, false );
@@ -4747,4 +4752,95 @@ void CMatSystemSurface::DrawSetTextureFrame( int id, int nFrame, unsigned int *p
 	{
 		pFrameVar->SetIntValue( nFrame % nTotalFrames );
 	}
+}
+
+void CMatSystemSurface::DrawTexturedRectEx( DrawTexturedRectParms_t *pDrawParms )
+{
+	Assert( g_bInDrawing );
+	Assert( !m_bIn3DPaintMode );
+
+	// Don't even bother drawing fully transparent junk
+	if ( m_DrawColor[3] == 0 )
+		return;
+
+	// scale incoming alpha
+	int alpha_ul =  255.0f * ( (float)m_DrawColor[3]/255.0f * (float)pDrawParms->alpha_ul/255.0f );
+	int alpha_ur =  255.0f * ( (float)m_DrawColor[3]/255.0f * (float)pDrawParms->alpha_ur/255.0f );
+	int alpha_lr =  255.0f * ( (float)m_DrawColor[3]/255.0f * (float)pDrawParms->alpha_lr/255.0f );
+	int alpha_ll =  255.0f * ( (float)m_DrawColor[3]/255.0f * (float)pDrawParms->alpha_ll/255.0f );
+
+	// Don't even bother drawing fully transparent junk
+	if ( alpha_ul == 0 && alpha_ur == 0 && alpha_lr == 0 && alpha_ll == 0 )
+		return;
+
+	float s0, t0, s1, t1;
+	TextureDictionary()->GetTextureTexCoords( m_iBoundTexture, s0, t0, s1, t1 );
+
+	float ssize = s1 - s0;
+	float tsize = t1 - t0;
+
+	// Rescale tex values into range of s0 to s1 ,etc.
+	float texs0 = s0 + pDrawParms->s0 * ( ssize );
+	float texs1 = s0 + pDrawParms->s1 * ( ssize );
+	float text0 = t0 + pDrawParms->t0 * ( tsize );
+	float text1 = t0 + pDrawParms->t1 * ( tsize );
+
+	// rotate about center
+	float cx = ( pDrawParms->x0 + pDrawParms->x1 ) / 2.0f;
+	float cy = ( pDrawParms->y0 + pDrawParms->y1 ) / 2.0f;
+
+	IMaterial *pMaterial = TextureDictionary()->GetTextureMaterial( m_iBoundTexture );
+	InternalSetMaterial( pMaterial );
+	if ( !m_pMesh )
+		return;
+
+	meshBuilder.Begin( m_pMesh, MATERIAL_QUADS, 1 );
+
+	// ul
+	Vector in, out;
+	in.x = pDrawParms->x0 - cx;
+	in.y = pDrawParms->y0 - cy;
+	in.z = 0;
+	VectorYawRotate( in, pDrawParms->angle, out );
+	out.x += cx + m_nTranslateX;
+	out.y += cy + m_nTranslateY;
+	meshBuilder.Position3f( out.x, out.y, m_flZPos );
+	meshBuilder.Color4ub( m_DrawColor[0], m_DrawColor[1], m_DrawColor[2], alpha_ul );
+	meshBuilder.TexCoord2f( 0, texs0, text0 );
+	meshBuilder.AdvanceVertexF<VTX_HAVEPOS | VTX_HAVECOLOR, 1>();
+
+	// ur
+	in.x = pDrawParms->x1 - cx;
+	in.y = pDrawParms->y0 - cy;
+	VectorYawRotate( in, pDrawParms->angle, out );
+	out.x += cx + m_nTranslateX;
+	out.y += cy + m_nTranslateY;
+	meshBuilder.Position3f( out.x, out.y, m_flZPos );
+	meshBuilder.Color4ub( m_DrawColor[0], m_DrawColor[1], m_DrawColor[2], alpha_ur );
+	meshBuilder.TexCoord2f( 0, texs1, text0 );
+	meshBuilder.AdvanceVertexF<VTX_HAVEPOS | VTX_HAVECOLOR, 1>();
+
+	// lr
+	in.x = pDrawParms->x1 - cx;
+	in.y = pDrawParms->y1 - cy;
+	VectorYawRotate( in, pDrawParms->angle, out );
+	out.x += cx + m_nTranslateX;
+	out.y += cy + m_nTranslateY;
+	meshBuilder.Position3f( out.x, out.y, m_flZPos );
+	meshBuilder.Color4ub( m_DrawColor[0], m_DrawColor[1], m_DrawColor[2], alpha_lr );
+	meshBuilder.TexCoord2f( 0, texs1, text1 );
+	meshBuilder.AdvanceVertexF<VTX_HAVEPOS | VTX_HAVECOLOR, 1>();
+
+	// ll
+	in.x = pDrawParms->x0 - cx;
+	in.y = pDrawParms->y1 - cy;
+	VectorYawRotate( in, pDrawParms->angle, out );
+	out.x += cx + m_nTranslateX;
+	out.y += cy + m_nTranslateY;
+	meshBuilder.Position3f( out.x, out.y, m_flZPos );
+	meshBuilder.Color4ub( m_DrawColor[0], m_DrawColor[1], m_DrawColor[2], alpha_ll );
+	meshBuilder.TexCoord2f( 0, texs0, text1 );
+	meshBuilder.AdvanceVertexF<VTX_HAVEPOS | VTX_HAVECOLOR, 1>();
+	meshBuilder.End();
+	m_pMesh->Draw();
 }

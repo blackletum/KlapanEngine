@@ -598,6 +598,11 @@ public:
 	virtual void				AddPhonemeFile( const char *pszPhonemeFile ) = 0;
 	virtual float				GetPausedExpireTime( void ) = 0;
 
+
+	// New Methods 
+
+	virtual bool IsTransitioningToLoad() = 0;
+
 };
 
 abstract_class IVEngineClient : public IVEngineClient013

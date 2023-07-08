@@ -553,6 +553,8 @@ public:
 
 	virtual void	SetBlurFade( float scale );
 
+	virtual bool	IsTransitioningToLoad();
+
 
 #if defined( USE_SDL )
 	virtual void GetMouseDelta( int &x, int &y, bool bIgnoreNextMouseDelta );
@@ -2271,7 +2273,14 @@ void CEngineClient::TakeScreenshot( const char *pszFilename, const char *pszFold
 	}
 }
 
+// New Methods
+
 void CEngineClient::SetBlurFade( float scale )
 {
 	g_ClientDLL->SetBlurFade( scale );
+}
+
+bool CEngineClient::IsTransitioningToLoad( void )
+{
+	return HostState_IsTransitioningToLoad();
 }

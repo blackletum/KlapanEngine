@@ -18,6 +18,12 @@ enum
 };
 
 
+enum ETextureScaling
+{
+	k_ETextureScalingLinear = 1,
+	k_ETextureScalingPointSample = 2,
+};
+
 //-----------------------------------------------------------------------------
 // A class that manages textures used by the material system surface
 //-----------------------------------------------------------------------------

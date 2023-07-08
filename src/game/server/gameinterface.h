@@ -120,6 +120,11 @@ public:
 
 	virtual void			InvalidateMdlCache() OVERRIDE;
 
+	// New Methods
+
+	// Called to apply lobby settings to a dedicated server
+	virtual void			ApplyGameSettings( KeyValues *pKV );
+
 	// Builds extended server info for new connecting client
 	virtual KeyValues*		GetExtendedServerInfoForNewClient() OVERRIDE;
 
@@ -155,6 +160,9 @@ public:
 
 	// Called to see if the game server is okay with a manual changelevel or map command
 	virtual bool			IsManualMapChangeOkay( const char **pszReason ) OVERRIDE;
+
+protected:
+	KeyValues*				FindLaunchOptionByValue( KeyValues *pLaunchOptions, char const *szLaunchOption );
 
 private:
 

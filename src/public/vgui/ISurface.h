@@ -114,6 +114,35 @@ struct IntRect
 	int y1;
 };
 
+struct DrawTexturedRectParms_t
+{
+	DrawTexturedRectParms_t()
+	{
+		s0 = t0 = 0;
+		s1 = t1 = 1.0f;
+		alpha_ul = alpha_ur = alpha_lr = alpha_ll = 255;
+		angle = 0;
+	}
+
+	int x0;
+	int	y0;
+	int x1;
+	int y1;
+
+	float s0;
+	float t0;
+	float s1; 
+	float t1;
+
+	unsigned char alpha_ul;
+	unsigned char alpha_ur;
+	unsigned char alpha_lr;
+	unsigned char alpha_ll;
+
+	float angle;
+};
+
+
 //-----------------------------------------------------------------------------
 // Purpose: Wraps contextless windows system functions
 //-----------------------------------------------------------------------------
@@ -168,6 +197,7 @@ public:
 	virtual int	 DrawGetTextureId( char const *filename ) = 0;
 	virtual bool DrawGetTextureFile(int id, char *filename, int maxlen ) = 0;
 	virtual void DrawSetTextureFile(int id, const char *filename, int hardwareFilter, bool forceReload) = 0;
+	virtual void DrawSetTextureRGBA( int id, const unsigned char *rgba, int wide, int tall ) = 0 ;
 	virtual void DrawSetTextureRGBA(int id, const unsigned char *rgba, int wide, int tall, int hardwareFilter, bool forceReload)=0;
 	virtual void DrawSetTexture(int id) = 0;
 	virtual void DrawGetTextureSize(int id, int &wide, int &tall) = 0;
@@ -401,6 +431,9 @@ public:
 	// !! WARNING! YOU MUST NOT ADD YOUR NEW METHOD HERE OR YOU WILL BREAK MODS !!
 	// !! Add your new stuff to the bottom of IMatSystemSurface instead.        !!
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+	virtual void DrawTexturedRectEx( DrawTexturedRectParms_t *pDrawParms ) = 0;
+
 };
 
 }

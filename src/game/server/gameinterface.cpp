@@ -3632,4 +3632,21 @@ CSteamID GetSteamIDForPlayerIndex( int iPlayerIndex )
 	return CSteamID();
 }
 
+
+KeyValues * CServerGameDLL::FindLaunchOptionByValue( KeyValues *pLaunchOptions, char const *szLaunchOption )
+{
+	if ( !pLaunchOptions || !szLaunchOption || !*szLaunchOption )
+		return NULL;
+
+	for ( KeyValues *val = pLaunchOptions->GetFirstSubKey(); val; val = val->GetNextKey() )
+	{
+		char const *szValue = val->GetString();
+		if ( szValue && *szValue && !Q_stricmp( szValue, szLaunchOption ) )
+			return val;
+	}
+
+	return NULL;
+}
+
+
 #endif
