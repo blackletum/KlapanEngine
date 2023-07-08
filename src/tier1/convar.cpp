@@ -246,6 +246,14 @@ void ConCommandBase::AddFlags( int flags )
 #endif
 }
 
+//-----------------------------------------------------------------------------
+// Purpose: removes specified flags
+//-----------------------------------------------------------------------------
+void ConCommandBase::RemoveFlags( int flags )
+{
+	m_nFlags &= ~flags;
+}
+
 
 //-----------------------------------------------------------------------------
 // Purpose: 

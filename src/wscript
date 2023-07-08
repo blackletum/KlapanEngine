@@ -99,6 +99,7 @@ projects={
 		#'vphysics_bullet',
 		#'vphysics_jolt',
 		#'physics',
+		'videocfg',
 	],
 	'tests': [
 		'appframework',

@@ -18,6 +18,11 @@ $Project "bitmap"
 	"bitmap\bitmap.vpc" [$WINDOWS||$X360||$POSIX]
 }
 
+$Project "videocfg"
+{
+	"videocfg\videocfg.vpc" [$WINDOWS||$X360||$POSIX]
+}
+
 $Project "bonesetup"
 {
 	"bonesetup/bonesetup.vpc" [$WINDOWS||$X360||$PS3||$POSIX]

@@ -121,6 +121,9 @@ public:
 	// Set flag
 	virtual void				AddFlags( int flags );
 
+	// Clear flag
+	virtual void				RemoveFlags( int flags );
+
 	// Return name of cvar
 	virtual const char			*GetName( void ) const;
 
@@ -404,7 +407,6 @@ private:
 
 	// Used internally by OneTimeInit to initialize.
 	virtual void				Init();
-	int GetFlags() { return m_pParent->m_nFlags; }
 private:
 
 	// This either points to "this" or it points to the original declaration of a ConVar.
