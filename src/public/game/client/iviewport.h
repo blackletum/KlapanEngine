@@ -41,6 +41,8 @@ public:
 	virtual vgui::VPANEL GetVPanel( void ) = 0; // returns VGUI panel handle
 	virtual bool IsVisible() = 0;  // true if panel is visible
 	virtual void SetParent( vgui::VPANEL parent ) = 0;
+
+	virtual bool WantsBackgroundBlurred( void ) = 0;
 };
 
 abstract_class IViewPort
@@ -55,6 +57,9 @@ public:
 	virtual void PostMessageToPanel( const char *pName, KeyValues *pKeyValues ) = 0;
 };
 
+
+extern IViewPort* GetViewPortInterface();
+extern IViewPort* GetFullscreenViewPortInterface();
 extern IViewPort *gViewPortInterface;
 
 

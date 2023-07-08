@@ -59,6 +59,20 @@
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
+static IViewPort *s_pFullscreenViewportInterface;
+static IViewPort *s_pViewportInterfaces[ MAX_SPLITSCREEN_PLAYERS ];
+
+IViewPort *GetViewPortInterface()
+{
+	ASSERT_LOCAL_PLAYER_RESOLVABLE();
+	return s_pViewportInterfaces[ GET_ACTIVE_SPLITSCREEN_SLOT() ];
+}
+
+IViewPort *GetFullscreenViewPortInterface()
+{
+	return s_pFullscreenViewportInterface;
+}
+
 IViewPort *gViewPortInterface = NULL;
 
 vgui::Panel *g_lastPanel = NULL; // used for mouseover buttons, keeps track of the last active panel

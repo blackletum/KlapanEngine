@@ -50,8 +50,8 @@ extern IColorCorrectionSystem *colorcorrection;
 extern IP4 *p4;
 extern IMdlLib *mdllib;
 extern IQueuedLoader *g_pQueuedLoader;
-extern IPrecacheSystem* g_pPrecacheSystem;
-
+extern IPrecacheSystem *g_pPrecacheSystem;
+extern IMatchFramework *g_pMatchFramework;
 
 
 //-----------------------------------------------------------------------------

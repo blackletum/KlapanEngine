@@ -36,7 +36,8 @@ IColorCorrectionSystem *colorcorrection = 0;
 IP4 *p4 = 0;
 IMdlLib *mdllib = 0;
 IQueuedLoader *g_pQueuedLoader = 0;
-IPrecacheSystem * g_pPrecacheSystem = 0;
+IPrecacheSystem *g_pPrecacheSystem = 0;
+IMatchFramework *g_pMatchFramework = 0;
 static bool s_bPrecachesRegistered;
 
 
@@ -96,6 +97,10 @@ void ConnectTier2Libraries( CreateInterfaceFn *pFactoryList, int nFactoryCount )
 		if (!g_pPrecacheSystem)
 		{
 			g_pPrecacheSystem = (IPrecacheSystem*)pFactoryList[i](PRECACHE_SYSTEM_INTERFACE_VERSION, NULL);
+		}
+		if (!g_pMatchFramework)
+		{
+			g_pMatchFramework = (IMatchFramework*)pFactoryList[i](MATCHFRAMEWORK_INTERFACE_VERSION, NULL);
 		}
 	}
 

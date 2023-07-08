@@ -228,6 +228,7 @@ public:
 	virtual void SetParent( vgui::VPANEL parent ) { BaseClass::SetParent( parent ); }
 	virtual void ShowPanel( bool bShow );
 	virtual void SetVisible( bool bState );
+	virtual bool WantsBackgroundBlurred( void ) { return false; }
 
 	// vgui overrides
 	virtual void OnCommand( const char* command );

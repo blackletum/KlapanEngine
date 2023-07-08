@@ -30,6 +30,9 @@ public:
 	virtual void OnGameUIHidden() = 0;
 #endif
 
+// if true, the gameui applies the blur effect
+	virtual bool ClientWantsBlurEffect( void ) = 0;
+
     //=============================================================================
     // HPE_BEGIN
     // [dwenger] Necessary for stats display

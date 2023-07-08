@@ -60,6 +60,7 @@ public:
 	vgui::VPANEL GetVPanel( void ) { return BaseClass::GetVPanel(); }
 	virtual bool IsVisible() { return BaseClass::IsVisible(); }
 	virtual void SetParent( vgui::VPANEL parent ) { BaseClass::SetParent( parent ); }
+	virtual bool WantsBackgroundBlurred( void ) { return false; }
 
 private:
 	IViewPort				*m_pViewPort;

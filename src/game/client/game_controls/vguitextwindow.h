@@ -49,6 +49,9 @@ public:
   	virtual bool IsVisible() { return BaseClass::IsVisible(); }
   	virtual void SetParent( vgui::VPANEL parent ) { BaseClass::SetParent( parent ); }
 
+	virtual void FireGameEvent( IGameEvent *event );
+	virtual bool WantsBackgroundBlurred( void );
+
 public:
 
 	virtual void SetData( int type, const char *title, const char *message, const char *message_fallback, int command, bool bUnload );
@@ -98,6 +101,11 @@ protected:
 	
 	vgui::Button	*m_pOK;
 	vgui::Label		*m_pTitleLabel;
+
+	float m_flNextFadeTime;
+	int m_iFadeStatus;
+	bool m_bMiniMode;
+	bool m_bIgnoreMultipleShowRequests;
 };
 
 

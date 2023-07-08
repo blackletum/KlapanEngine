@@ -1072,6 +1072,8 @@ private:
 
 	CUtlString m_sNavBackName;
 	PHandle m_NavBack;
+protected:
+	static int s_NavLock; 
 
 private:
 

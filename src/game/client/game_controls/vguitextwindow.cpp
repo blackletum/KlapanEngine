@@ -434,3 +434,17 @@ bool CTextWindow::CMOTDHTML::OnStartRequest( const char *url, const char *target
 
 	return BaseClass::OnStartRequest( url, target, pchPostData, bIsRedirect );
 }
+
+void CTextWindow::FireGameEvent( IGameEvent *event )
+{
+	const char *name = event->GetName();
+	if ( Q_strcmp( name, "game_newmap" ) == 0 )
+	{
+		m_bIgnoreMultipleShowRequests = false;
+	}
+}
+
+bool CTextWindow::WantsBackgroundBlurred( void )
+{
+	return (!m_bMiniMode);
+}

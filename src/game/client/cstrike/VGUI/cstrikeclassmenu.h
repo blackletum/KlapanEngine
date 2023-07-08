@@ -57,6 +57,7 @@ public:
 
 	virtual const char* GetName( void ) { return PANEL_CLASS_TER; }
 	virtual void ShowPanel( bool bShow );
+	virtual bool WantsBackgroundBlurred( void ) { return false; }
 
 	void ResetAgentModels();
 
@@ -72,6 +73,7 @@ public:
 
 	virtual const char* GetName( void ) { return PANEL_CLASS_CT; }
 	virtual void ShowPanel( bool bShow );
+	virtual bool WantsBackgroundBlurred( void ) { return false; }
 
 	void ResetAgentModels();
 

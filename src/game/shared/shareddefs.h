@@ -922,6 +922,20 @@ enum
 #define COMMENTARY_BUTTONS		(IN_USE)
 #endif
 
+bool IsHeadTrackingEnabled();
+
+// If this is defined, all of the scopeguard objects are NULL'd out to reduce overhead
+// #define SPLIT_SCREEN_STUBS
+
+
+	#define MAX_SPLITSCREEN_PLAYERS 1
+
+
+inline bool IsSplitScreenSupported()
+{
+	return ( MAX_SPLITSCREEN_PLAYERS > 1 ) ? true : false;
+}
+
 //-----------------------------------------------------------------------------
 // For invalidate physics recursive
 //-----------------------------------------------------------------------------

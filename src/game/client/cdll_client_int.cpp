@@ -443,6 +443,16 @@ public:
 	{
 		return UTIL_GetActiveHolidayString();
 	}
+
+	// if true, the gameui applies the blur effect
+	bool ClientWantsBlurEffect( void )
+	{
+		ACTIVE_SPLITSCREEN_PLAYER_GUARD( 0 );
+		if ( GetViewPortInterface()->GetActivePanel() && GetViewPortInterface()->GetActivePanel()->WantsBackgroundBlurred() )
+			return true;
+
+		return false;
+	}
 };
 
 EXPOSE_SINGLE_INTERFACE( CGameClientExports, IGameClientExports, GAMECLIENTEXPORTS_INTERFACE_VERSION );

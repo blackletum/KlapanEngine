@@ -35,6 +35,7 @@ public:
 	virtual bool IsVisible() { return BaseClass::IsVisible(); }
 	virtual void SetParent( vgui::VPANEL parent ) { BaseClass::SetParent( parent ); }
 	virtual void ShowPanel( bool bShow );
+	virtual bool WantsBackgroundBlurred( void ) { return false; }
 
 	void LoadRadioCommands();
 	void PlayRadioCommand();
