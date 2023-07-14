@@ -69,7 +69,7 @@ inline UI_BASEMOD_PANEL_CLASS & GetUiBaseModPanelClass() { return UI_BASEMOD_PAN
 inline UI_BASEMOD_PANEL_CLASS & ConstructUiBaseModPanelClass() { return * new UI_BASEMOD_PANEL_CLASS(); }
 class IMatchExtSwarm *g_pMatchExtSwarm = NULL;
 
-#elif defined( SDK_CLIENT_DLL )
+#elif defined( CSTRIKE_DLL )
 
 #include "sdk/basemodpanel.h"
 #include "sdk/basemodui.h"
@@ -588,7 +588,7 @@ void CGameUI::OnGameUIActivated()
 	// Lock the UI to a particular player
 	if ( !bWasActive )
 	{
-		SetGameUIActiveSplitScreenPlayerSlot( engine->GetActiveSplitScreenPlayerSlot() );
+		SetGameUIActiveSplitScreenPlayerSlot( engine->g_pClientMode() );
 	}
 
 	// pause the server in case it is pausable

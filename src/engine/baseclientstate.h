@@ -176,6 +176,7 @@ public:
 	// Connection to server.			
 	int				m_Socket;		// network socket 
 	INetChannel		*m_NetChannel;		// Our sequenced channel to the remote server.
+	bool			m_bSplitScreenUser;
 	unsigned int	m_nChallengeNr;	// connection challenge number
 	double			m_flConnectTime;	// If gap of connect_time to net_time > 3000, then resend connect packet
 	int				m_nRetryNumber;	// number of retry connection attemps
@@ -200,6 +201,7 @@ public:
 	int			m_nViewEntity;		// cl_entitites[cl.viewentity] == player point of view
 
 	int			m_nPlayerSlot;		// own player entity index-1. skips world. Add 1 to get cl_entitites index;
+	int			m_nSplitScreenSlot;
 
 	char		m_szLevelFileName[ 128 ];	// for display on solo scoreboard
 	char		m_szLevelBaseName[ 128 ]; // removes maps/ and .bsp extension

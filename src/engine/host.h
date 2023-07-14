@@ -28,6 +28,10 @@ public:
 	model_t		*worldmodel;	// cl_entitites[0].model
 	struct worldbrushdata_t *worldbrush;
 	float		interval_per_tick;		// Tick interval for game
+	// 1, unless a game supports split screen, then probably 2 or 4 (4 is the max allowable)
+	int						max_splitscreen_players; 
+	// This is the # the client .dll thinks is the max, it might be > max_splitscreen_players in -tools mode, etc.
+	int						max_splitscreen_players_clientdll;
 	void SetWorldModel( model_t *pModel );
 };
 

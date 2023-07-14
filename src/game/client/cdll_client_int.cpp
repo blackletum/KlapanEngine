@@ -148,7 +148,7 @@
 #include "econ/tool_items/custom_texture_cache.h"
 
 #endif
-
+#include "../engine/cl_splitscreen.h"
 #ifdef WORKSHOP_IMPORT_ENABLED
 #include "fbxsystem/fbxsystem.h"
 #endif

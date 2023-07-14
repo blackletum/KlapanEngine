@@ -33,6 +33,7 @@ def build(bld):
 	source = [
 		'socketcreator.cpp',
 		'clientframe.cpp',
+		'cl_splitscreen.cpp',
 		'decal_clip.cpp',
 		'demofile.cpp',
 		'DevShotGenerator.cpp',

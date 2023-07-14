@@ -56,6 +56,10 @@
 #include "replay/ienginereplay.h"
 #endif
 
+// SplitScreen stubs
+
+#include "../engine/cl_splitscreen.h"
+
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 

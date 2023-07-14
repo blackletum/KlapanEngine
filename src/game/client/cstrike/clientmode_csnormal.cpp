@@ -60,6 +60,9 @@
 #include "cs_client_gamestats.h"
 #include "c_cs_playerresource.h"
 
+// Splitscreen stubs
+
+#include "../engine/cl_splitscreen.h"
 
 void __MsgFunc_MatchEndConditions( bf_read &msg );
 
