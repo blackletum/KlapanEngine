@@ -559,6 +559,10 @@ public:
 
 	virtual void			ResetDemoInterpolation( void ) = 0;
 
+	// For non-split screen games this will always be zero
+	virtual int				GetActiveSplitScreenPlayerSlot() = 0;
+	virtual int				SetActiveSplitScreenPlayerSlot( int slot ) = 0;
+
 	// New Methods
 
 	virtual void			SetBlurFade( float scale ) = 0;

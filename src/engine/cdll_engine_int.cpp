@@ -96,7 +96,9 @@
 #include "replay/replaylib.h"
 #endif
 
+// Splitscreen stubs
 
+#include "CL_SPLITSCREEN.H"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -543,6 +545,10 @@ public:
 
 	virtual bool		REMOVED_SteamRefreshLogin( const char *password, bool isSecure ) { return false; }
 	virtual bool		REMOVED_SteamProcessCall( bool & finished ) { return false; }
+
+	// For non-split screen games this will always be zero
+	virtual int				GetActiveSplitScreenPlayerSlot();
+	virtual int				SetActiveSplitScreenPlayerSlot( int slot );
 
 	virtual void SetTimescale( float flTimescale );
 
@@ -1608,6 +1614,17 @@ void CEngineClient::ResetDemoInterpolation( void )
 		demorecorder->ResetDemoInterpolation();
 	if (demoplayer->IsPlayingBack() )
 		demoplayer->ResetDemoInterpolation();
+}
+
+// For non-split screen games this will always be zero
+int CEngineClient::GetActiveSplitScreenPlayerSlot()
+{
+	return GET_ACTIVE_SPLITSCREEN_SLOT();
+}
+
+int CEngineClient::SetActiveSplitScreenPlayerSlot( int slot )
+{
+	return splitscreen->SetActiveSplitScreenPlayerSlot( slot );
 }
 
 void CEngineClient::SetTimescale( float flTimescale )
