@@ -94,7 +94,8 @@ def build(bld):
 		'VectorImagePanel.cpp',
 		'WizardPanel.cpp',
 		'WizardSubPanel.cpp',
-		'../src/vgui_key_translation.cpp'
+		'../src/vgui_key_translation.cpp',
+		'tgaimagepanel.cpp',
 	]
 
 	includes = [
