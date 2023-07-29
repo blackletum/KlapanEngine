@@ -528,7 +528,6 @@ void CSessionLobbyDialog::OnKeyCodePressed( vgui::KeyCode code )
 	{
 	case KEY_XBUTTON_DOWN:
 	case KEY_XSTICK1_DOWN:
-	case STEAMCONTROLLER_DPAD_DOWN:
 		if ( idx >= itemCt - 1 )
 		{
 			ActivateNextMenu();
@@ -541,7 +540,6 @@ void CSessionLobbyDialog::OnKeyCodePressed( vgui::KeyCode code )
 
 	case KEY_XBUTTON_UP:
 	case KEY_XSTICK1_UP:
-	case STEAMCONTROLLER_DPAD_UP:
 		if ( idx <= 0 )
 		{
 			ActivatePreviousMenu();
@@ -553,7 +551,6 @@ void CSessionLobbyDialog::OnKeyCodePressed( vgui::KeyCode code )
 		break;
 
 	case KEY_XBUTTON_A:
-	case STEAMCONTROLLER_A:
 #ifdef _X360
 		XShowGamerCardUI( XBX_GetPrimaryUserId(), pItem->m_nId );
 #endif
@@ -590,7 +587,6 @@ void CSessionLobbyDialog::OnKeyCodePressed( vgui::KeyCode code )
 		break;
 
 	case KEY_XBUTTON_B:
-	case STEAMCONTROLLER_B:
 		GameUI().ShowMessageDialog( MD_EXIT_SESSION_CONFIRMATION, this );
 
 		if ( m_bHostLobby )
@@ -600,7 +596,6 @@ void CSessionLobbyDialog::OnKeyCodePressed( vgui::KeyCode code )
 		break;
 
 	case KEY_XBUTTON_X:
-	case STEAMCONTROLLER_X:
 		if ( m_bStartingGame )
 		{
 			// We think we're loading the game, so play deny sound
@@ -613,7 +608,6 @@ void CSessionLobbyDialog::OnKeyCodePressed( vgui::KeyCode code )
 		break;
 
 	case KEY_XBUTTON_Y:
-	case STEAMCONTROLLER_Y:
 		if ( m_bHostLobby )
 		{
 			// Don't allow settings changes in ranked games

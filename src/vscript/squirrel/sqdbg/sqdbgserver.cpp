@@ -99,7 +99,7 @@ const SQChar *EscapeXMLString(HSQUIRRELVM v,const SQChar *s)
 	*dest=_SC('\0');
 	return temp;
 }
-/*
+
 SQDbgServer::SQDbgServer(HSQUIRRELVM v)
 {
 	_ready = false;
@@ -113,7 +113,7 @@ SQDbgServer::SQDbgServer(HSQUIRRELVM v)
 	sq_resetobject(&_debugroot);
 	sq_resetobject(&_serializefunc);
 }
-*/
+
 SQDbgServer::~SQDbgServer()
 {
 	sq_pushnull(_v);

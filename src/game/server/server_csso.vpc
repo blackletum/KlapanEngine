@@ -20,7 +20,7 @@ $Configuration
 
 	$Linker
 	{
-		$AdditionalDependencies			"$BASE ws2_32.lib" [$WIN32]
+		$AdditionalDependencies			"$BASE ws2_32.lib" [$WINDOWS]
 	}
 }
 
@@ -353,10 +353,5 @@ $Project "Server (CSSO)"
 				$File	"NextBot\NavMeshEntities\func_nav_prerequisite.h"
 			}
 		}
-	}
-
-	$Folder	"Link Libraries" 
-	{
-		$Lib "$LIBPUBLIC\discord-rpc"
 	}
 }

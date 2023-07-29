@@ -216,8 +216,8 @@ void CNetAPI::GetSocketAddress( int socket, netadr_t *a )
 	StringToAdr(buff, a );
 		
 	namelen = sizeof(address);
-	//if ( getsockname( socket, (struct sockaddr *)&address, (int *)&namelen) == 0 )
-	if ( getsockname( socket, (struct sockaddr *)&address, (socklen_t *)&namelen) == 0 )
+	if ( getsockname( socket, (struct sockaddr *)&address, (int *)&namelen) == 0 )
+	//if ( getsockname( socket, (struct sockaddr *)&address, (socklen_t *)&namelen) == 0 )
 	{
 		a->port = address.sin_port;
 	}

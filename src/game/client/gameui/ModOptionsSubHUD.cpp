@@ -172,11 +172,11 @@ void CModOptionsSubHUD::OnApplyChanges()
 	if ( cl_menu_background.GetInt() != m_pMenuBackground->GetActiveItem() )
 	{
 		m_pMenuBackground->ApplyChanges();
-	//	BasePanel()->RestartBackgroundVideo();
+		BasePanel()->RestartBackgroundVideo();
 	}
 
 	m_pMenuAgent->ApplyChanges();
 
 	// update agent on main menu
-	//GameUI().UpdateAgentModel();
+	GameUI().UpdateAgentModel();
 }

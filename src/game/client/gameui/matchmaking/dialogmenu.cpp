@@ -1477,32 +1477,27 @@ bool CDialogMenu::HandleKeyCode( vgui::KeyCode code )
 	{
 	case KEY_XBUTTON_DOWN:
 	case KEY_XSTICK1_DOWN:
-	case STEAMCONTROLLER_DPAD_DOWN:
 		SetFocusNext();
 		break;
 
 	case KEY_XBUTTON_UP:
 	case KEY_XSTICK1_UP:
-	case STEAMCONTROLLER_DPAD_UP:
 		SetFocusPrev();
 		break;
 
 	case KEY_XBUTTON_LEFT:
 	case KEY_XSTICK1_LEFT:
-	case STEAMCONTROLLER_DPAD_LEFT:
 		SetOptionFocusPrev();
 		SetColumnFocusPrev();
 		break;
 
 	case KEY_XBUTTON_RIGHT:
 	case KEY_XSTICK1_RIGHT:
-	case STEAMCONTROLLER_DPAD_RIGHT:
 		SetOptionFocusNext();
 		SetColumnFocusNext();
 		break;
 
 	case KEY_XBUTTON_A:
-	case STEAMCONTROLLER_A:
 		if ( m_MenuItems.Count() && m_nActive >= 0 )
 		{
 			m_MenuItems[m_nActive]->OnClick();
@@ -1510,7 +1505,6 @@ bool CDialogMenu::HandleKeyCode( vgui::KeyCode code )
 		break;
 
 	case KEY_XBUTTON_Y:
-	case STEAMCONTROLLER_Y:
 		SortMenuItems();
 		break;
 

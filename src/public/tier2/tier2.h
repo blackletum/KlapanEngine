@@ -30,6 +30,7 @@ class IP4;
 class IMdlLib;
 class IQueuedLoader;
 class IPrecacheSystem;
+class IResourceAccessControl;
 
 
 //-----------------------------------------------------------------------------
@@ -52,6 +53,7 @@ extern IMdlLib *mdllib;
 extern IQueuedLoader *g_pQueuedLoader;
 extern IPrecacheSystem *g_pPrecacheSystem;
 extern IMatchFramework *g_pMatchFramework;
+extern IResourceAccessControl *g_pResourceAccessControl;
 
 
 //-----------------------------------------------------------------------------

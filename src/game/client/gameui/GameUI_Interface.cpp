@@ -24,7 +24,7 @@
 #ifdef SendMessage
 #undef SendMessage
 #endif
-																
+																 
 #include "filesystem.h"
 #include "GameUI_Interface.h"
 #include "Sys_Utils.h"
@@ -78,7 +78,7 @@
 #if defined( _X360 )
 #include "xbox/xbox_win32stubs.h"
 #endif
-#include "cdll_client_int.h"
+
 #include "tier0/dbg.h"
 #include "engine/IEngineSound.h"
 
@@ -88,21 +88,18 @@
 // memdbgon must be the last include file in a .cpp file!!!
 #include <tier0/memdbgon.h>
 
-IGameUIFuncs *gameuifuncs = NULL;
+//IGameUIFuncs *gameuifuncs = NULL;
 IEngineVGui *enginevguifuncs = NULL;
-IMatchmaking *matchmaking = NULL;
-IXboxSystem *xboxsystem = NULL;		// 360 only
+//IMatchmaking *matchmaking = NULL;
+//IXboxSystem *xboxsystem = NULL;		// 360 only
 vgui::ISurface *enginesurfacefuncs = NULL;
-IVEngineClient *engine = NULL;
-IEngineSound *enginesound = NULL;
+//IVEngineClient *engine = NULL;
+//IEngineSound *enginesound = NULL;
 IAchievementMgr *achievementmgr = NULL;
 IEngineClientReplay *g_pEngineClientReplay = NULL;
-ISourceVirtualReality *g_pSourceVR = NULL;
+//ISourceVirtualReality *g_pSourceVR = NULL;
 
-//static CSteamAPIContext g_SteamAPIContext;
-//CSteamAPIContext *steamapicontext = &g_SteamAPIContext;
-
-static CBasePanel *staticPanel = NULL;
+static CBaseModPanel *staticPanel = NULL;
 
 class CGameUI;
 CGameUI *g_pGameUI = NULL;
@@ -139,7 +136,6 @@ EXPOSE_SINGLE_INTERFACE_GLOBALVAR(CGameUI, IGameUI, GAMEUI_INTERFACE_VERSION, g_
 CGameUI::CGameUI()
 {
 	g_pGameUI = this;
-	m_bTryingToLoadFriends = false;
 	m_iFriendsLoadPauseFrames = 0;
 	m_iGameIP = 0;
 	m_iGameConnectionPort = 0;
@@ -149,6 +145,10 @@ CGameUI::CGameUI()
 	m_bIsConsoleUI = false;
 	m_bHasSavedThisMenuSession = false;
 	m_bOpenProgressOnStart = false;
+	m_iPlayGameStartupSound = 0;
+	m_nBackgroundMusicGUID = 0;
+	m_bBackgroundMusicDesired = false;
+	m_flBackgroundMusicStopTime = -1.0;
 }
 
 //-----------------------------------------------------------------------------
@@ -169,6 +169,7 @@ void CGameUI::Initialize( CreateInterfaceFn factory )
 	ConnectTier2Libraries( &factory, 1 );
 	ConVar_Register( FCVAR_CLIENTDLL );
 	ConnectTier3Libraries( &factory, 1 );
+	MathLib_Init( 2.2f, 2.2f, 0.0f, 2.0f );
 
 	enginesound = (IEngineSound *)factory(IENGINESOUND_CLIENT_INTERFACE_VERSION, NULL);
 	engine = (IVEngineClient *)factory( VENGINE_CLIENT_INTERFACE_VERSION, NULL );
@@ -208,10 +209,8 @@ void CGameUI::Initialize( CreateInterfaceFn factory )
 		Error( "CGameUI::Initialize() failed to get necessary interfaces\n" );
 	}
 
-	vgui::VPANEL rootpanel = enginevguifuncs->GetPanel( PANEL_GAMEUIDLL );
-
 	// setup base panel
-	staticPanel = new CBasePanel();
+	staticPanel = new CBaseModPanel();
 	staticPanel->SetBounds(0, 0, 400, 300 );
 	staticPanel->SetPaintBorderEnabled( false );
 	staticPanel->SetPaintBackgroundEnabled( true );
@@ -219,7 +218,9 @@ void CGameUI::Initialize( CreateInterfaceFn factory )
 	staticPanel->SetVisible( true );
 	staticPanel->SetMouseInputEnabled( false );
 	staticPanel->SetKeyBoardInputEnabled( false );
-	staticPanel->SetParent(rootpanel);
+
+	vgui::VPANEL rootpanel = enginevguifuncs->GetPanel( PANEL_GAMEUIDLL );
+	staticPanel->SetParent( rootpanel );
 }
 
 void CGameUI::PostInit()
@@ -262,7 +263,7 @@ void CGameUI::BonusMapUnlock( const char *pchFileName, const char *pchMapName )
 		if ( !g_pBonusMapsDialog )
 		{
 			// It unlocked without the bonus maps menu open, so flash the menu item
-			CBasePanel *pBasePanel = BasePanel();
+			CBaseModPanel *pBasePanel = BasePanel();
 			if ( pBasePanel )
 			{
 				if ( GameUI().IsConsoleUI() )
@@ -387,136 +388,6 @@ int __stdcall SendShutdownMsgFunc(WHANDLE hwnd, int lparam)
 }
 
 //-----------------------------------------------------------------------------
-// Purpose: Searches for GameStartup*.mp3 files in the sound/ui folder and plays one
-//-----------------------------------------------------------------------------
-void CGameUI::PlayGameStartupSound()
-{
-	if ( IsX360() )
-		return;
-
-	if ( CommandLine()->FindParm( "-nostartupsound" ) )
-		return;
-
-	FileFindHandle_t fh;
-
-	CUtlVector<char *> fileNames;
-	char path[ 512 ];
-
-	bool bHolidayFound = false;
-
-	// only want to run the holiday check for TF2
-	const char *pGameName = CommandLine()->ParmValue( "-game", "hl2" );
-	if ( ( Q_stricmp( pGameName, "tf" ) == 0 ) || ( Q_stricmp( pGameName, "tf_beta" ) == 0 ) )
-	{
-		// check for a holiday sound file
-		const char *pszHoliday = NULL;
-	
-		if ( GameClientExports() )
-		{
-			pszHoliday = GameClientExports()->GetHolidayString();
-			if ( pszHoliday && pszHoliday[0] )
-			{
-				Q_snprintf( path, sizeof( path ), "sound/ui/holiday/gamestartup_%s*.mp3", pszHoliday );
-				Q_FixSlashes( path );
-
-				char const *fn = g_pFullFileSystem->FindFirstEx( path, "MOD", &fh );
-				{
-					if ( fn )
-					{
-						bHolidayFound = true;
-					}
-				}
-			}
-		}
-	}
-
-	// only want to do this if we haven't found a holiday file
-	if ( !bHolidayFound )
-	{
-		Q_snprintf( path, sizeof( path ), "sound/ui/gamestartup*.mp3" );
-		Q_FixSlashes( path );
-	}
-
-	char const *fn = g_pFullFileSystem->FindFirstEx( path, "MOD", &fh );
-	if ( fn )
-	{
-		do
-		{
-			char ext[ 10 ];
-			Q_ExtractFileExtension( fn, ext, sizeof( ext ) );
-
-			if ( !Q_stricmp( ext, "mp3" ) )
-			{
-				char temp[ 512 ];
-				if ( bHolidayFound )
-				{
-					Q_snprintf( temp, sizeof( temp ), "ui/holiday/%s", fn );
-				}
-				else
-				{
-					Q_snprintf( temp, sizeof( temp ), "ui/%s", fn );
-				}
-
-				char *found = new char[ strlen( temp ) + 1 ];
-				Q_strncpy( found, temp, strlen( temp ) + 1 );
-
-				Q_FixSlashes( found );
-				fileNames.AddToTail( found );
-			}
-	
-			fn = g_pFullFileSystem->FindNext( fh );
-
-		} while ( fn );
-
-		g_pFullFileSystem->FindClose( fh );
-	}
-
-	// did we find any?
-	if ( fileNames.Count() > 0 )
-	{
-#ifdef WIN32
-		SYSTEMTIME SystemTime;
-		GetSystemTime( &SystemTime );
-		int index = SystemTime.wMilliseconds % fileNames.Count();
-#else
-		struct timeval tm;
-		gettimeofday( &tm, NULL );
-		int index = tm.tv_usec/1000 % fileNames.Count();
-#endif
-
-		if ( fileNames.IsValidIndex( index ) && fileNames[index] )
-		{
-			// Play the Saxxy music if we're in saxxy mode.
-#if defined( SAXXYMAINMENU_ENABLED )
-			bool bIsTF = false;
-			const char *pGameDir = engine->GetGameDirectory();
-			if ( pGameDir )
-			{
-				// Is the game TF?
-				const int nStrLen = V_strlen( pGameDir );
-				bIsTF = nStrLen
-					&& nStrLen >= 2 &&
-					pGameDir[nStrLen-2] == 't' &&
-					pGameDir[nStrLen-1] == 'f';
-			}
-
-			// escape chars "*#" make it stream, and be affected by snd_musicvolume
-			const char *pSoundFile = bIsTF ? "ui/holiday/gamestartup_saxxy.mp3" : fileNames[index];
-#else
-			const char *pSoundFile = fileNames[index];
-#endif
-
-			char found[ 512 ];
-			Q_snprintf( found, sizeof( found ), "play *#%s", pSoundFile );
-
-			engine->ClientCmd_Unrestricted( found );
-		}
-
-		fileNames.PurgeAndDeleteElements();
-	}
-}
-
-//-----------------------------------------------------------------------------
 // Purpose: Called to setup the game UI
 //-----------------------------------------------------------------------------
 void CGameUI::Start()
@@ -589,12 +460,9 @@ void CGameUI::Start()
 #endif
 			}
 		}
-			
-		// Delay playing the startup music until the first frame
-		m_bPlayGameStartupSound = true;
 
 		// now we are set up to check every frame to see if we can friends/server browser
-		m_bTryingToLoadFriends = true;
+		g_bTryingToLoadFriends = true;
 		m_iFriendsLoadPauseFrames = 1;
 	}
 }
@@ -1267,7 +1135,8 @@ void CGameUI::SetProgressOnStart()
 {
 	m_bOpenProgressOnStart = true;
 }
-/////////////////////////////////////////////////////////////////////////
+
+
 bool CGameUI::IsBackgroundMusicPlaying( void )
 {
 	if ( m_nBackgroundMusicGUID == 0 )
@@ -1334,7 +1203,11 @@ void CGameUI::SetBackgroundMusicDesired( bool bPlayMusic )
 {
 	m_bBackgroundMusicDesired = bPlayMusic;
 }
-//////////////////////////////////////////////////////////////////////////////////////////
+
+void CGameUI::UpdateAgentModel( void )
+{
+	BasePanel()->UpdateAgentModel();
+}
 
 void CGameUI::OnConfirmQuit( void )
 {
@@ -1343,7 +1216,7 @@ void CGameUI::OnConfirmQuit( void )
 
 bool CGameUI::IsMainMenuVisible( void )
 {
-	CBasePanel *pBasePanel = BasePanel();
+	CBaseModPanel *pBasePanel = BasePanel();
 	if ( pBasePanel )
 		return (pBasePanel->IsVisible() && pBasePanel->GetMenuAlpha() > 0 );
 	return false;
@@ -1352,7 +1225,7 @@ bool CGameUI::IsMainMenuVisible( void )
 // Client DLL is providing us with a panel that it wants to replace the main menu with
 void CGameUI::SetMainMenuOverride( vgui::VPANEL panel )
 {
-	CBasePanel *pBasePanel = BasePanel();
+	CBaseModPanel *pBasePanel = BasePanel();
 	if ( pBasePanel )
 	{
 		pBasePanel->SetMainMenuOverride( panel );
@@ -1362,7 +1235,7 @@ void CGameUI::SetMainMenuOverride( vgui::VPANEL panel )
 // Client DLL is telling us that a main menu command was issued, probably from its custom main menu panel
 void CGameUI::SendMainMenuCommand( const char *pszCommand )
 {
-	CBasePanel *pBasePanel = BasePanel();
+	CBaseModPanel *pBasePanel = BasePanel();
 	if ( pBasePanel )
 	{
 		pBasePanel->RunMenuCommand( pszCommand );

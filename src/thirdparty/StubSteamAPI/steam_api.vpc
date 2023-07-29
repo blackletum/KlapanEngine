@@ -1,0 +1,38 @@
+//-----------------------------------------------------------------------------
+//	STEAM_API.VPC
+//
+//	Project Script
+//-----------------------------------------------------------------------------
+
+$Macro SRCDIR		".."
+$Macro OUTBINDIR	"$SRCDIR\..\game\bin"
+
+$Include "$SRCDIR\vpc_scripts\source_dll_base.vpc"
+
+$Configuration
+{
+	$Linker
+	{
+			$SystemLibraries                                                        "iconv" [$OSXALL]
+	}
+	$Compiler
+	{
+		$AdditionalIncludeDirectories	".\;$BASE;$SRCDIR\game\shared"
+		$PreprocessorDefinitions		"$BASE;_WINDOWS;PROTECTED_THINGS_ENABLE"
+	}
+}
+
+$Project "SceneFileCache"
+{
+	$Folder	"Source Files"
+	{
+		$File	"SceneFileCache.cpp"
+	}
+
+	$Folder	"Public Header Files"
+	{
+	}
+	$Folder "Link Libraries"
+	{
+	}
+}

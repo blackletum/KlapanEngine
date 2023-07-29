@@ -483,7 +483,6 @@ void CLeaderboardDialog::OnKeyCodePressed( vgui::KeyCode code )
 	switch( code )
 	{
 	case KEY_XBUTTON_A:
-	case STEAMCONTROLLER_A:
 #ifdef _X360
 		{
 			int idx = m_Menu.GetActiveItemIndex();
@@ -497,19 +496,16 @@ void CLeaderboardDialog::OnKeyCodePressed( vgui::KeyCode code )
 		break;
 
 	case KEY_XBUTTON_Y:
-	case STEAMCONTROLLER_Y:
 		break;
 
 	case KEY_XSTICK1_DOWN:
 	case KEY_XBUTTON_DOWN:
-	case STEAMCONTROLLER_DPAD_DOWN:
 		m_KeyRepeat.KeyDown( code );
 		UpdateLeaderboard( m_iActiveRank + 1 );
 		break;
 
 	case KEY_XSTICK1_UP:
 	case KEY_XBUTTON_UP:
-	case STEAMCONTROLLER_DPAD_UP:
 		m_KeyRepeat.KeyDown( code );
 		UpdateLeaderboard( m_iActiveRank - 1 );
 		break;
@@ -538,10 +534,8 @@ void CLeaderboardDialog::OnKeyCodePressed( vgui::KeyCode code )
 	{
 	case KEY_XSTICK1_LEFT:
 	case KEY_XBUTTON_LEFT:
-	case STEAMCONTROLLER_DPAD_LEFT:
 	case KEY_XSTICK1_RIGHT:
 	case KEY_XBUTTON_RIGHT:
-	case STEAMCONTROLLER_DPAD_RIGHT:
 		InvalidateLayout();
 		break;
 	}

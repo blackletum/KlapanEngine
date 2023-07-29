@@ -5,6 +5,14 @@
 // $NoKeywords: $
 //===========================================================================//
 
+#if !defined( DONT_PROTECT_FILEIO_FUNCTIONS )
+#define DONT_PROTECT_FILEIO_FUNCTIONS // for protected_things.h
+#endif
+
+#if defined( PROTECTED_THINGS_ENABLE )
+#undef PROTECTED_THINGS_ENABLE // from protected_things.h
+#endif
+
 #include <stdio.h>
 
 #include "threadtools.h"
@@ -27,7 +35,6 @@
 #include "materialsystem/materialsystem_config.h"
 #include "materialsystem/imaterialsystem.h"
 #include "sourcevr/isourcevirtualreality.h"
-#include "VGuiMatSurface/IMatSystemSurface.h"
 
 using namespace vgui;
 
@@ -47,6 +54,7 @@ using namespace vgui;
 #include "vgui_controls/QueryBox.h"
 #include "vgui_controls/ControllerMap.h"
 #include "vgui_controls/KeyRepeat.h"
+#include "vgui_controls/CheckButton.h"
 #include "tier0/icommandline.h"
 #include "tier1/convar.h"
 #include "NewGameDialog.h"
@@ -72,6 +80,9 @@ using namespace vgui;
 #include "matchmaking/achievementsdialog.h"
 #include "iachievementmgr.h"
 #include "UtlSortVector.h"
+#include "video/ivideoservices.h"
+#include "materialsystem/imesh.h"
+#include "VGuiMatSurface/IMatSystemSurface.h"
 
 #include "game/client/IGameClientExports.h"
 
@@ -88,6 +99,14 @@ using namespace vgui;
 #include "tier1/utlstring.h"
 #include "steam/steam_api.h"
 
+#include "matsys_controls/matsyscontrols.h"
+#include "istudiorender.h"
+#include "renderparm.h"
+#include "animation.h"
+#include "ai_activity.h"
+#include "cs_shareddefs.h"
+#include "bone_setup.h"
+
 #ifdef ANDROID
 #include <SDL_misc.h>
 #endif
@@ -101,22 +120,63 @@ using namespace vgui;
 #define MAIN_MENU_INDENT_X360 10
 
 ConVar vgui_message_dialog_modal( "vgui_message_dialog_modal", "1", FCVAR_ARCHIVE );
+ConVar cl_menu_background( "cl_menu_background", "1", FCVAR_ARCHIVE );
 
 extern vgui::DHANDLE<CLoadingDialog> g_hLoadingDialog;
-static CBasePanel	*g_pBasePanel = NULL;
+static CBaseModPanel	*g_pBasePanel = NULL;
 static float		g_flAnimationPadding = 0.01f;
 
 extern const char *COM_GetModDirectory( void );
 
+extern ConVar loadout_mainmenu_agent;
+extern ConVar loadout_mainmenu_weapon_t;
+extern ConVar loadout_mainmenu_weapon_ct;
+extern ConVar loadout_slot_agent_t;
+extern ConVar loadout_slot_agent_ct;
+extern ConVar loadout_slot_gloves_t;
+extern ConVar loadout_slot_gloves_ct;
 extern ConVar x360_audio_english;
 extern bool bSteamCommunityFriendsVersion;
 
 static vgui::DHANDLE<vgui::PropertyDialog> g_hOptionsDialog;
 
+static Frame* g_pVGuiPreviewPanel = NULL;
+CON_COMMAND( vgui_previewres, "Load and preview a .res file." )
+{
+	if ( !g_pBasePanel )
+		return;
+
+	if ( args.ArgC() != 4 )
+	{
+		ConMsg( "Usage: vgui_previewres <path_to_file> <panel_name> <proportional 1/0>\n" );
+		return;
+	}
+
+	const char* pszFileName = args[1];
+	const char* pszPanelName = args[2];
+	bool bProportional = (atoi( args[3] ) > 0);
+
+	if ( g_pVGuiPreviewPanel )
+	{
+		g_pVGuiPreviewPanel->DeletePanel();
+		g_pVGuiPreviewPanel = NULL;
+	}
+
+	g_pVGuiPreviewPanel = new Frame( g_pBasePanel, pszPanelName );
+	g_pVGuiPreviewPanel->SetProportional( bProportional );
+	g_pVGuiPreviewPanel->LoadControlSettings( pszFileName );
+	g_pVGuiPreviewPanel->MoveToCenterOfScreen();
+	g_pVGuiPreviewPanel->SetMinimizeButtonVisible( false );
+	g_pVGuiPreviewPanel->SetMaximizeButtonVisible( false );
+	g_pVGuiPreviewPanel->SetSizeable( false );
+	g_pVGuiPreviewPanel->SetMoveable( false );
+	g_pVGuiPreviewPanel->SetVisible( true );
+}
+
 //-----------------------------------------------------------------------------
 // Purpose: singleton accessor
 //-----------------------------------------------------------------------------
-CBasePanel *BasePanel()
+CBaseModPanel *BasePanel()
 {
 	return g_pBasePanel;
 }
@@ -132,7 +192,6 @@ VPANEL GetGameUIBasePanel()
 
 CGameMenuItem::CGameMenuItem(vgui::Menu *parent, const char *name)  : BaseClass(parent, name, "GameMenuItem") 
 {
-	m_bRightAligned = false;
 }
 
 void CGameMenuItem::ApplySchemeSettings(IScheme *pScheme)
@@ -142,9 +201,9 @@ void CGameMenuItem::ApplySchemeSettings(IScheme *pScheme)
 	// make fully transparent
 	SetFgColor(GetSchemeColor("MainMenu.TextColor", pScheme));
 	SetBgColor(Color(0, 0, 0, 0));
-	SetDefaultColor(GetSchemeColor("MainMenu.TextColor", pScheme), Color(0, 0, 0, 0));
-	SetArmedColor(GetSchemeColor("MainMenu.ArmedTextColor", pScheme), Color(0, 0, 0, 0));
-	SetDepressedColor(GetSchemeColor("MainMenu.DepressedTextColor", pScheme), Color(0, 0, 0, 0));
+	SetDefaultColor(GetSchemeColor("MainMenu.TextColor", pScheme), GetSchemeColor("Button.BgColor", pScheme));
+	SetArmedColor(GetSchemeColor("MainMenu.ArmedTextColor", pScheme), GetSchemeColor("Button.ArmedBgColor", pScheme));
+	SetDepressedColor(GetSchemeColor("MainMenu.DepressedTextColor", pScheme), GetSchemeColor("Button.DepressedBgColor", pScheme));
 	SetContentAlignment(Label::a_west);
 	SetBorder(NULL);
 	SetDefaultBorder(NULL);
@@ -161,138 +220,35 @@ void CGameMenuItem::ApplySchemeSettings(IScheme *pScheme)
 	{
 		SetFont( pScheme->GetFont( "MenuLarge", IsProportional() ) );
 	}
-	SetTextInset(0, 0);
-	SetArmedSound("UI/buttonrollover.wav");
-	SetDepressedSound("UI/buttonclick.wav");
-	SetReleasedSound("UI/buttonclickrelease.wav");
-	SetButtonActivationType(Button::ACTIVATE_ONPRESSED);
 
-	if ( GameUI().IsConsoleUI() )
+	KeyValues *kv = GetUserData();
+	if ( kv )
 	{
-		SetArmedColor(GetSchemeColor("MainMenu.ArmedTextColor", pScheme), GetSchemeColor("Button.ArmedBgColor", pScheme));
-		SetTextInset( MAIN_MENU_INDENT_X360, 0 );
-	}
-
-	if (m_bRightAligned)
-	{
-		SetContentAlignment(Label::a_east);
+		ApplySettings( kv );
 	}
 }
 
-void CGameMenuItem::PaintBackground()
+void CGameMenuItem::ApplySettings( KeyValues *inResourceData )
 {
-	if ( !GameUI().IsConsoleUI() )
+	BaseClass::ApplySettings(inResourceData);
+
+	const char *sound = inResourceData->GetString("sound_armed", "UI/buttonrollover.wav");
+	if (*sound)
 	{
-		BaseClass::PaintBackground();
+		SetArmedSound(sound);
 	}
-	else
+	sound = inResourceData->GetString("sound_depressed", "UI/buttonclick.wav");
+	if (*sound)
 	{
-		if ( !IsArmed() || !IsVisible() || GetParent()->GetAlpha() < 32 )
-			return;
-
-		int wide, tall;
-		GetSize( wide, tall );
-
-		DrawBoxFade( 0, 0, wide, tall, GetButtonBgColor(), 1.0f, 255, 0, true );
-		DrawBoxFade( 2, 2, wide - 4, tall - 4, Color( 0, 0, 0, 96 ), 1.0f, 255, 0, true );
+		SetDepressedSound(sound);
 	}
-}
-
-void CGameMenuItem::SetRightAlignedText(bool state)
-{
-	m_bRightAligned = state;
-}
-
-class ImageButton : public vgui::Panel
-{
-public:
-	ImageButton(Panel *parent, const char *imageName) : Panel(parent)
+	sound = inResourceData->GetString("sound_released", "UI/buttonclickrelease.wav");
+	if (*sound)
 	{
-		m_szUrl = NULL;
-
-		m_textureID = vgui::surface()->CreateNewTextureID();
-		vgui::surface()->DrawSetTextureFile( m_textureID, imageName, true, false);
-		m_bSelected = false;
+		SetReleasedSound(sound);
 	}
 
-	virtual void Paint()
-	{
-		if( GameUI().IsInLevel() ) return;
-
-		int color = m_bSelected ? 120 : 160;
-
-		vgui::surface()->DrawSetColor(color, color, color, 100);
-		vgui::surface()->DrawFilledRect( 0, 0, GetWide(), GetTall() );
-		vgui::surface()->DrawSetTexture( m_textureID );
-
-		vgui::surface()->DrawSetColor( 255, 255, 255, 255 );
-		vgui::surface()->DrawTexturedRect( 0, 0, GetWide(), GetTall() );
-	}
-
-	virtual void OnMousePressed(MouseCode code)
-	{
-		if( GameUI().IsInLevel() ) return;
-
-		m_bSelected = true;
-		input()->SetMouseCapture(GetVPanel());
-	}
-
-	virtual void OnMouseReleased(MouseCode code)
-	{
-		if( GameUI().IsInLevel() ) return;
-
-		m_bSelected = false;
-#ifdef ANDROID
-		if( m_szUrl ) SDL_OpenURL( m_szUrl );
-#endif
-
-		input()->SetMouseCapture(NULL);
-	}
-
-	void SetUrl( const char *url )
-	{
-		m_szUrl = url;
-	}
-
-	virtual void OnScreenSizeChanged( int nOldWidth, int nOldHeight )
-	{
-		int nw, nh;
-		surface()->GetScreenSize(nw, nh);
-		int scaled_w = scheme()->GetProportionalScaledValue(m_iOldW);
-
-		Panel::SetPos(nw-scheme()->GetProportionalScaledValue(m_iOldX)-scaled_w, m_iOldY);
-		Panel::SetSize(scaled_w, scheme()->GetProportionalScaledValue(m_iOldH));
-	}
-
-	void SetBounds( int x, int y, int w, int h )
-	{
-		m_iOldX = x; m_iOldY = y;
-		m_iOldW = w; m_iOldH = h;
-
-		int nw, nh;
-		surface()->GetScreenSize(nw, nh);
-		int scaled_w = scheme()->GetProportionalScaledValue(m_iOldW);
-
-		Panel::SetPos(nw-scheme()->GetProportionalScaledValue(m_iOldX)-scaled_w, m_iOldY);
-		Panel::SetSize(scaled_w, scheme()->GetProportionalScaledValue(m_iOldH));
-	}
-
-private:
-	int m_iOldX, m_iOldY;
-	int m_iOldW, m_iOldH;
-
-	bool m_bSelected;
-	int m_textureID;
-	const char *m_szUrl;
-};
-
-void AddUrlButton(vgui::Panel *parent, const char *imgName, const char *url )
-{
-	static int i = 0;
-	ImageButton *panel = new ImageButton( parent, imgName );
-	panel->SetUrl( url );
-	panel->SetBounds( 15+i*52, 10, 48, 48 );
-	i++;
+	_activationType = (ActivationType_t)inResourceData->GetInt( "button_activation_type", Button::ACTIVATE_ONPRESSED );
 }
 
 //-----------------------------------------------------------------------------
@@ -340,12 +296,8 @@ public:
 	{
 		BaseClass::ApplySchemeSettings(pScheme);
 
-		int height = atoi(pScheme->GetResourceString("MainMenu.MenuItemHeight"));
-		if( IsProportional() )
-			height = scheme()->GetProportionalScaledValue( height );
-
 		// make fully transparent
-		SetMenuItemHeight(height);
+		SetMenuItemHeight(atoi(pScheme->GetResourceString("MainMenu.MenuItemHeight")));
 		SetBgColor(Color(0, 0, 0, 0));
 		SetBorder(NULL);
 	}
@@ -391,19 +343,10 @@ public:
 
 	virtual int AddMenuItem(const char *itemName, const char *itemText, const char *command, Panel *target, KeyValues *userData = NULL)
 	{
-		MenuItem *item = new CGameMenuItem(this, itemName);
+		CGameMenuItem *item = new CGameMenuItem(this, itemName);
 		item->AddActionSignalTarget(target);
 		item->SetCommand(command);
-		item->SetText(itemText);
-		item->SetUserData(userData);
-		return BaseClass::AddMenuItem(item);
-	}
-
-	virtual int AddMenuItem(const char *itemName, wchar_t *itemText, const char *command, Panel *target, KeyValues *userData = NULL)
-	{
-		MenuItem *item = new CGameMenuItem(this, itemName);
-		item->AddActionSignalTarget(target);
-		item->SetCommand(command);
+		item->SetProportional(true);
 		item->SetText(itemText);
 		item->SetUserData(userData);
 		return BaseClass::AddMenuItem(item);
@@ -414,8 +357,8 @@ public:
 		CGameMenuItem *item = new CGameMenuItem(this, itemName);
 		item->AddActionSignalTarget(target);
 		item->SetCommand(command);
+		item->SetProportional(true);
 		item->SetText(itemText);
-		item->SetRightAlignedText(true);
 		item->SetUserData(userData);
 		return BaseClass::AddMenuItem(item);
 	}
@@ -509,7 +452,6 @@ public:
 		case KEY_XSTICK1_UP:
 		case KEY_XSTICK2_UP:
 		case KEY_UP:
-		case STEAMCONTROLLER_DPAD_UP:
 			nDir = -1;
 			break;
 
@@ -517,7 +459,6 @@ public:
 		case KEY_XSTICK1_DOWN:
 		case KEY_XSTICK2_DOWN:
 		case KEY_DOWN:
-		case STEAMCONTROLLER_DPAD_DOWN:
 			nDir = 1;
 			break;
 		}
@@ -533,7 +474,7 @@ public:
 				return;
 			}
 		}
-		else if ( code == KEY_XBUTTON_A || code == STEAMCONTROLLER_A )
+		else if ( code == KEY_XBUTTON_A )
 		{
 			CUtlSortVector< SortedPanel_t, CSortedPanelYLess > vecSortedButtons;
 			VguiPanelGetSortedChildButtonList( this, (void*)&vecSortedButtons );
@@ -670,6 +611,7 @@ public:
 					shouldBeVisible = false;
 				}
 
+
 				menuItem->SetVisible( shouldBeVisible );
 			}
 		}
@@ -697,9 +639,6 @@ public:
 
 					KeyValues *kv1 = menuItem1->GetUserData();
 					KeyValues *kv2 = menuItem2->GetUserData();
-
-					if( !kv1 || !kv2 )
-						continue;
 
 					if ( kv1->GetInt("InGameOrder") > kv2->GetInt("InGameOrder") )
 						MoveMenuItem( iID2, iID1 );
@@ -731,7 +670,7 @@ public:
 		}
 	}
 
-    MESSAGE_FUNC_HANDLE( OnCursorEnteredMenuItem, "CursorEnteredMenuItem", menuItem);
+	MESSAGE_FUNC_HANDLE(OnCursorEnteredMenuItem, "CursorEnteredMenuItem", menuItem);
 
 private:
 	CFooterPanel *m_pConsoleFooter;
@@ -755,40 +694,488 @@ void CGameMenu::OnCursorEnteredMenuItem(VPANEL menuItem)
 	BaseClass::OnCursorEnteredMenuItem( menuItem );
 }
 
-static CBackgroundMenuButton* CreateMenuButton( CBasePanel *parent, const char *panelName, const wchar_t *panelText )
+static CBackgroundMenuButton* CreateMenuButton( CBaseModPanel *parent, const char *panelName, const wchar_t *panelText )
 {
 	CBackgroundMenuButton *pButton = new CBackgroundMenuButton( parent, panelName );
+	pButton->SetProportional(true);
 	pButton->SetCommand("OpenGameMenu");
 	pButton->SetText(panelText);
+	pButton->SetMouseClickEnabled(MOUSE_LEFT, false);
+	pButton->SetMouseClickEnabled(MOUSE_MIDDLE, false);
+	pButton->SetMouseClickEnabled(MOUSE_RIGHT, false);
 
 	return pButton;
 }
 
-bool g_bIsCreatingNewGameMenuForPreFetching = false;
+CBaseModPlayerPanel::CBaseModPlayerPanel( Panel* parent, const char* panelName ): BaseClass( parent, panelName )
+{
+	m_DefaultEnvCubemap.Init( vgui::MaterialSystem()->FindTexture( "editor/cube_vertigo", NULL, true ) );
+	m_Camera.m_origin = vec3_origin;
+	m_Camera.m_angles = vec3_angle;
+	m_Camera.m_flZNear = 3.0f;
+	m_Camera.m_flZFar = 16384.0f * 1.73205080757f;
+	m_Camera.m_flFOVX = 30.0f;
+	m_nNumLightDescs = 0;
+	m_bMousePressed = false;
+	m_flRotationAngleLeft = 0.0f;
+	m_flRotationTimeLeft = 0.0f;
+	m_angPlayerModel.Init();
+	SetIdentityMatrix( m_MDLToWorld );
+
+	memset( &m_pLightDesc[0], 0, sizeof( LightDesc_t ) );
+	m_pLightDesc[0].m_Type = MATERIAL_LIGHT_DIRECTIONAL;
+	m_pLightDesc[0].m_Color.Init( 1.0f, 1.0f, 1.0f );
+	m_pLightDesc[0].m_Direction.Init( 0.0f, 0.0f, -1.0f );
+	m_pLightDesc[0].m_Range = 0.0;
+	m_pLightDesc[0].m_Attenuation0 = 1.0;
+	m_pLightDesc[0].m_Attenuation1 = 0;
+	m_pLightDesc[0].m_Attenuation2 = 0;
+	m_pLightDesc[0].RecalculateDerivedValues();
+	m_nNumLightDescs = 1;
+	for ( int i = 0; i < 6; ++i )
+	{
+		m_vecAmbientCube[i].Init( 0.4f, 0.4f, 0.4f, 1.0f );
+	}
+}
+
+CBaseModPlayerPanel::~CBaseModPlayerPanel()
+{
+	ClearMergeMDLs();
+	m_DefaultEnvCubemap.Shutdown();
+}
+
+void CBaseModPlayerPanel::ApplySettings( KeyValues* inResourceData )
+{
+	BaseClass::ApplySettings( inResourceData );
+
+	const char* pCameraOrigin = inResourceData->GetString( "camera_origin" );
+	if ( pCameraOrigin[0] != 0 )
+	{
+		sscanf( pCameraOrigin, "%f %f %f", &m_Camera.m_origin.x, &m_Camera.m_origin.y, &m_Camera.m_origin.z );
+	}
+	const char* pCameraAngles = inResourceData->GetString( "camera_angles" );
+	if ( pCameraAngles[0] != 0 )
+	{
+		sscanf( pCameraAngles, "%f %f %f", &m_Camera.m_angles.x, &m_Camera.m_angles.y, &m_Camera.m_angles.z );
+	}
+
+	m_Camera.m_flFOVX = inResourceData->GetInt( "fov", 54 );
+
+	KeyValues* pData = inResourceData->FindKey( "lights" );
+	if ( pData )
+	{
+		ParseLightInfo( pData );
+	}
+}
+
+void CBaseModPlayerPanel::OnMousePressed( vgui::MouseCode code )
+{
+	RequestFocus();
+
+	// Save where they clicked
+	input()->GetCursorPosition( m_nLastMouseX, m_nLastMouseY );
+
+	m_bMousePressed = true;
+}
+
+void CBaseModPlayerPanel::OnMouseReleased( vgui::MouseCode code )
+{
+	m_bMousePressed = false;
+}
+
+#define ROTATION_TIME 1.0f // seconds
+void CBaseModPlayerPanel::OnCursorMoved( int x, int y )
+{
+	if ( m_bMousePressed )
+	{
+		int xpos, ypos;
+		input()->GetCursorPos( xpos, ypos );
+
+		// Only want the x delta.
+		float flDelta = xpos - m_nLastMouseX;
+
+		m_flRotationAngleLeft += flDelta;
+		if ( m_flRotationAngleLeft != 0 )
+			m_flRotationTimeLeft = ROTATION_TIME;
+
+		m_nLastMouseX = xpos;
+		m_nLastMouseY = ypos;
+	}
+}
+
+void CBaseModPlayerPanel::OnCursorExited()
+{
+	m_bMousePressed = false;
+}
+
+void CBaseModPlayerPanel::SetupRenderState( int nDisplayWidth, int nDisplayHeight )
+{
+	CMatRenderContextPtr pRenderContext( g_pMaterialSystem );
+
+	VMatrix view, projection;
+	ComputeViewMatrix( &view, m_Camera );
+	ComputeProjectionMatrix( &projection, m_Camera, nDisplayWidth, nDisplayHeight );
+
+	pRenderContext->MatrixMode( MATERIAL_MODEL );
+	pRenderContext->LoadIdentity();
+
+	pRenderContext->MatrixMode( MATERIAL_VIEW );
+	pRenderContext->LoadMatrix( view );
+
+	pRenderContext->MatrixMode( MATERIAL_PROJECTION );
+	pRenderContext->LoadMatrix( projection );
+	
+	for ( int i = 0; i < m_nNumLightDescs; ++i )
+	{
+		pRenderContext->SetLight( i, m_pLightDesc[i] );
+	}
+
+	LightDesc_t desc;
+	desc.m_Type = MATERIAL_LIGHT_DISABLE;
+	int nMaxLightCount = g_pMaterialSystemHardwareConfig->MaxNumLights();
+	for ( int i = m_nNumLightDescs; i < nMaxLightCount; ++i )
+	{
+		pRenderContext->SetLight( i, desc );
+	}
+
+	pRenderContext->SetAmbientLightCube( m_vecAmbientCube );
+
+	// FIXME: Remove this! This should automatically happen in DrawModel
+	// in studiorender.
+	if ( !g_pStudioRender )
+		return;
+
+	VMatrix worldToCamera;
+	MatrixInverseTR( view, worldToCamera );
+	Vector vecOrigin, vecRight, vecUp, vecForward;
+	MatrixGetColumn( worldToCamera, 0, &vecRight );
+	MatrixGetColumn( worldToCamera, 1, &vecUp );
+	MatrixGetColumn( worldToCamera, 2, &vecForward );
+	MatrixGetColumn( worldToCamera, 3, &vecOrigin );
+	g_pStudioRender->SetViewState( vecOrigin, vecRight, vecUp, vecForward );
+
+	g_pStudioRender->SetLocalLights( m_nNumLightDescs, m_pLightDesc );
+	g_pStudioRender->SetAmbientLightColors( m_vecAmbientCube );
+}
+
+void CBaseModPlayerPanel::ParseLightInfo( KeyValues* inResourceData )
+{
+	const char* pAmbientColor = inResourceData->GetString( "ambient_light" );
+	if ( pAmbientColor[0] != 0 )
+	{
+		Vector vecAmbientLight;
+		sscanf( pAmbientColor, "%f %f %f", &vecAmbientLight.x, &vecAmbientLight.y, &vecAmbientLight.z );
+
+		for ( int i = 0; i < 6; ++i )
+		{
+			m_vecAmbientCube[i].Init( vecAmbientLight, 1.0f );
+		}
+	}
+
+	KeyValues* pLightKeys = inResourceData->GetFirstTrueSubKey();
+	while ( pLightKeys )
+	{
+		if ( m_nNumLightDescs >= MATERIAL_MAX_LIGHT_COUNT )
+		{
+			DevMsg( "Too many lights defined in %s. Only using first %d. \n", GetName(), MATERIAL_MAX_LIGHT_COUNT );
+			break;
+		}
+
+		const char* pLightType = pLightKeys->GetName();
+		if ( pLightType[0] != 0 )
+		{
+			LightType_t lightType = MATERIAL_LIGHT_DISABLE;
+
+			if ( V_strnicmp( pLightType, "point_light", 11 ) == 0 )
+			{
+				lightType = MATERIAL_LIGHT_POINT;
+			}
+			else if ( V_strnicmp( pLightType, "directional_light", 17 ) == 0 )
+			{
+				lightType = MATERIAL_LIGHT_DIRECTIONAL;
+			}
+			else if ( V_strnicmp( pLightType, "spot_light", 10 ) == 0 )
+			{
+				lightType = MATERIAL_LIGHT_SPOT;
+			}
+			else
+			{
+				DevMsg( "Error Parsing lights in %s! Unknown light type %s. \n", GetName(), pLightType );
+			}
+
+			if ( lightType != MATERIAL_LIGHT_DISABLE )
+			{
+				Vector lightPosOrDir( 0, 0, 0 );
+				Vector lightColor( 0, 0, 0 );
+				const char* pLightPosOrDir = pLightKeys->GetString( (lightType == MATERIAL_LIGHT_DIRECTIONAL) ? "direction" : "position" );
+				if ( pLightPosOrDir[0] != 0 )
+				{
+					sscanf( pLightPosOrDir, "%f %f %f", &(lightPosOrDir.x), &(lightPosOrDir.y), &(lightPosOrDir.z) );
+				}
+				const char* pLightColor = pLightKeys->GetString( "color" );
+				if ( pLightColor[0] != 0 )
+				{
+					sscanf( pLightColor, "%f %f %f", &(lightColor.x), &(lightColor.y), &(lightColor.z) );
+				}
+
+				Vector lightLookAt( 0, 0, 0 );
+				float lightInnerCone = 1.0f;
+				float lightOuterCone = 10.0f;
+				if ( lightType == MATERIAL_LIGHT_SPOT )
+				{
+					const char* pLightLookAt = pLightKeys->GetString( "lookat" );
+					if ( pLightLookAt[0] != 0 )
+					{
+						sscanf( pLightLookAt, "%f %f %f", &(lightLookAt.x), &(lightLookAt.y), &(lightLookAt.z) );
+					}
+					lightInnerCone = pLightKeys->GetFloat( "inner_cone", 1.0f );
+					lightOuterCone = pLightKeys->GetFloat( "outer_cone", 8.0f );
+				}
+
+				switch ( lightType )
+				{
+					case MATERIAL_LIGHT_DIRECTIONAL:
+						m_pLightDesc[m_nNumLightDescs].InitDirectional( lightPosOrDir, lightColor );
+						break;
+					case MATERIAL_LIGHT_POINT:
+						m_pLightDesc[m_nNumLightDescs].InitPoint( lightPosOrDir, lightColor );
+						break;
+					case MATERIAL_LIGHT_SPOT:
+						m_pLightDesc[m_nNumLightDescs].InitSpot( lightPosOrDir, lightColor, lightLookAt, lightInnerCone, lightOuterCone );
+						break;
+				}
+				m_nNumLightDescs++;
+			}
+		}
+
+		pLightKeys = pLightKeys->GetNextTrueSubKey();
+	}
+}
+
+void CBaseModPlayerPanel::Paint()
+{
+	int iWidth, iHeight;
+	GetSize( iWidth, iHeight );
+
+	int screenw, screenh;
+	vgui::surface()->GetScreenSize( screenw, screenh );
+
+	int windowposx = 0, windowposy = 0;
+	GetPos( windowposx, windowposy );
+
+	int windowposright = windowposx + iWidth;
+	int windowposbottom = windowposy + iHeight;
+
+	if ( windowposright >= screenw )
+	{
+		iWidth -= (windowposright - screenw);
+	}
+	if ( windowposbottom >= screenh )
+	{
+		iHeight -= (windowposbottom - screenh);
+	}
+
+	int startx = 0, starty = 0;
+	if ( windowposx < 0 )
+	{
+		startx = -windowposx;
+		iWidth -= startx;
+	}
+	if ( windowposy < 0 )
+	{
+		starty = -windowposy;
+		iHeight -= starty;
+	}
+
+	int w, h;
+	GetSize( w, h );
+	vgui::MatSystemSurface()->Begin3DPaint( 0, 0, w, h, false );
+
+	// Set up the render state for the camera + light
+	SetupRenderState( iWidth, iHeight );
+
+	CMatRenderContextPtr pRenderContext( vgui::MaterialSystem() );
+
+	Color clrBg = GetBgColor();
+	pRenderContext->ClearColor4ub( clrBg.r(), clrBg.g(), clrBg.b(), clrBg.a() );
+	pRenderContext->ClearBuffers( false, true );
+
+	pRenderContext->CullMode( MATERIAL_CULLMODE_CCW );
+	pRenderContext->SetIntRenderingParameter( INT_RENDERPARM_WRITE_DEPTH_TO_DESTALPHA, false );
+
+	OnPaint3D();
+
+	pRenderContext->CullMode( MATERIAL_CULLMODE_CW );
+
+	vgui::MatSystemSurface()->End3DPaint();
+}
+
+extern float GetAutoPlayTime( void );
+void CBaseModPlayerPanel::OnThink()
+{
+	if ( m_MDL.GetMDL() != MDLHANDLE_INVALID )
+	{
+		m_MDL.m_flTime += gpGlobals->frametime;
+	}
+
+	if ( m_flRotationTimeLeft > 0.0f )
+	{
+		float flPercentage = m_flRotationTimeLeft / ROTATION_TIME;
+		float flDelta = m_flRotationAngleLeft * flPercentage * gpGlobals->frametime;
+		m_angPlayerModel.y += flDelta;
+		m_flRotationAngleLeft -= flDelta;
+
+		if ( m_angPlayerModel.y > 360.0f )
+			m_angPlayerModel.y -= 360.0f;
+		else if ( m_angPlayerModel.y < -360.0f )
+			m_angPlayerModel.y += 360.0f;
+
+		AngleMatrix( m_angPlayerModel, m_MDLToWorld );
+
+		m_flRotationTimeLeft -= gpGlobals->frametime;
+	}
+	else
+	{
+		m_flRotationAngleLeft = 0.0f;
+	}
+}
+
+void CBaseModPlayerPanel::OnPaint3D()
+{
+	if ( m_MDL.GetMDL() == MDLHANDLE_INVALID )
+		return;
+
+	MDLCACHE_CRITICAL_SECTION();
+
+	CMatRenderContextPtr pRenderContext( vgui::MaterialSystem() );
+	pRenderContext->BindLocalCubemap( m_DefaultEnvCubemap );
+
+	// Draw the MDL
+	CStudioHdr studioHdr( g_pMDLCache->GetStudioHdr( m_MDL.GetMDL() ), g_pMDLCache );
+
+	matrix3x4_t* pBoneToWorld = g_pStudioRender->LockBoneMatrices( studioHdr.numbones() );
+	m_MDL.SetUpBones( m_MDLToWorld, studioHdr.numbones(), pBoneToWorld );
+	g_pStudioRender->UnlockBoneMatrices();
+
+	m_MDL.Draw( m_MDLToWorld, pBoneToWorld );
+
+	// Draw the merge MDLs.
+	matrix3x4_t matMergeBoneToWorld[MAXSTUDIOBONES];
+	int nMergeCount = m_aMergeMDLs.Count();
+	for ( int iMerge = 0; iMerge < nMergeCount; ++iMerge )
+	{
+		// Get the merge studio header.
+		studiohdr_t* pStudioHdr = g_pMDLCache->GetStudioHdr( m_aMergeMDLs[iMerge].GetMDL() );
+		matrix3x4_t* pMergeBoneToWorld = &matMergeBoneToWorld[0];
+
+		// If we have a valid mesh, bonemerge it. If we have an invalid mesh we can't bonemerge because
+		// it'll crash trying to pull data from the missing header.
+		if ( pStudioHdr != NULL )
+		{
+			matrix3x4_t MDLToWorld;
+			SetIdentityMatrix( MDLToWorld );
+			CStudioHdr mergeHdr( pStudioHdr, g_pMDLCache );
+			m_aMergeMDLs[iMerge].SetupBonesWithBoneMerge( &mergeHdr, pMergeBoneToWorld, &studioHdr, pBoneToWorld, MDLToWorld );
+
+			m_aMergeMDLs[iMerge].Draw( MDLToWorld, pMergeBoneToWorld );
+		}
+	}
+
+	pRenderContext->Flush();
+}
+
+void CBaseModPlayerPanel::SetMDL( const char* pMDLName )
+{
+	MDLHandle_t hMDLFindResult = vgui::MDLCache()->FindMDL( pMDLName );
+	MDLHandle_t hMDL = pMDLName ? hMDLFindResult : MDLHANDLE_INVALID;
+	if ( vgui::MDLCache()->IsErrorModel( hMDL ) )
+	{
+		hMDL = MDLHANDLE_INVALID;
+	}
+
+	m_MDL.SetMDL( hMDL );
+	m_MDL.m_pProxyData = NULL;
+
+	Vector vecMins, vecMaxs;
+	GetMDLBoundingBox( &vecMins, &vecMaxs, hMDL, m_MDL.m_nSequence );
+
+	m_MDL.m_bWorldSpaceViewTarget = false;
+	m_MDL.m_vecViewTarget.Init( 100.0f, 0.0f, vecMaxs.z );
+
+	// FindMDL takes a reference and the the CMDL will also hold a reference for as long as it sticks around. Release the FindMDL reference.
+	int nRef = vgui::MDLCache()->Release( hMDLFindResult );
+	(void) nRef; // Avoid unreferenced variable warning
+	AssertMsg( hMDL == MDLHANDLE_INVALID || nRef > 0, "CMDLPanel::SetMDL referenced a model that has a zero ref count." );
+}
+CMDL *CBaseModPlayerPanel::SetMergeMDL( const char* pMDLName )
+{
+	// Verify that we have a root model to merge to.
+	if ( m_MDL.GetMDL() == MDLHANDLE_INVALID )
+		return NULL;
+
+	MDLHandle_t hMDLFindResult = vgui::MDLCache()->FindMDL( pMDLName );
+	MDLHandle_t hMDL = pMDLName ? hMDLFindResult : MDLHANDLE_INVALID;
+	if ( vgui::MDLCache()->IsErrorModel( hMDL ) )
+	{
+		hMDL = MDLHANDLE_INVALID;
+	}
+
+	int iIndex = m_aMergeMDLs.AddToTail();
+	if ( !m_aMergeMDLs.IsValidIndex( iIndex ) )
+		return NULL;
+
+	m_aMergeMDLs[iIndex].SetMDL( hMDL );
+
+	// FindMDL takes a reference and the the CMDL will also hold a reference for as long as it sticks around. Release the FindMDL reference.
+	int nRef = vgui::MDLCache()->Release( hMDLFindResult );
+	(void) nRef; // Avoid unreferenced variable warning
+	AssertMsg( hMDL == MDLHANDLE_INVALID || nRef > 0, "CMDLPanel::SetMergeMDL referenced a model that has a zero ref count." );
+
+	return &m_aMergeMDLs[iIndex];
+}
+
+void CBaseModPlayerPanel::ClearMergeMDLs()
+{
+	m_aMergeMDLs.Purge();
+}
+
+bool CBaseModPlayerPanel::SetBodygroup( const char* pBodygroupName, int nValue )
+{
+	CStudioHdr studioHDR( m_MDL.GetStudioHdr(), g_pMDLCache );
+	int nBodygroup = ::FindBodygroupByName( &studioHDR, pBodygroupName );
+	if ( nBodygroup == -1 )
+		return false;
+
+	::SetBodygroup( &studioHDR, m_MDL.m_nBody, nBodygroup, nValue );
+	return true;
+}
+
+void CBaseModPlayerPanel::PlaySequence( const char* pszSequenceName )
+{
+	CStudioHdr studioHDR( m_MDL.GetStudioHdr(), g_pMDLCache );
+	int iSeq = ::LookupSequence( &studioHDR, pszSequenceName );
+	if ( iSeq != ACT_INVALID )
+	{
+		m_MDL.m_nSequence = iSeq;
+		m_MDL.m_flTime = 0.0f;
+	}
+}
 
 //-----------------------------------------------------------------------------
 // Purpose: Constructor
 //-----------------------------------------------------------------------------
-CBasePanel::CBasePanel() : Panel(NULL, "BaseGameUIPanel")
-{
-	if( NeedProportional() )
-		SetProportional( true );
-
+CBaseModPanel::CBaseModPanel() : EditablePanel(NULL, "BaseGameUIPanel")
+{	
 	g_pBasePanel = this;
 	m_bLevelLoading = false;
 	m_eBackgroundState = BACKGROUND_INITIAL;
 	m_flTransitionStartTime = 0.0f;
 	m_flTransitionEndTime = 0.0f;
-	m_flFrameFadeInTime = 0.5f;
 	m_bRenderingBackgroundTransition = false;
 	m_bFadingInMenus = false;
 	m_bEverActivated = false;
 	m_iGameMenuInset = 24;
 	m_bPlatformMenuInitialized = false;
-	m_bHaveDarkenedBackground = false;
-	m_bHaveDarkenedTitleText = true;
-	m_bForceTitleTextUpdate = true;
-	m_BackdropColor = Color(0, 0, 0, 128);
 	m_pConsoleAnimationController = NULL;
 	m_pConsoleControlSettings = NULL;
 	m_bCopyFrameBuffer = false;
@@ -869,21 +1256,17 @@ CBasePanel::CBasePanel() : Panel(NULL, "BaseGameUIPanel")
 	// start the menus fully transparent
 	SetMenuAlpha( 0 );
 
+	// do any costly resource prefetching now....
+	// PiMoN: even I myself get so much stutter when opening these
+	m_hOptionsDialog = new COptionsDialog( this );
+	m_hOptionsDialog->MarkForDeletion();
+	m_hModOptionsDialog = new CModOptionsDialog( this );
+	m_hModOptionsDialog->MarkForDeletion();
+	m_hCreateMultiplayerGameDialog = new CCreateMultiplayerGameDialog( this );
+	m_hCreateMultiplayerGameDialog->MarkForDeletion();
+	
 	if ( GameUI().IsConsoleUI() )
 	{
-		// do any costly resource prefetching now....
-		// force the new dialog to get all of its chapter pics
-		g_bIsCreatingNewGameMenuForPreFetching = true;
-		m_hNewGameDialog = new CNewGameDialog( this, false );
-		m_hNewGameDialog->MarkForDeletion();
-		g_bIsCreatingNewGameMenuForPreFetching = false;
-
-		m_hOptionsDialog_Xbox = new COptionsDialogXbox( this );
-		m_hOptionsDialog_Xbox->MarkForDeletion();
-
-		m_hControllerDialog = new CControllerDialog( this );
-		m_hControllerDialog->MarkForDeletion();
-		
 		ArmFirstMenuItem();
 		m_pConsoleAnimationController->StartAnimationSequence( "InitializeUILayout" );
 	}
@@ -914,21 +1297,31 @@ CBasePanel::CBasePanel() : Panel(NULL, "BaseGameUIPanel")
 			m_iGameID = CONTEXT_GAME_GAME_TEAM_FORTRESS;
 			m_bSinglePlayer = false;
 		}
+
 	}
 
-	if( IsGameConsole() )
-	{
-		AddUrlButton( this, "vgui/\x64\x69\x73\x63\x6f\x72\x64\x5f\x6c\x6f\x67\x6f", "\x68\x74\x74\x70\x73\x3a\x2f\x2f\x64\x69\x73\x63\x6f\x72\x64\x2e\x67\x67\x2f\x68\x5a\x52\x42\x37\x57\x4d\x67\x47\x77" );
-		AddUrlButton( this, "vgui/\x74\x77\x69\x74\x74\x65\x72\x5f\x6c\x6f\x67\x6f", "\x68\x74\x74\x70\x73\x3a\x2f\x2f\x74\x77\x69\x74\x74\x65\x72\x2e\x63\x6f\x6d\x2f\x6e\x69\x6c\x6c\x65\x72\x75\x73\x72" );
-		AddUrlButton( this, "vgui/\x74\x65\x6c\x65\x67\x72\x61\x6d\x5f\x6c\x6f\x67\x6f", "\x68\x74\x74\x70\x73\x3a\x2f\x2f\x74\x2e\x6d\x65\x2f\x6e\x69\x6c\x6c\x65\x72\x75\x73\x72\x5f\x73\x6f\x75\x72\x63\x65" );
-		AddUrlButton( this, "vgui/\x67\x69\x74\x68\x75\x62\x5f\x6c\x6f\x67\x6f", "\x68\x74\x74\x70\x73\x3a\x2f\x2f\x67\x69\x74\x68\x75\x62\x2e\x63\x6f\x6d\x2f\x6e\x69\x6c\x6c\x65\x72\x75\x73\x72\x2f\x73\x6f\x75\x72\x63\x65\x2d\x65\x6e\x67\x69\x6e\x65" );
-	}
+	m_VideoMaterial = NULL;
+	m_pMaterial = NULL;
+	m_nPlaybackWidth = m_nPlaybackHeight = 0;
+	m_flU = m_flV = 0.0f;
+	m_bVideoReady = false;
+
+	m_pPlayerModel = new CBaseModPlayerPanel( this, "PlayerModel" );
+	m_iCTAgent = -1;
+	m_iTAgent = -1;
+	m_iCTGloves = -1;
+	m_iTGloves = -1;
+	m_iCTWeapon = -1;
+	m_iTWeapon = -1;
+	m_iAgentToUse = -1;
+
+	LoadControlSettings( "resource/mainmenu.res" );
 }
 
 //-----------------------------------------------------------------------------
 // Purpose: Xbox 360 - Get the console UI keyvalues to pass to LoadControlSettings()
 //-----------------------------------------------------------------------------
-KeyValues *CBasePanel::GetConsoleControlSettings( void )
+KeyValues *CBaseModPanel::GetConsoleControlSettings( void )
 {
 	return m_pConsoleControlSettings;
 }
@@ -936,7 +1329,7 @@ KeyValues *CBasePanel::GetConsoleControlSettings( void )
 //-----------------------------------------------------------------------------
 // Purpose: Causes the first menu item to be armed
 //-----------------------------------------------------------------------------
-void CBasePanel::ArmFirstMenuItem( void )
+void CBaseModPanel::ArmFirstMenuItem( void )
 {
 	UpdateGameMenus();
 
@@ -951,8 +1344,9 @@ void CBasePanel::ArmFirstMenuItem( void )
 	}
 }
 
-CBasePanel::~CBasePanel()
+CBaseModPanel::~CBaseModPanel()
 {
+	DestroyVideo();
 	g_pBasePanel = NULL;
 
 	if ( vgui::surface() )
@@ -993,6 +1387,7 @@ static const char *g_rgValidCommands[] =
 	"OpenSaveGameDialog",
 	"OpenCustomMapsDialog",
 	"OpenOptionsDialog",
+	"OpenModOptionsDialog",
 	"OpenBenchmarkDialog",
 	"OpenServerBrowser",
 	"OpenFriendsDialog",
@@ -1076,7 +1471,7 @@ static ConCommand gamemenucommand( "gamemenucommand", CC_GameMenuCommand, "Issue
 //-----------------------------------------------------------------------------
 // Purpose: paints the main background image
 //-----------------------------------------------------------------------------
-void CBasePanel::PaintBackground()
+void CBaseModPanel::PaintBackground()
 {
 	if ( !GameUI().IsInLevel() || g_hLoadingDialog.Get() || m_ExitingFrameCount )
 	{
@@ -1088,14 +1483,6 @@ void CBasePanel::PaintBackground()
 		// only valid during loading from level to level
 		m_bUseRenderTargetImage = false;
 	}
-
-	if ( m_flBackgroundFillAlpha )
-	{
-		int swide, stall;
-		surface()->GetScreenSize(swide, stall);
-		surface()->DrawSetColor(0, 0, 0, m_flBackgroundFillAlpha);
-		surface()->DrawFilledRect(0, 0, swide, stall);
-	}
 }
 
 //-----------------------------------------------------------------------------
@@ -1104,7 +1491,7 @@ void CBasePanel::PaintBackground()
 // NOTE: These states change at funny times and overlap. They CANNOT be
 // used to demarcate exact transitions.
 //-----------------------------------------------------------------------------
-void CBasePanel::UpdateBackgroundState()
+void CBaseModPanel::UpdateBackgroundState()
 {
 	if ( m_ExitingFrameCount )
 	{
@@ -1133,122 +1520,12 @@ void CBasePanel::UpdateBackgroundState()
 	{
 		SetBackgroundRenderState( BACKGROUND_DISCONNECTED );
 	}
-
-	if ( GameUI().IsConsoleUI() )
-	{
-		if ( !m_ExitingFrameCount && !m_bLevelLoading && !g_hLoadingDialog.Get() && GameUI().IsInLevel() )
-		{
-			// paused
-			if ( m_flBackgroundFillAlpha == 0.0f )
-				m_flBackgroundFillAlpha = 120.0f;
-		}
-		else
-		{
-			m_flBackgroundFillAlpha = 0;
-		}
-
-		// console ui has completely different menu/dialog/fill/fading behavior
-		return;
-	}
-
-	// don't evaluate the rest until we've initialized the menus
-	if ( !m_bPlatformMenuInitialized )
-		return;
-
-	// check for background fill
-	// fill over the top if we have any dialogs up
-	int i;
-	bool bHaveActiveDialogs = false;
-	bool bIsInLevel = GameUI().IsInLevel();
-	for ( i = 0; i < GetChildCount(); ++i )
-	{
-		VPANEL child = ipanel()->GetChild( GetVPanel(), i );
-		if ( child 
-			&& ipanel()->IsVisible( child ) 
-			&& ipanel()->IsPopup( child )
-			&& child != m_pGameMenu->GetVPanel() )
-		{
-			bHaveActiveDialogs = true;
-		}
-	}
-	// see if the base gameui panel has dialogs hanging off it (engine stuff, console, bug reporter)
-	VPANEL parent = GetVParent();
-	for ( i = 0; i < ipanel()->GetChildCount( parent ); ++i )
-	{
-		VPANEL child = ipanel()->GetChild( parent, i );
-		if ( child 
-			&& ipanel()->IsVisible( child ) 
-			&& ipanel()->IsPopup( child )
-			&& child != GetVPanel() )
-		{
-			bHaveActiveDialogs = true;
-		}
-	}
-
-	// check to see if we need to fade in the background fill
-	bool bNeedDarkenedBackground = (bHaveActiveDialogs || bIsInLevel);
-	if ( m_bHaveDarkenedBackground != bNeedDarkenedBackground )
-	{
-		// fade in faster than we fade out
-		float targetAlpha, duration;
-		if ( bNeedDarkenedBackground )
-		{
-			// fade in background tint
-			targetAlpha = m_BackdropColor[3];
-			duration = m_flFrameFadeInTime;
-		}
-		else
-		{
-			// fade out background tint
-			targetAlpha = 0.0f;
-			duration = 2.0f;
-		}
-
-		m_bHaveDarkenedBackground = bNeedDarkenedBackground;
-		vgui::GetAnimationController()->RunAnimationCommand( this, "m_flBackgroundFillAlpha", targetAlpha, 0.0f, duration, AnimationController::INTERPOLATOR_LINEAR );
-	}
-
-	// check to see if the game title should be dimmed
-	// don't transition on level change
-	if ( m_bLevelLoading )
-		return;
-
-	bool bNeedDarkenedTitleText = bHaveActiveDialogs;
-	if (m_bHaveDarkenedTitleText != bNeedDarkenedTitleText || m_bForceTitleTextUpdate)
-	{
-		float targetTitleAlpha, duration;
-		if (bHaveActiveDialogs)
-		{
-			// fade out title text
-			duration = m_flFrameFadeInTime;
-			targetTitleAlpha = 32.0f;
-		}
-		else
-		{
-			// fade in title text
-			duration = 2.0f;
-			targetTitleAlpha = 255.0f;
-		}
-
-		if ( m_pGameLogo )
-		{
-			vgui::GetAnimationController()->RunAnimationCommand( m_pGameLogo, "alpha", targetTitleAlpha, 0.0f, duration, AnimationController::INTERPOLATOR_LINEAR );
-		}
-
-		// Msg( "animating title (%d => %d at time %.2f)\n", m_pGameMenuButtons[0]->GetAlpha(), (int)targetTitleAlpha, engine->Time());
-		for ( i=0; i<m_pGameMenuButtons.Count(); ++i )
-		{
-			vgui::GetAnimationController()->RunAnimationCommand( m_pGameMenuButtons[i], "alpha", targetTitleAlpha, 0.0f, duration, AnimationController::INTERPOLATOR_LINEAR );
-		}
-		m_bHaveDarkenedTitleText = bNeedDarkenedTitleText;
-		m_bForceTitleTextUpdate = false;
-	}
 }
 
 //-----------------------------------------------------------------------------
 // Purpose: sets how the game background should render
 //-----------------------------------------------------------------------------
-void CBasePanel::SetBackgroundRenderState(EBackgroundState state)
+void CBaseModPanel::SetBackgroundRenderState(EBackgroundState state)
 {
 	if ( state == m_eBackgroundState )
 	{
@@ -1265,7 +1542,6 @@ void CBasePanel::SetBackgroundRenderState(EBackgroundState state)
 			dev_loadtime_mainmenu->SetValue( frametime );
 		}
 	}
-
 
 	m_bRenderingBackgroundTransition = false;
 	m_bFadingInMenus = false;
@@ -1295,7 +1571,7 @@ void CBasePanel::SetBackgroundRenderState(EBackgroundState state)
 		// make the menus visible
 		m_bFadingInMenus = true;
 		m_flFadeMenuStartTime = frametime;
-		m_flFadeMenuEndTime = frametime + 3.0f;
+		m_flFadeMenuEndTime = frametime + 0.5f;
 
 		if ( state == BACKGROUND_MAINMENU )
 		{
@@ -1304,6 +1580,12 @@ void CBasePanel::SetBackgroundRenderState(EBackgroundState state)
 			m_flTransitionStartTime = frametime;
 			m_flTransitionEndTime = frametime + 3.0f;
 		}
+
+		// update main menu music
+		if ( !GameUI().IsBackgroundMusicPlaying() )
+			GameUI().SetBackgroundMusicDesired( true );
+
+		RestartBackgroundVideo();
 	}
 	else if ( state == BACKGROUND_LOADING )
 	{
@@ -1314,6 +1596,9 @@ void CBasePanel::SetBackgroundRenderState(EBackgroundState state)
 
 		// hide the menus
 		SetMenuAlpha( 0 );
+
+		// update main menu music
+		GameUI().SetBackgroundMusicDesired( false );
 	}
 	else if ( state == BACKGROUND_LEVEL )
 	{
@@ -1322,9 +1607,11 @@ void CBasePanel::SetBackgroundRenderState(EBackgroundState state)
 	}
 
 	m_eBackgroundState = state;
+
+	UpdateAgentModel();
 }
 
-void CBasePanel::StartExitingProcess()
+void CBaseModPanel::StartExitingProcess()
 {
 	// must let a non trivial number of screen swaps occur to stabilize image
 	// ui runs in a constrained state, while shutdown is occurring
@@ -1345,8 +1632,14 @@ void CBasePanel::StartExitingProcess()
 //-----------------------------------------------------------------------------
 // Purpose: Size should only change on first vgui frame after startup
 //-----------------------------------------------------------------------------
-void CBasePanel::OnSizeChanged( int newWide, int newTall )
+void CBaseModPanel::OnSizeChanged( int newWide, int newTall )
 {
+	if ( m_bVideoReady )
+	{
+		// restart the video so its resized for the new screen size
+		RestartBackgroundVideo();
+	}
+
 	// Recenter message dialogs
 	m_MessageDialogHandler.PositionDialogs( newWide, newTall );
 
@@ -1354,12 +1647,15 @@ void CBasePanel::OnSizeChanged( int newWide, int newTall )
 	{
 		m_hMatchmakingBasePanel->SetBounds( 0, 0, newWide, newTall );
 	}
+
+	// resize agent panel
+	UpdateAgentModel();
 }
 
 //-----------------------------------------------------------------------------
 // Purpose: notifications
 //-----------------------------------------------------------------------------
-void CBasePanel::OnLevelLoadingStarted()
+void CBaseModPanel::OnLevelLoadingStarted()
 {
 	m_bLevelLoading = true;
 
@@ -1381,7 +1677,7 @@ void CBasePanel::OnLevelLoadingStarted()
 //-----------------------------------------------------------------------------
 // Purpose: notification
 //-----------------------------------------------------------------------------
-void CBasePanel::OnLevelLoadingFinished()
+void CBaseModPanel::OnLevelLoadingFinished()
 {
 	m_bLevelLoading = false;
 
@@ -1392,9 +1688,273 @@ void CBasePanel::OnLevelLoadingFinished()
 }
 
 //-----------------------------------------------------------------------------
+// Purpose: Begins playback of a movie
+// Output : Returns true on success, false on failure.
+//-----------------------------------------------------------------------------
+bool CBaseModPanel::BeginPlayback( const char *pFilename )
+{
+	// need working video services
+	if ( g_pVideo == NULL )
+		return false;
+
+	// Create a new video material
+	if ( m_VideoMaterial != NULL )
+	{
+		g_pVideo->DestroyVideoMaterial( m_VideoMaterial );
+		m_VideoMaterial = NULL;
+	}
+
+	if ( pFilename == NULL )
+		return false;
+
+	m_VideoMaterial = g_pVideo->CreateVideoMaterial( "VideoMaterial", pFilename, "GAME",
+													VideoPlaybackFlags::DEFAULT_MATERIAL_OPTIONS,
+													VideoSystem::DETERMINE_FROM_FILE_EXTENSION, false );
+	
+	if ( m_VideoMaterial == NULL )
+		return false;
+
+	m_VideoMaterial->SetLooping( true );
+
+	int nWidth, nHeight;
+	m_VideoMaterial->GetVideoImageSize( &nWidth, &nHeight );
+	m_VideoMaterial->GetVideoTexCoordRange( &m_flU, &m_flV );
+	m_pMaterial = m_VideoMaterial->GetMaterial();
+
+	int nScreenWidth, nScreenHeight;
+	GetSize( nScreenWidth, nScreenHeight );
+	
+	m_nPlaybackWidth = RoundFloatToInt( nScreenHeight * ((float)nWidth / (float)nHeight) ); // keep the aspect ration
+	if ( m_nPlaybackWidth < nScreenWidth )
+		m_nPlaybackWidth = nScreenWidth; // but not if screen is too wide
+	m_nPlaybackHeight = nScreenHeight;
+
+	return true;
+}
+
+//-----------------------------------------------------------------------------
 // Draws the background image.
 //-----------------------------------------------------------------------------
-void CBasePanel::DrawBackgroundImage()
+void CBaseModPanel::RestartBackgroundVideo()
+{
+	m_bVideoReady = BeginPlayback( GetBackgroundMovieFile() );
+}
+
+void CBaseModPanel::DestroyVideo()
+{
+	// Shut down this video, destroy the video material
+	if ( g_pVideo != NULL && m_VideoMaterial != NULL )
+	{
+		g_pVideo->DestroyVideoMaterial( m_VideoMaterial );
+		m_VideoMaterial = NULL;
+	}
+	m_bVideoReady = false;
+}
+
+const char *CBaseModPanel::GetBackgroundMovieFile()
+{
+	int index = Clamp( cl_menu_background.GetInt(), 0, (int) ARRAYSIZE( s_MenuBackgrounds ) - 1 );
+	if ( index == 0 )
+	{
+		// a random background
+		index = RandomInt( 1, ARRAYSIZE( s_MenuBackgrounds ) - 1 );
+	}
+	return s_MenuBackgrounds[index].szFilePath;
+}
+
+void CBaseModPanel::DrawBackgroundMovie()
+{
+	if ( !m_VideoMaterial )
+	{
+		m_bVideoReady = false;
+		return;
+	}
+
+	if ( m_VideoMaterial->Update() == false )
+	{
+		m_bVideoReady = false;
+		return;
+	}
+
+	// Black out the background (we could omit drawing under the video surface, but this is straight-forward)
+	vgui::surface()->DrawSetColor( 0, 0, 0, 255 );
+	vgui::surface()->DrawFilledRect( 0, 0, GetWide(), GetTall() );
+
+	// Draw the polys to draw this out
+	CMatRenderContextPtr pRenderContext( materials );
+
+	pRenderContext->MatrixMode( MATERIAL_VIEW );
+	pRenderContext->PushMatrix();
+	pRenderContext->LoadIdentity();
+
+	pRenderContext->MatrixMode( MATERIAL_PROJECTION );
+	pRenderContext->PushMatrix();
+	pRenderContext->LoadIdentity();
+
+	pRenderContext->Bind( m_pMaterial, NULL );
+
+	CMeshBuilder meshBuilder;
+	IMesh* pMesh = pRenderContext->GetDynamicMesh( true );
+	meshBuilder.Begin( pMesh, MATERIAL_QUADS, 1 );
+
+	float flLeftX = (GetWide() - m_nPlaybackWidth) / 2; // xpos
+	float flRightX = flLeftX + (m_nPlaybackWidth - 1);
+
+	float flTopY = 0; // ypos
+	float flBottomY = flTopY + (m_nPlaybackHeight - 1);
+
+	// Map our UVs to cut out just the portion of the video we're interested in
+	float flLeftU = 0.0f;
+	float flTopV = 0.0f;
+
+	// We need to subtract off a pixel to make sure we don't bleed
+	float flRightU = m_flU - (1.0f / (float) m_nPlaybackWidth);
+	float flBottomV = m_flV - (1.0f / (float) m_nPlaybackHeight);
+
+	// Get the current viewport size
+	int vx, vy, vw, vh;
+	pRenderContext->GetViewport( vx, vy, vw, vh );
+
+	// map from screen pixel coords to -1..1
+	flRightX = FLerp( -1, 1, 0, vw, flRightX );
+	flLeftX = FLerp( -1, 1, 0, vw, flLeftX );
+	flTopY = FLerp( 1, -1, 0, vh, flTopY );
+	flBottomY = FLerp( 1, -1, 0, vh, flBottomY );
+
+	for ( int corner = 0; corner<4; corner++ )
+	{
+		bool bLeft = (corner == 0) || (corner == 3);
+		meshBuilder.Position3f( (bLeft) ? flLeftX : flRightX, (corner & 2) ? flBottomY : flTopY, 0.0f );
+		meshBuilder.Normal3f( 0.0f, 0.0f, 1.0f );
+		meshBuilder.TexCoord2f( 0, (bLeft) ? flLeftU : flRightU, (corner & 2) ? flBottomV : flTopV );
+		meshBuilder.TangentS3f( 0.0f, 1.0f, 0.0f );
+		meshBuilder.TangentT3f( 1.0f, 0.0f, 0.0f );
+		meshBuilder.Color4f( 1.0f, 1.0f, 1.0f, 1.0f );
+		meshBuilder.AdvanceVertex();
+	}
+
+	meshBuilder.End();
+	pMesh->Draw();
+
+	pRenderContext->MatrixMode( MATERIAL_VIEW );
+	pRenderContext->PopMatrix();
+
+	pRenderContext->MatrixMode( MATERIAL_PROJECTION );
+	pRenderContext->PopMatrix();
+}
+
+void CBaseModPanel::UpdateAgentModel()
+{
+	// PiMoN: I hate this spaghetti code.
+
+	bool bUpdateAgent = false;
+
+	if ( m_iAgentToUse != loadout_mainmenu_agent.GetInt() )
+	{
+		m_iAgentToUse = loadout_mainmenu_agent.GetInt();
+		bUpdateAgent = true;
+	}
+
+	if ( m_iAgentToUse == 0 || (m_eBackgroundState != BACKGROUND_MAINMENU && m_eBackgroundState != BACKGROUND_DISCONNECTED) )
+	{
+		m_pPlayerModel->SetVisible( false );
+		return;
+	}
+	else
+	{
+		int wide, tall;
+		surface()->GetScreenSize( wide, tall );
+		m_pPlayerModel->SetBounds( wide / 2, 0, wide / 2, tall );
+		m_pPlayerModel->SetVisible( true );
+	}
+
+	if ( m_iAgentToUse == 1 )
+	{
+		if ( m_iTAgent != loadout_slot_agent_t.GetInt() )
+		{
+			m_iTAgent = loadout_slot_agent_t.GetInt();
+			bUpdateAgent = true;
+		}
+		if ( m_iTGloves != loadout_slot_gloves_t.GetInt() )
+		{
+			m_iTGloves = loadout_slot_gloves_t.GetInt();
+			bUpdateAgent = true;
+		}
+		if ( m_iTWeapon != loadout_mainmenu_weapon_t.GetInt() )
+		{
+			m_iTWeapon = loadout_mainmenu_weapon_t.GetInt();
+			bUpdateAgent = true;
+		}
+	}
+	else
+	{
+		if ( m_iCTAgent != loadout_slot_agent_ct.GetInt() )
+		{
+			m_iCTAgent = loadout_slot_agent_ct.GetInt();
+			bUpdateAgent = true;
+		}
+		if ( m_iCTGloves != loadout_slot_gloves_ct.GetInt() )
+		{
+			m_iCTGloves = loadout_slot_gloves_ct.GetInt();
+			bUpdateAgent = true;
+		}
+		if ( m_iCTWeapon != loadout_mainmenu_weapon_ct.GetInt() )
+		{
+			m_iCTWeapon = loadout_mainmenu_weapon_ct.GetInt();
+			bUpdateAgent = true;
+		}
+	}
+
+	if ( bUpdateAgent )
+	{
+		m_pPlayerModel->ClearMergeMDLs();
+
+		if ( m_iAgentToUse == 1 )
+		{
+			const char* pszModel = GetCSAgentInfoT( m_iTAgent )->m_szModel;
+			m_pPlayerModel->SetMDL( pszModel );
+			m_pPlayerModel->SetMergeMDL( GetCSMainMenuWeaponT( m_iTWeapon )->m_pszModel );
+			m_pPlayerModel->PlaySequence( GetCSMainMenuWeaponT( m_iTWeapon )->m_pszSequence );
+
+			if ( m_iTGloves > 0 )
+			{
+				if ( m_pPlayerModel->SetBodygroup( "gloves", 1 ) )
+				{
+					CMDL* pGloves = m_pPlayerModel->SetMergeMDL( GetGlovesInfo( m_iTGloves )->szWorldModel );
+					if ( pGloves )
+						pGloves->m_nSkin = GetPlayerViewmodelArmConfigForPlayerModel( pszModel )->iSkintoneIndex;
+				}
+			}
+			else
+			{
+				m_pPlayerModel->SetBodygroup( "gloves", 0 );
+			}
+		}
+		else
+		{
+			const char* pszModel = GetCSAgentInfoCT( m_iCTAgent )->m_szModel;
+			m_pPlayerModel->SetMDL( pszModel );
+			m_pPlayerModel->SetMergeMDL( GetCSMainMenuWeaponCT( m_iCTWeapon )->m_pszModel );
+			m_pPlayerModel->PlaySequence( GetCSMainMenuWeaponCT( m_iCTWeapon )->m_pszSequence );
+
+			if ( m_iCTGloves > 0 )
+			{
+				if ( m_pPlayerModel->SetBodygroup( "gloves", 1 ) )
+				{
+					CMDL* pGloves = m_pPlayerModel->SetMergeMDL( GetGlovesInfo( m_iCTGloves )->szWorldModel );
+					if ( pGloves )
+						pGloves->m_nSkin = GetPlayerViewmodelArmConfigForPlayerModel( pszModel )->iSkintoneIndex;
+				}
+			}
+			else
+			{
+				m_pPlayerModel->SetBodygroup( "gloves", 0 );
+			}
+		}
+	}
+}
+
+void CBaseModPanel::DrawBackgroundImage()
 {
 	if ( IsX360() && m_bCopyFrameBuffer )
 	{
@@ -1429,28 +1989,40 @@ void CBasePanel::DrawBackgroundImage()
 		alpha = 255 - clamp( alpha, 0, 255 );
 	}
 
-	int iImageID = m_iBackgroundImageID;
-	if ( IsX360() )
+	if ( m_bVideoReady )
 	{
-		if ( m_ExitingFrameCount )
+		DrawBackgroundMovie();
+	}
+	else
+	{
+		int iImageID = m_iBackgroundImageID;
+		if ( IsX360() )
 		{
-			if ( !m_bRestartSameGame )
+			if ( m_ExitingFrameCount )
 			{
-				iImageID = m_iProductImageID;
+				if ( !m_bRestartSameGame )
+				{
+					iImageID = m_iProductImageID;
+				}
+			}
+			else if ( m_bUseRenderTargetImage )
+			{
+				// the render target image must be opaque, the alpha channel contents are unknown
+				// it is strictly an opaque background image and never used as an overlay
+				iImageID = m_iRenderTargetImageID;
+				alpha = 255;
 			}
 		}
-		else if ( m_bUseRenderTargetImage )
-		{
-			// the render target image must be opaque, the alpha channel contents are unknown
-			// it is strictly an opaque background image and never used as an overlay
-			iImageID = m_iRenderTargetImageID;
-			alpha = 255;
-		}
+
+		surface()->DrawSetColor( 255, 255, 255, alpha );
+		surface()->DrawSetTexture( iImageID );
+		surface()->DrawTexturedRect( 0, 0, wide, tall );
 	}
 
-	surface()->DrawSetColor( 255, 255, 255, alpha );
-	surface()->DrawSetTexture( iImageID );
-	surface()->DrawTexturedRect( 0, 0, wide, tall );
+	// hack to keep the loading image above the bink video
+	// TODO: why is the loading image below the video in the first place??
+	float zpos = surface()->GetZPos();
+	g_pMatSystemSurface->SetZPos( 1.0f );
 
 	if ( IsX360() && m_ExitingFrameCount )
 	{
@@ -1492,19 +2064,22 @@ void CBasePanel::DrawBackgroundImage()
 			// goes from [0..255]
 			alpha = (frametime - m_flFadeMenuStartTime) / (m_flFadeMenuEndTime - m_flFadeMenuStartTime) * 255;
 			alpha = clamp( alpha, 0, 255 );
-			m_pGameMenu->SetAlpha( alpha );
+			SetMenuAlpha( alpha );
 			if ( alpha == 255 )
 			{
 				m_bFadingInMenus = false;
 			}
 		}
 	}
+
+	// restore the original zpos
+	g_pMatSystemSurface->SetZPos( zpos );
 }
 
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::CreateGameMenu()
+void CBaseModPanel::CreateGameMenu()
 {
 	// load settings from config file
 	KeyValues *datafile = new KeyValues("GameMenu");
@@ -1531,7 +2106,7 @@ void CBasePanel::CreateGameMenu()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::CreateGameLogo()
+void CBaseModPanel::CreateGameLogo()
 {
 	if ( ModInfo().UseGameLogo() )
 	{
@@ -1541,9 +2116,6 @@ void CBasePanel::CreateGameLogo()
 		{
 			SETUP_PANEL( m_pGameLogo );
 			m_pGameLogo->InvalidateLayout( true, true );
-
-			// start invisible
-			m_pGameLogo->SetAlpha( 0 );
 		}
 	}
 	else
@@ -1552,7 +2124,7 @@ void CBasePanel::CreateGameLogo()
 	}
 }
 
-void CBasePanel::CheckBonusBlinkState()
+void CBaseModPanel::CheckBonusBlinkState()
 {
 #ifdef _X360
 	// On 360 if we have a storage device at this point and try to read the bonus data it can't find the bonus file!
@@ -1571,7 +2143,7 @@ void CBasePanel::CheckBonusBlinkState()
 //-----------------------------------------------------------------------------
 // Purpose: Checks to see if menu items need to be enabled/disabled
 //-----------------------------------------------------------------------------
-void CBasePanel::UpdateGameMenus()
+void CBaseModPanel::UpdateGameMenus()
 {
 	// check our current state
 	bool isInGame = GameUI().IsInLevel();
@@ -1597,31 +2169,11 @@ void CBasePanel::UpdateGameMenus()
 // Purpose: sets up the game menu from the keyvalues
 //			the game menu is hierarchial, so this is recursive
 //-----------------------------------------------------------------------------
-CGameMenu *CBasePanel::RecursiveLoadGameMenu(KeyValues *datafile)
+CGameMenu *CBaseModPanel::RecursiveLoadGameMenu(KeyValues *datafile)
 {
 	CGameMenu *menu = new CGameMenu(this, datafile->GetName());
 
-	wchar_t *pString = g_pVGuiLocalize->Find( "#GameUI_Console" );
-
-	if( pString )
-		menu->AddMenuItem("Console", V_wcsupr(pString), "OpenConsole", this);
-	else
-		menu->AddMenuItem("Console", "CONSOLE", "OpenConsole", this);
-
-	bool bFoundServerBrowser = false;
-
-	for (KeyValues *dat = datafile->GetFirstSubKey(); dat != NULL; dat = dat->GetNextKey())
-	{
-		const char *label = dat->GetString("label", "<unknown>");
-		const char *cmd = dat->GetString("command", NULL);
-		const char *name = dat->GetString("name", label);
-
-		if( cmd && Q_strcmp(cmd, "OpenServerBrowser") == 0 )
-			bFoundServerBrowser = true;
-	}
-
-	if( !bFoundServerBrowser && !ModInfo().IsSinglePlayerOnly() )
-		menu->AddMenuItem("AntiM*dG*yButton", "#GameUI_GameMenu_FindServers", "OpenServerBrowser", this);
+	menu->AddMenuItem("Console", "CONSOLE", "OpenConsole", this);
 
 	// loop through all the data adding items to the menu
 	for (KeyValues *dat = datafile->GetFirstSubKey(); dat != NULL; dat = dat->GetNextKey())
@@ -1630,8 +2182,7 @@ CGameMenu *CBasePanel::RecursiveLoadGameMenu(KeyValues *datafile)
 		const char *cmd = dat->GetString("command", NULL);
 		const char *name = dat->GetString("name", label);
 
-		if ( cmd && (!Q_stricmp( cmd, "OpenFriendsDialog" )
-			|| !Q_stricmp( cmd, "engine bug" )) )
+		if ( cmd && !Q_stricmp( cmd, "OpenFriendsDialog" ) && bSteamCommunityFriendsVersion )
 			continue;
 
 		menu->AddMenuItem(name, label, cmd, this, dat);
@@ -1643,7 +2194,7 @@ CGameMenu *CBasePanel::RecursiveLoadGameMenu(KeyValues *datafile)
 //-----------------------------------------------------------------------------
 // Purpose: update the taskbar a frame
 //-----------------------------------------------------------------------------
-void CBasePanel::RunFrame()
+void CBaseModPanel::RunFrame()
 {
 	InvalidateLayout();
 	vgui::GetAnimationController()->UpdateAnimations( engine->Time() );
@@ -1703,7 +2254,7 @@ void CBasePanel::RunFrame()
 //-----------------------------------------------------------------------------
 // Purpose: Tells XBox Live our user is in the current game's menu
 //-----------------------------------------------------------------------------
-void CBasePanel::UpdateRichPresenceInfo()
+void CBaseModPanel::UpdateRichPresenceInfo()
 {
 #if defined( _X360 )
 	// For all other users logged into this console (not primary), set to idle to satisfy cert
@@ -1748,7 +2299,7 @@ void CBasePanel::UpdateRichPresenceInfo()
 //-----------------------------------------------------------------------------
 // Purpose: Lays out the position of the taskbar
 //-----------------------------------------------------------------------------
-void CBasePanel::PerformLayout()
+void CBaseModPanel::PerformLayout()
 {
 	BaseClass::PerformLayout();
 
@@ -1771,7 +2322,7 @@ void CBasePanel::PerformLayout()
 	for ( int i=0; i<m_pGameMenuButtons.Count(); ++i )
 	{
 		// Get the size of the logo text
-		// int textWide, textTall;
+		//int textWide, textTall;
 		m_pGameMenuButtons[i]->SizeToContents();
 		//vgui::surface()->GetTextSize( m_pGameMenuButtons[i]->GetFont(), ModInfo().GetGameTitle(), textWide, textTall );
 
@@ -1795,13 +2346,18 @@ void CBasePanel::PerformLayout()
 	}
 	m_pGameMenu->SetPos(m_iGameMenuPos.x, idealMenuY);
 
+	if ( m_iGameMenuWidth < m_pGameMenu->GetHighestItemWidth() )
+		m_iGameMenuWidth = m_pGameMenu->GetHighestItemWidth();
+
+	m_pGameMenu->SetFixedWidth( m_iGameMenuWidth );
+
 	UpdateGameMenus();
 }
 
 //-----------------------------------------------------------------------------
 // Purpose: Loads scheme information
 //-----------------------------------------------------------------------------
-void CBasePanel::ApplySchemeSettings(IScheme *pScheme)
+void CBaseModPanel::ApplySchemeSettings(IScheme *pScheme)
 {
 	int i;
 	BaseClass::ApplySchemeSettings(pScheme);
@@ -1816,12 +2372,10 @@ void CBasePanel::ApplySchemeSettings(IScheme *pScheme)
 		m_iGameTitlePos.RemoveAll();
 		for ( i=0; i<m_pGameMenuButtons.Count(); ++i )
 		{
-			m_pGameMenuButtons[i]->SetFont(pClientScheme->GetFont("ClientTitleFont", true));
+			m_pGameMenuButtons[i]->SetFont(pClientScheme->GetFont(CFmtStr("ClientTitle%dFont", i+1), true));
 			m_iGameTitlePos.AddToTail( coord() );
-			m_iGameTitlePos[i].x = atoi(pClientScheme->GetResourceString( CFmtStr( "Main.Title%d.X", i+1 ) ) );
-			m_iGameTitlePos[i].x = scheme()->GetProportionalScaledValue( m_iGameTitlePos[i].x );
-			m_iGameTitlePos[i].y = atoi(pClientScheme->GetResourceString( CFmtStr( "Main.Title%d.Y", i+1 ) ) );
-			m_iGameTitlePos[i].y = scheme()->GetProportionalScaledValue( m_iGameTitlePos[i].y );
+			m_iGameTitlePos[i].x = scheme()->GetProportionalScaledValue( atoi(pClientScheme->GetResourceString( CFmtStr( "Main.Title%d.X", i+1 ) ) ), true );
+			m_iGameTitlePos[i].y = scheme()->GetProportionalScaledValue( atoi(pClientScheme->GetResourceString( CFmtStr( "Main.Title%d.Y", i+1 ) ) ) );
 
 			if ( GameUI().IsConsoleUI() )
 				m_iGameTitlePos[i].x += MAIN_MENU_INDENT_X360;
@@ -1835,13 +2389,20 @@ void CBasePanel::ApplySchemeSettings(IScheme *pScheme)
 		}
 #endif // CS_BETA
 
-		m_iGameMenuPos.x = atoi(pClientScheme->GetResourceString("Main.Menu.X"));
-		m_iGameMenuPos.x = scheme()->GetProportionalScaledValue( m_iGameMenuPos.x );
-		m_iGameMenuPos.y = atoi(pClientScheme->GetResourceString("Main.Menu.Y"));
-		m_iGameMenuPos.y = scheme()->GetProportionalScaledValue( m_iGameMenuPos.y );
+		m_iGameMenuPos.x = scheme()->GetProportionalScaledValue( atoi(pClientScheme->GetResourceString("Main.Menu.X")), true );
+		m_iGameMenuPos.y = scheme()->GetProportionalScaledValue( atoi(pClientScheme->GetResourceString("Main.Menu.Y")) );
 
-		m_iGameMenuInset = atoi(pClientScheme->GetResourceString("Main.BottomBorder"));
-		m_iGameMenuInset = scheme()->GetProportionalScaledValue( m_iGameMenuInset );
+		m_iGameMenuInset = scheme()->GetProportionalScaledValue( atoi(pClientScheme->GetResourceString("Main.BottomBorder")) );
+
+		bool bProportionalWidth = !!atoi( pClientScheme->GetResourceString( "Main.Menu.IsProportional" ) );
+		if ( bProportionalWidth )
+			m_iGameMenuWidth = scheme()->GetProportionalScaledValue( atoi(pClientScheme->GetResourceString( "Main.Menu.Width")) );
+		else
+			m_iGameMenuWidth = atoi(pClientScheme->GetResourceString( "Main.Menu.Width"));
+
+		m_pGameMenu->SetFont( pClientScheme->GetFont( "GameMenuFont", true ) );
+		m_pGameMenu->SetBgColor( pClientScheme->GetColor( "Main.Menu.BgColor", Color( 0, 0, 0, 0 ) ) );
+		m_pGameMenu->SetPaintBackgroundType( 2 ); // Rounded Corner Box
 	}
 	else
 	{
@@ -1857,14 +2418,11 @@ void CBasePanel::ApplySchemeSettings(IScheme *pScheme)
 		m_pGameMenuButtons[i]->SetDefaultColor(buttonColor[i], Color(0, 0, 0, 0));
 		m_pGameMenuButtons[i]->SetArmedColor(buttonColor[i], Color(0, 0, 0, 0));
 		m_pGameMenuButtons[i]->SetDepressedColor(buttonColor[i], Color(0, 0, 0, 0));
+		m_pGameMenuButtons[i]->SetAlpha(GetMenuAlpha()); // PiMoN: alpha gets reset to 0 each CBackgroundMenuButton::ApplySchemeSettings
 	}
-
-	m_flFrameFadeInTime = atof(pScheme->GetResourceString("Frame.TransitionEffectTime"));
 
 	// work out current focus - find the topmost panel
 	SetBgColor(Color(0, 0, 0, 0));
-
-	m_BackdropColor = pScheme->GetColor("mainmenu.backdrop", Color(0, 0, 0, 128));
 
 	char filename[MAX_PATH];
 	if ( IsX360() )
@@ -1922,11 +2480,8 @@ void CBasePanel::ApplySchemeSettings(IScheme *pScheme)
 		// load the loading icon
 		if ( m_iLoadingImageID == -1 )
 		{
-			const char* loading = "console/startup_loading";
-			if ( IsGameConsole() )
-				loading = "gamepadui/game_logo";
 			m_iLoadingImageID = surface()->CreateNewTextureID();
-			surface()->DrawSetTextureFile( m_iLoadingImageID, loading, false, false );
+			surface()->DrawSetTextureFile( m_iLoadingImageID, "Console/startup_loading", false, false );
 		}
 	}
 }
@@ -1934,7 +2489,7 @@ void CBasePanel::ApplySchemeSettings(IScheme *pScheme)
 //-----------------------------------------------------------------------------
 // Purpose: message handler for platform menu; activates the selected module
 //-----------------------------------------------------------------------------
-void CBasePanel::OnActivateModule(int moduleIndex)
+void CBaseModPanel::OnActivateModule(int moduleIndex)
 {
 	g_VModuleLoader.ActivateModule(moduleIndex);
 }
@@ -1942,7 +2497,7 @@ void CBasePanel::OnActivateModule(int moduleIndex)
 //-----------------------------------------------------------------------------
 // Purpose: Animates menus on gameUI being shown
 //-----------------------------------------------------------------------------
-void CBasePanel::OnGameUIActivated()
+void CBaseModPanel::OnGameUIActivated()
 {
 	// If the load failed, we're going to bail out here
 	if ( engine->MapLoadFailed() )
@@ -1951,7 +2506,6 @@ void CBasePanel::OnGameUIActivated()
 		engine->SetMapLoadFailed( false );
 		ShowMessageDialog( MD_LOAD_FAILED_WARNING );
 	}
-
 
 	if ( !m_bEverActivated )
 	{
@@ -2007,7 +2561,12 @@ void CBasePanel::OnGameUIActivated()
 	{
 		if ( !m_bUseMatchmaking )
 		{
-			OnCommand( "OpenPauseMenu" );
+			// Decouple the pause menu from the console - don't pause just because we're opening the console window
+			static ConVarRef cv_console_window_open( "console_window_open" );
+			if ( !IsPC() || !cv_console_window_open.GetBool() )
+			{
+				OnCommand( "OpenPauseMenu" );
+			}
 		}
  		else
 		{
@@ -2032,7 +2591,7 @@ void CBasePanel::OnGameUIActivated()
 //-----------------------------------------------------------------------------
 // Purpose: executes a menu command
 //-----------------------------------------------------------------------------
-void CBasePanel::RunMenuCommand(const char *command)
+void CBaseModPanel::RunMenuCommand(const char *command)
 {
 	if ( !Q_stricmp( command, "OpenGameMenu" ) )
 	{
@@ -2144,6 +2703,7 @@ void CBasePanel::RunMenuCommand(const char *command)
 #ifndef NO_STEAM
 			if ( !steamapicontext->SteamUser() || !steamapicontext->SteamUser()->BLoggedOn() )
 			{
+//				vgui::MessageBox *pMessageBox = new vgui::MessageBox("#GameUI_Achievements_SteamRequired_Title", "#GameUI_Achievements_SteamRequired_Message");
 				vgui::MessageBox *pMessageBox = new vgui::MessageBox("#GameUI_Achievements_SteamRequired_Title", "#GameUI_Achievements_SteamRequired_Message", this);
 				pMessageBox->DoModal();
 				return;
@@ -2237,34 +2797,11 @@ void CBasePanel::RunMenuCommand(const char *command)
 	}
 	else if ( !Q_stricmp( command, "Disconnect" ) )
 	{
-		if ( IsX360() )
-		{
-			OnOpenDisconnectConfirmationDialog();
-		}
-		else
-		{
-			engine->ClientCmd_Unrestricted( "disconnect" );
-		}
+		OnOpenDisconnectConfirmationDialog();
 	}
 	else if ( !Q_stricmp( command, "DisconnectNoConfirm" ) )
 	{
-		ConVarRef commentary( "commentary" );
-		if ( commentary.IsValid() && commentary.GetBool() )
-		{
-			engine->ClientCmd_Unrestricted( "disconnect" );
-
-			CMatchmakingBasePanel *pBase = GetMatchmakingBasePanel();
-			if ( pBase )
-			{
-				pBase->CloseAllDialogs( false );
-				pBase->OnCommand( "OpenWelcomeDialog" );
-			}
-		}
-		else
-		{
-			// Leave our current session, if we have one
-			matchmaking->KickPlayerFromSession( 0 );
-		}
+		engine->ClientCmd_Unrestricted( "disconnect" );
 	}
 	else if ( !Q_stricmp( command, "ReleaseModalWindow" ) )
 	{
@@ -2348,7 +2885,7 @@ void CBasePanel::RunMenuCommand(const char *command)
 
 				RegCloseKey(hKey);
 			}
-#elif defined( OSX ) || defined( LINUX ) || defined(PLATFORM_BSD)
+#elif defined( OSX ) || defined( LINUX )
 			FILE *fp = fopen( "/tmp/hl2_relaunch", "w+" );
 			if ( fp )
 			{
@@ -2370,7 +2907,7 @@ void CBasePanel::RunMenuCommand(const char *command)
 //-----------------------------------------------------------------------------
 // Purpose: Queue a command to be run when XUI Closes
 //-----------------------------------------------------------------------------
-void CBasePanel::QueueCommand( const char *pCommand )
+void CBaseModPanel::QueueCommand( const char *pCommand )
 {
 	if ( m_bXUIVisible )
 	{
@@ -2385,7 +2922,7 @@ void CBasePanel::QueueCommand( const char *pCommand )
 //-----------------------------------------------------------------------------
 // Purpose: Run all the commands in the queue
 //-----------------------------------------------------------------------------
-void CBasePanel::RunQueuedCommands()
+void CBaseModPanel::RunQueuedCommands()
 {
 	for ( int i = 0; i < m_CommandQueue.Count(); ++i )
 	{
@@ -2397,7 +2934,7 @@ void CBasePanel::RunQueuedCommands()
 //-----------------------------------------------------------------------------
 // Purpose: Clear all queued commands
 //-----------------------------------------------------------------------------
-void CBasePanel::ClearQueuedCommands()
+void CBaseModPanel::ClearQueuedCommands()
 {
 	m_CommandQueue.Purge();
 }
@@ -2405,7 +2942,7 @@ void CBasePanel::ClearQueuedCommands()
 //-----------------------------------------------------------------------------
 // Purpose: Whether this command should cause us to prompt the user if they're not signed in and do not have a storage device
 //-----------------------------------------------------------------------------
-bool CBasePanel::IsPromptableCommand( const char *command )
+bool CBaseModPanel::IsPromptableCommand( const char *command )
 {
 	// Blech!
 	if ( !Q_stricmp( command, "OpenNewGameDialog" ) ||
@@ -2413,6 +2950,7 @@ bool CBasePanel::IsPromptableCommand( const char *command )
 		 !Q_stricmp( command, "OpenSaveGameDialog" ) ||
 		 !Q_stricmp( command, "OpenBonusMapsDialog" ) ||
 		 !Q_stricmp( command, "OpenOptionsDialog" ) ||
+		 !Q_stricmp( command, "OpenModOptionsDialog" ) ||
 		 !Q_stricmp( command, "OpenControllerDialog" ) ||
 		 !Q_stricmp( command, "OpenLoadCommentaryDialog" ) ||
          !Q_stricmp( command, "OpenLoadSingleplayerCommentaryDialog" ) ||
@@ -2442,7 +2980,7 @@ bool CBasePanel::IsPromptableCommand( const char *command )
 //-------------------------
 static uintp PanelJobWrapperFn( void *pvContext )
 {
-	CBasePanel::CAsyncJobContext *pAsync = reinterpret_cast< CBasePanel::CAsyncJobContext * >( pvContext );
+	CBaseModPanel::CAsyncJobContext *pAsync = reinterpret_cast< CBaseModPanel::CAsyncJobContext * >( pvContext );
 
 	float const flTimeStart = Plat_FloatTime();
 	
@@ -2465,7 +3003,7 @@ static uintp PanelJobWrapperFn( void *pvContext )
 //-----------------------------------------------------------------------------
 // Purpose: Enqueues a job function to be called on a separate thread
 //-----------------------------------------------------------------------------
-void CBasePanel::ExecuteAsync( CAsyncJobContext *pAsync )
+void CBaseModPanel::ExecuteAsync( CAsyncJobContext *pAsync )
 {
 	Assert( !m_pAsyncJob );
 	Assert( pAsync && !pAsync->m_hThreadHandle );
@@ -2489,7 +3027,7 @@ void CBasePanel::ExecuteAsync( CAsyncJobContext *pAsync )
 //-----------------------------------------------------------------------------
 // Purpose: Whether this command requires the user be signed in
 //-----------------------------------------------------------------------------
-bool CBasePanel::CommandRequiresSignIn( const char *command )
+bool CBaseModPanel::CommandRequiresSignIn( const char *command )
 {
 	// Blech again!
 	if ( !Q_stricmp( command, "OpenAchievementsDialog" ) ||
@@ -2516,7 +3054,7 @@ bool CBasePanel::CommandRequiresSignIn( const char *command )
 //-----------------------------------------------------------------------------
 // Purpose: Whether the command requires the user to have a valid storage device
 //-----------------------------------------------------------------------------
-bool CBasePanel::CommandRequiresStorageDevice( const char *command )
+bool CBaseModPanel::CommandRequiresStorageDevice( const char *command )
 {
 	// Anything which touches the storage device must prompt
 	if ( !Q_stricmp( command, "OpenSaveGameDialog" ) ||
@@ -2529,7 +3067,7 @@ bool CBasePanel::CommandRequiresStorageDevice( const char *command )
 //-----------------------------------------------------------------------------
 // Purpose: Whether the command requires the user to have a valid profile selected
 //-----------------------------------------------------------------------------
-bool CBasePanel::CommandRespectsSignInDenied( const char *command )
+bool CBaseModPanel::CommandRespectsSignInDenied( const char *command )
 {
 	// Anything which touches the user profile must prompt
 	if ( !Q_stricmp( command, "OpenOptionsDialog" ) ||
@@ -2543,7 +3081,7 @@ bool CBasePanel::CommandRespectsSignInDenied( const char *command )
 // Purpose: A storage device has been connected, update our settings and anything else
 //-----------------------------------------------------------------------------
 
-class CAsyncCtxOnDeviceAttached : public CBasePanel::CAsyncJobContext
+class CAsyncCtxOnDeviceAttached : public CBaseModPanel::CAsyncJobContext
 {
 public:
 	CAsyncCtxOnDeviceAttached();
@@ -2557,7 +3095,7 @@ private:
 };
 
 CAsyncCtxOnDeviceAttached::CAsyncCtxOnDeviceAttached() :
-	CBasePanel::CAsyncJobContext( 3.0f ),	// Storage device info for at least 3 seconds
+	CBaseModPanel::CAsyncJobContext( 3.0f ),	// Storage device info for at least 3 seconds
 	m_ContainerOpenResult( ERROR_SUCCESS )
 {
 	BasePanel()->ShowMessageDialog( MD_CHECKING_STORAGE_DEVICE );
@@ -2592,12 +3130,12 @@ void CAsyncCtxOnDeviceAttached::Completed()
 }
 
 
-void CBasePanel::OnDeviceAttached( void )
+void CBaseModPanel::OnDeviceAttached( void )
 {
 	ExecuteAsync( new CAsyncCtxOnDeviceAttached );
 }
 
-void CBasePanel::OnCompletedAsyncDeviceAttached( CAsyncCtxOnDeviceAttached *job )
+void CBaseModPanel::OnCompletedAsyncDeviceAttached( CAsyncCtxOnDeviceAttached *job )
 {
 	uint nRet = job->GetContainerOpenResult();
 	if ( nRet != ERROR_SUCCESS )
@@ -2642,7 +3180,7 @@ void CBasePanel::OnCompletedAsyncDeviceAttached( CAsyncCtxOnDeviceAttached *job 
 //-----------------------------------------------------------------------------
 // Purpose: FIXME: Only TF takes this path...
 //-----------------------------------------------------------------------------
-bool CBasePanel::ValidateStorageDevice( void )
+bool CBaseModPanel::ValidateStorageDevice( void )
 {
 	if ( m_bUserRefusedStorageDevice == false )
 	{
@@ -2670,7 +3208,7 @@ bool CBasePanel::ValidateStorageDevice( void )
 	return true;
 }
 
-bool CBasePanel::ValidateStorageDevice( int *pStorageDeviceValidated )
+bool CBaseModPanel::ValidateStorageDevice( int *pStorageDeviceValidated )
 {
 	if ( m_pStorageDeviceValidatedNotify )
 	{
@@ -2701,7 +3239,7 @@ bool CBasePanel::ValidateStorageDevice( int *pStorageDeviceValidated )
 // Purpose: Monitor commands for certain necessary cases
 // Input  : *command - What menu command we're policing
 //-----------------------------------------------------------------------------
-bool CBasePanel::HandleSignInRequest( const char *command )
+bool CBaseModPanel::HandleSignInRequest( const char *command )
 {
 #ifdef _X360
 	// If we have a post-prompt command, we're coming back into the call from that prompt
@@ -2756,7 +3294,7 @@ bool CBasePanel::HandleSignInRequest( const char *command )
 // Purpose: 
 // Input  : *command - 
 //-----------------------------------------------------------------------------
-bool CBasePanel::HandleStorageDeviceRequest( const char *command )
+bool CBaseModPanel::HandleStorageDeviceRequest( const char *command )
 {
 	// If we don't have a valid sign-in, then we do nothing!
 	if ( m_bUserRefusedSignIn )
@@ -2823,7 +3361,7 @@ bool CBasePanel::HandleStorageDeviceRequest( const char *command )
 //-----------------------------------------------------------------------------
 // Purpose: Clear the command we've queued once it has succeeded in being called
 //-----------------------------------------------------------------------------
-void CBasePanel::ClearPostPromptCommand( const char *pCompletedCommand )
+void CBaseModPanel::ClearPostPromptCommand( const char *pCompletedCommand )
 {
 	if ( !Q_stricmp( m_strPostPromptCommand, pCompletedCommand ) )
 	{
@@ -2835,7 +3373,7 @@ void CBasePanel::ClearPostPromptCommand( const char *pCompletedCommand )
 //-----------------------------------------------------------------------------
 // Purpose: Issue our queued command to either the base panel or the matchmaking panel
 //-----------------------------------------------------------------------------
-void CBasePanel::IssuePostPromptCommand( void )
+void CBaseModPanel::IssuePostPromptCommand( void )
 {
 	// The device is valid, so launch any pending commands
 	if ( m_strPostPromptCommand.IsEmpty() == false )
@@ -2858,7 +3396,7 @@ void CBasePanel::IssuePostPromptCommand( void )
 //-----------------------------------------------------------------------------
 // Purpose: message handler for menu selections
 //-----------------------------------------------------------------------------
-void CBasePanel::OnCommand( const char *command )
+void CBaseModPanel::OnCommand( const char *command )
 {
 	if ( GameUI().IsConsoleUI() )
 	{
@@ -2897,7 +3435,7 @@ void CBasePanel::OnCommand( const char *command )
 // Purpose: runs an animation sequence, then calls a message mapped function
 //			when the animation is complete. 
 //-----------------------------------------------------------------------------
-void CBasePanel::RunAnimationWithCallback( vgui::Panel *parent, const char *animName, KeyValues *msgFunc )
+void CBaseModPanel::RunAnimationWithCallback( vgui::Panel *parent, const char *animName, KeyValues *msgFunc )
 {
 	if ( !m_pConsoleAnimationController )
 		return;
@@ -2954,15 +3492,15 @@ public:
 	void OnKeyCodePressed(KeyCode code)
 	{
 		// ESC cancels
-		if ( code == KEY_XBUTTON_B || code == STEAMCONTROLLER_B || code == STEAMCONTROLLER_START )
+		if ( code == KEY_XBUTTON_B )
 		{
 			Close();
 		}
-		else if ( code == KEY_XBUTTON_A || code == STEAMCONTROLLER_A )
+		else if ( code == KEY_XBUTTON_A )
 		{
 			OnCommand( "SaveAndQuit" );
 		}
-		else if ( code == KEY_XBUTTON_X || code == STEAMCONTROLLER_X )
+		else if ( code == KEY_XBUTTON_X )
 		{
 			OnCommand( "Quit" );
 		}
@@ -3046,7 +3584,7 @@ public:
 	void OnKeyCodePressed(KeyCode code)
 	{
 		// ESC cancels
-		if (code == KEY_XBUTTON_B || code == STEAMCONTROLLER_B)
+		if (code == KEY_XBUTTON_B)
 		{
 			Close();
 		}
@@ -3067,7 +3605,7 @@ public:
 //-----------------------------------------------------------------------------
 // Purpose: asks user how they feel about quiting
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenQuitConfirmationDialog()
+void CBaseModPanel::OnOpenQuitConfirmationDialog()
 {
 	if ( GameUI().IsConsoleUI() )
 	{
@@ -3112,12 +3650,8 @@ void CBasePanel::OnOpenQuitConfirmationDialog()
 //-----------------------------------------------------------------------------
 // Purpose: asks user how they feel about disconnecting
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenDisconnectConfirmationDialog()
+void CBaseModPanel::OnOpenDisconnectConfirmationDialog()
 {
-	// THis is for disconnecting from a multiplayer server
-	Assert( m_bUseMatchmaking );
-	Assert( IsX360() );
-
 	if ( GameUI().IsConsoleUI() && GameUI().IsInLevel() )
 	{
 		if ( engine->GetLocalPlayer() == 1 )
@@ -3128,13 +3662,25 @@ void CBasePanel::OnOpenDisconnectConfirmationDialog()
 		{
 			ShowMessageDialog( MD_DISCONNECT_CONFIRMATION );
 		}
+		return;
 	}
+
+	QueryBox *box;
+	if ( GameUI().IsInLevel() && engine->GetLocalPlayer() == 1 )
+		box = new CQuitQueryBox( "#GameUI_DisconnectHostConfirmationTitle", "#GameUI_DisconnectHostConfirmationText", this );
+	else
+		box = new CQuitQueryBox( "#GameUI_DisconnectConfirmationTitle", "#GameUI_DisconnectConfirmationText", this );
+	box->SetOKButtonText( "#GameUI_Disconnect" );
+	box->SetOKCommand( new KeyValues( "Command", "command", "DisconnectNoConfirm" ) );
+	box->SetCancelCommand( new KeyValues( "Command", "command", "ReleaseModalWindow" ) );
+	box->AddActionSignalTarget( this );
+	box->DoModal();
 }
 
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenNewGameDialog(const char *chapter )
+void CBaseModPanel::OnOpenNewGameDialog(const char *chapter )
 {
 	if ( !m_hNewGameDialog.Get() )
 	{
@@ -3154,7 +3700,7 @@ void CBasePanel::OnOpenNewGameDialog(const char *chapter )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenBonusMapsDialog( void )
+void CBaseModPanel::OnOpenBonusMapsDialog( void )
 {
 	if ( !m_hBonusMapsDialog.Get() )
 	{
@@ -3168,7 +3714,7 @@ void CBasePanel::OnOpenBonusMapsDialog( void )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenLoadGameDialog()
+void CBaseModPanel::OnOpenLoadGameDialog()
 {
 	if ( !m_hLoadGameDialog.Get() )
 	{
@@ -3181,7 +3727,7 @@ void CBasePanel::OnOpenLoadGameDialog()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenLoadGameDialog_Xbox()
+void CBaseModPanel::OnOpenLoadGameDialog_Xbox()
 {
 	if ( !m_hLoadGameDialog_Xbox.Get() )
 	{
@@ -3194,7 +3740,7 @@ void CBasePanel::OnOpenLoadGameDialog_Xbox()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenSaveGameDialog()
+void CBaseModPanel::OnOpenSaveGameDialog()
 {
 	if ( !m_hSaveGameDialog.Get() )
 	{
@@ -3207,7 +3753,7 @@ void CBasePanel::OnOpenSaveGameDialog()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenSaveGameDialog_Xbox()
+void CBaseModPanel::OnOpenSaveGameDialog_Xbox()
 {
 	if ( !m_hSaveGameDialog_Xbox.Get() )
 	{
@@ -3220,7 +3766,7 @@ void CBasePanel::OnOpenSaveGameDialog_Xbox()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenOptionsDialog()
+void CBaseModPanel::OnOpenOptionsDialog()
 {
 	if ( !m_hOptionsDialog.Get() )
 	{
@@ -3235,7 +3781,7 @@ void CBasePanel::OnOpenOptionsDialog()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenModOptionsDialog()
+void CBaseModPanel::OnOpenModOptionsDialog()
 {
 	if ( !m_hModOptionsDialog.Get() )
 	{
@@ -3249,7 +3795,7 @@ void CBasePanel::OnOpenModOptionsDialog()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenOptionsDialog_Xbox()
+void CBaseModPanel::OnOpenOptionsDialog_Xbox()
 {
 	if ( !m_hOptionsDialog_Xbox.Get() )
 	{
@@ -3263,18 +3809,22 @@ void CBasePanel::OnOpenOptionsDialog_Xbox()
 //-----------------------------------------------------------------------------
 // Purpose: forces any changed options dialog settings to be applied immediately, if it's open
 //-----------------------------------------------------------------------------
-void CBasePanel::ApplyOptionsDialogSettings()
+void CBaseModPanel::ApplyOptionsDialogSettings()
 {
 	if (m_hOptionsDialog.Get())
 	{
 		m_hOptionsDialog->ApplyChanges();
+	}
+	if (m_hModOptionsDialog.Get())
+	{
+		m_hModOptionsDialog->ApplyChanges();
 	}
 }
 
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenControllerDialog()
+void CBaseModPanel::OnOpenControllerDialog()
 {
 	if ( !m_hControllerDialog.Get() )
 	{
@@ -3288,7 +3838,7 @@ void CBasePanel::OnOpenControllerDialog()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenBenchmarkDialog()
+void CBaseModPanel::OnOpenBenchmarkDialog()
 {
 	if (!m_hBenchmarkDialog.Get())
 	{
@@ -3301,7 +3851,7 @@ void CBasePanel::OnOpenBenchmarkDialog()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenServerBrowser()
+void CBaseModPanel::OnOpenServerBrowser()
 {
 	g_VModuleLoader.ActivateModule("Servers");
 }
@@ -3309,7 +3859,7 @@ void CBasePanel::OnOpenServerBrowser()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenFriendsDialog()
+void CBaseModPanel::OnOpenFriendsDialog()
 {
 	g_VModuleLoader.ActivateModule("Friends");
 }
@@ -3317,7 +3867,7 @@ void CBasePanel::OnOpenFriendsDialog()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenDemoDialog()
+void CBaseModPanel::OnOpenDemoDialog()
 {
 /*	if ( !m_hDemoPlayerDialog.Get() )
 	{
@@ -3330,7 +3880,7 @@ void CBasePanel::OnOpenDemoDialog()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenCreateMultiplayerGameDialog()
+void CBaseModPanel::OnOpenCreateMultiplayerGameDialog()
 {
 	if (!m_hCreateMultiplayerGameDialog.Get())
 	{
@@ -3343,7 +3893,7 @@ void CBasePanel::OnOpenCreateMultiplayerGameDialog()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenChangeGameDialog()
+void CBaseModPanel::OnOpenChangeGameDialog()
 {
 #ifdef POSIX
 	// Alfred says this is old legacy code that allowed you to walk through looking for
@@ -3361,7 +3911,7 @@ void CBasePanel::OnOpenChangeGameDialog()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenPlayerListDialog()
+void CBaseModPanel::OnOpenPlayerListDialog()
 {
 	if (!m_hPlayerListDialog.Get())
 	{
@@ -3374,7 +3924,7 @@ void CBasePanel::OnOpenPlayerListDialog()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenLoadCommentaryDialog()
+void CBaseModPanel::OnOpenLoadCommentaryDialog()
 {
 	if (!m_hPlayerListDialog.Get())
 	{
@@ -3387,7 +3937,7 @@ void CBasePanel::OnOpenLoadCommentaryDialog()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OpenLoadSingleplayerCommentaryDialog()
+void CBaseModPanel::OpenLoadSingleplayerCommentaryDialog()
 {
 	if ( !m_hNewGameDialog.Get() )
 	{
@@ -3402,7 +3952,7 @@ void CBasePanel::OpenLoadSingleplayerCommentaryDialog()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenAchievementsDialog()
+void CBaseModPanel::OnOpenAchievementsDialog()
 {
 	if (!m_hAchievementsDialog.Get())
 	{
@@ -3417,7 +3967,7 @@ void CBasePanel::OnOpenAchievementsDialog()
 // [dwenger] Use cs-specific achievements dialog
 //=============================================================================
 
-void CBasePanel::OnOpenCSAchievementsDialog()
+void CBaseModPanel::OnOpenCSAchievementsDialog()
 {
     if ( GameClientExports() )
     {
@@ -3447,7 +3997,7 @@ void CBasePanel::OnOpenCSAchievementsDialog()
 // HPE_END
 //=============================================================================
 
-void CBasePanel::OnOpenAchievementsDialog_Xbox()
+void CBaseModPanel::OnOpenAchievementsDialog_Xbox()
 {
 	if (!m_hAchievementsDialog.Get())
 	{
@@ -3460,7 +4010,7 @@ void CBasePanel::OnOpenAchievementsDialog_Xbox()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnOpenMatchmakingBasePanel()
+void CBaseModPanel::OnOpenMatchmakingBasePanel()
 {
 	if (!m_hMatchmakingBasePanel.Get())
 	{
@@ -3492,7 +4042,7 @@ void CBasePanel::OnOpenMatchmakingBasePanel()
 //-----------------------------------------------------------------------------
 // Purpose: Helper function for this common operation
 //-----------------------------------------------------------------------------
-CMatchmakingBasePanel *CBasePanel::GetMatchmakingBasePanel()
+CMatchmakingBasePanel *CBaseModPanel::GetMatchmakingBasePanel()
 {
 	CMatchmakingBasePanel *pBase = NULL;
 	if ( m_bUseMatchmaking )
@@ -3505,7 +4055,7 @@ CMatchmakingBasePanel *CBasePanel::GetMatchmakingBasePanel()
 //-----------------------------------------------------------------------------
 // Purpose: moves the game menu button to the right place on the taskbar
 //-----------------------------------------------------------------------------
-void CBasePanel::PositionDialog(vgui::PHandle dlg)
+void CBaseModPanel::PositionDialog(vgui::PHandle dlg)
 {
 	if (!dlg.Get())
 		return;
@@ -3521,7 +4071,7 @@ void CBasePanel::PositionDialog(vgui::PHandle dlg)
 //-----------------------------------------------------------------------------
 // Purpose: Add an Xbox 360 message dialog to a dialog stack
 //-----------------------------------------------------------------------------
-void CBasePanel::ShowMessageDialog( const uint nType, vgui::Panel *pOwner )
+void CBaseModPanel::ShowMessageDialog( const uint nType, vgui::Panel *pOwner )
 {
 	if ( pOwner == NULL )
 	{
@@ -3534,7 +4084,7 @@ void CBasePanel::ShowMessageDialog( const uint nType, vgui::Panel *pOwner )
 //-----------------------------------------------------------------------------
 // Purpose: Add an Xbox 360 message dialog to a dialog stack
 //-----------------------------------------------------------------------------
-void CBasePanel::CloseMessageDialog( const uint nType )
+void CBaseModPanel::CloseMessageDialog( const uint nType )
 {
 	m_MessageDialogHandler.CloseMessageDialog( nType );
 }
@@ -3542,7 +4092,7 @@ void CBasePanel::CloseMessageDialog( const uint nType )
 //-----------------------------------------------------------------------------
 // Purpose: Matchmaking notification from engine
 //-----------------------------------------------------------------------------
-void CBasePanel::SessionNotification( const int notification, const int param )
+void CBaseModPanel::SessionNotification( const int notification, const int param )
 {
 	// This is a job for the matchmaking panel
 	CMatchmakingBasePanel *pBase = GetMatchmakingBasePanel();
@@ -3555,7 +4105,7 @@ void CBasePanel::SessionNotification( const int notification, const int param )
 //-----------------------------------------------------------------------------
 // Purpose: System notification from engine
 //-----------------------------------------------------------------------------
-void CBasePanel::SystemNotification( const int notification )
+void CBaseModPanel::SystemNotification( const int notification )
 {
 	CMatchmakingBasePanel *pBase = GetMatchmakingBasePanel();
 	if ( pBase )
@@ -3732,7 +4282,7 @@ void CBasePanel::SystemNotification( const int notification )
 //-----------------------------------------------------------------------------
 // Purpose: Matchmaking notification that a player's info has changed
 //-----------------------------------------------------------------------------
-void CBasePanel::UpdatePlayerInfo( uint64 nPlayerId, const char *pName, int nTeam, byte cVoiceState, int nPlayersNeeded, bool bHost )
+void CBaseModPanel::UpdatePlayerInfo( uint64 nPlayerId, const char *pName, int nTeam, byte cVoiceState, int nPlayersNeeded, bool bHost )
 {
 	CMatchmakingBasePanel *pBase = GetMatchmakingBasePanel();
 	if ( pBase )
@@ -3744,7 +4294,7 @@ void CBasePanel::UpdatePlayerInfo( uint64 nPlayerId, const char *pName, int nTea
 //-----------------------------------------------------------------------------
 // Purpose: Matchmaking notification to add a session to the browser
 //-----------------------------------------------------------------------------
-void CBasePanel::SessionSearchResult( int searchIdx, void *pHostData, XSESSION_SEARCHRESULT *pResult, int ping )
+void CBaseModPanel::SessionSearchResult( int searchIdx, void *pHostData, XSESSION_SEARCHRESULT *pResult, int ping )
 {
 	CMatchmakingBasePanel *pBase = GetMatchmakingBasePanel();
 	if ( pBase )
@@ -3756,7 +4306,7 @@ void CBasePanel::SessionSearchResult( int searchIdx, void *pHostData, XSESSION_S
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnChangeStorageDevice( void )
+void CBaseModPanel::OnChangeStorageDevice( void )
 {
 	if ( m_bWaitingForStorageDeviceHandle == false )
 	{
@@ -3767,7 +4317,7 @@ void CBasePanel::OnChangeStorageDevice( void )
 	}
 }
 
-void CBasePanel::OnCreditsFinished( void )
+void CBaseModPanel::OnCreditsFinished( void )
 {
 	if ( !IsX360() )
 	{
@@ -3796,18 +4346,22 @@ void CBasePanel::OnCreditsFinished( void )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::OnGameUIHidden()
+void CBaseModPanel::OnGameUIHidden()
 {
 	if ( m_hOptionsDialog.Get() )
 	{
 		PostMessage( m_hOptionsDialog.Get(), new KeyValues( "GameUIHidden" ) );
+	}
+	if ( m_hModOptionsDialog.Get() )
+	{
+		PostMessage( m_hModOptionsDialog.Get(), new KeyValues( "GameUIHidden" ) );
 	}
 }
 
 //-----------------------------------------------------------------------------
 // Purpose: Sets the alpha of the menu panels
 //-----------------------------------------------------------------------------
-void CBasePanel::SetMenuAlpha(int alpha)
+void CBaseModPanel::SetMenuAlpha(int alpha)
 {
 	if ( GameUI().IsConsoleUI() )
 	{
@@ -3826,13 +4380,12 @@ void CBasePanel::SetMenuAlpha(int alpha)
 	{
 		m_pGameMenuButtons[i]->SetAlpha(alpha);
 	}
-	m_bForceTitleTextUpdate = true;
 }
 
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-int CBasePanel::GetMenuAlpha( void ) 
+int CBaseModPanel::GetMenuAlpha( void ) 
 { 
 	return m_pGameMenu->GetAlpha(); 
 }
@@ -3840,7 +4393,7 @@ int CBasePanel::GetMenuAlpha( void )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::SetMainMenuOverride( vgui::VPANEL panel )
+void CBaseModPanel::SetMainMenuOverride( vgui::VPANEL panel )
 {
 	m_hMainMenuOverridePanel = panel;
 
@@ -3859,7 +4412,7 @@ void CBasePanel::SetMainMenuOverride( vgui::VPANEL panel )
 //-----------------------------------------------------------------------------
 // Purpose: starts the game
 //-----------------------------------------------------------------------------
-void CBasePanel::FadeToBlackAndRunEngineCommand( const char *engineCommand )
+void CBaseModPanel::FadeToBlackAndRunEngineCommand( const char *engineCommand )
 {
 	KeyValues *pKV = new KeyValues( "RunEngineCommand", "command", engineCommand );
 
@@ -3867,7 +4420,7 @@ void CBasePanel::FadeToBlackAndRunEngineCommand( const char *engineCommand )
 	PostMessage( this, pKV, 0 );
 }
 
-void CBasePanel::SetMenuItemBlinkingState( const char *itemName, bool state )
+void CBaseModPanel::SetMenuItemBlinkingState( const char *itemName, bool state )
 {
 	for (int i = 0; i < GetChildCount(); i++)
 	{
@@ -3884,7 +4437,7 @@ void CBasePanel::SetMenuItemBlinkingState( const char *itemName, bool state )
 //-----------------------------------------------------------------------------
 // Purpose: runs an engine command, used for delays
 //-----------------------------------------------------------------------------
-void CBasePanel::RunEngineCommand(const char *command)
+void CBaseModPanel::RunEngineCommand(const char *command)
 {
 	engine->ClientCmd_Unrestricted(command);
 }
@@ -3892,7 +4445,7 @@ void CBasePanel::RunEngineCommand(const char *command)
 //-----------------------------------------------------------------------------
 // Purpose: runs an animation to close a dialog and cleans up after close
 //-----------------------------------------------------------------------------
-void CBasePanel::RunCloseAnimation( const char *animName )
+void CBaseModPanel::RunCloseAnimation( const char *animName )
 {
 	RunAnimationWithCallback( this, animName, new KeyValues( "FinishDialogClose" ) );
 }
@@ -3900,7 +4453,7 @@ void CBasePanel::RunCloseAnimation( const char *animName )
 //-----------------------------------------------------------------------------
 // Purpose: cleans up after a menu closes
 //-----------------------------------------------------------------------------
-void CBasePanel::FinishDialogClose( void )
+void CBaseModPanel::FinishDialogClose( void )
 {
 }
 
@@ -4286,7 +4839,7 @@ DECLARE_BUILD_FACTORY( CFooterPanel );
 //-----------------------------------------------------------------------------
 // Purpose: Reload the resource files on the Xbox 360
 //-----------------------------------------------------------------------------
-void CBasePanel::Reload_Resources( const CCommand &args )
+void CBaseModPanel::Reload_Resources( const CCommand &args )
 {
 	m_pConsoleControlSettings->Clear();
 	if ( m_pConsoleControlSettings->LoadFromFile( g_pFullFileSystem, "resource/UI/XboxDialogs.res" ) )
@@ -4878,7 +5431,7 @@ void CMessageDialogHandler::PositionDialog( vgui::PHandle dlg, int wide, int tal
 }			
 
 //-----------------------------------------------------------------------------
-// Purpose: Editable panel that can replace the GameMenuButtons in CBasePanel
+// Purpose: Editable panel that can replace the GameMenuButtons in CBaseModPanel
 //-----------------------------------------------------------------------------
 CMainMenuGameLogo::CMainMenuGameLogo( vgui::Panel *parent, const char *name ) : vgui::EditablePanel( parent, name )
 {
@@ -4928,7 +5481,7 @@ void CMainMenuGameLogo::ApplySchemeSettings( vgui::IScheme *pScheme )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CBasePanel::CloseBaseDialogs( void )
+void CBaseModPanel::CloseBaseDialogs( void )
 {
 	if ( m_hNewGameDialog.Get() )
 		m_hNewGameDialog->Close();
@@ -4989,7 +5542,7 @@ static void RefreshOptionsDialog( const CCommand &args )
 {
 	if ( g_hOptionsDialog )
 	{
-		CBasePanel* pBasePanel = (CBasePanel*) g_hOptionsDialog->GetParent();
+		CBaseModPanel* pBasePanel = (CBaseModPanel*) g_hOptionsDialog->GetParent();
 		g_hOptionsDialog->Close();
 		delete g_hOptionsDialog.Get();
 		if ( pBasePanel )

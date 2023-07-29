@@ -38,6 +38,7 @@ IMdlLib *mdllib = 0;
 IQueuedLoader *g_pQueuedLoader = 0;
 IPrecacheSystem *g_pPrecacheSystem = 0;
 IMatchFramework *g_pMatchFramework = 0;
+IResourceAccessControl* g_pResourceAccessControl = 0;
 static bool s_bPrecachesRegistered;
 
 
@@ -50,7 +51,7 @@ void ConnectTier2Libraries( CreateInterfaceFn *pFactoryList, int nFactoryCount )
 	// Don't connect twice..
 	Assert( !g_pFullFileSystem && !materials && !g_pInputSystem && !g_pNetworkSystem && 
 		!p4 && !mdllib && !g_pMaterialSystemDebugTextureInfo && !g_VBAllocTracker &&
-		!g_pMaterialSystemHardwareConfig && !g_pQueuedLoader && !g_pPrecacheSystem);
+		!g_pMaterialSystemHardwareConfig && !g_pQueuedLoader && !g_pPrecacheSystem && !g_pResourceAccessControl );
 
 	for ( int i = 0; i < nFactoryCount; ++i )
 	{
@@ -101,6 +102,10 @@ void ConnectTier2Libraries( CreateInterfaceFn *pFactoryList, int nFactoryCount )
 		if (!g_pMatchFramework)
 		{
 			g_pMatchFramework = (IMatchFramework*)pFactoryList[i](MATCHFRAMEWORK_INTERFACE_VERSION, NULL);
+		}
+		if (!g_pResourceAccessControl)
+		{
+			g_pResourceAccessControl = (IResourceAccessControl*)pFactoryList[i](RESOURCE_ACCESS_CONTROL_INTERFACE_VERSION, NULL);
 		}
 	}
 

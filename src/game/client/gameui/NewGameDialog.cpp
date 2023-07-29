@@ -37,7 +37,7 @@
 
 using namespace vgui;
 
-extern const char* COM_GetModDirectory();
+extern const char *COM_GetModDirectory();
 
 static float	g_ScrollSpeedSlow;
 static float	g_ScrollSpeedFast;
@@ -162,6 +162,16 @@ public:
 		}
 
 		SetPaintBackgroundEnabled( false );
+
+		// the image has the same name as the config file
+		//char szMaterial[ MAX_PATH ];
+		//Q_snprintf( szMaterial, sizeof(szMaterial), "chapters/%s", chapterConfigFile );
+		//char *ext = strstr( szMaterial, "." );
+	//	if ( ext )
+	//	{
+	//		*ext = 0;
+	//	}
+	//	m_pLevelPic->SetImage( szMaterial );
 
 		KeyValues *pKeys = NULL;
 		if ( GameUI().IsConsoleUI() )
@@ -522,9 +532,11 @@ CNewGameDialog::CNewGameDialog(vgui::Panel *parent, bool bCommentaryMode) : Base
 	}
 
 	// Layout panel positions relative to the dialog center.
+//	int panelWidth = m_ChapterPanels[0]->GetWide() + 16;
 	int panelWidth = m_ChapterPanels[0]->GetWide() + wide;
 	int dialogWidth = GetWide();
 	
+//	m_PanelXPos[2] = ( dialogWidth - panelWidth ) / 2 + 8;
 	m_PanelXPos[2] = ( dialogWidth - panelWidth ) / 2 + indent;
 	
 	if (m_ChapterPanels.Count() > 1)
@@ -549,6 +561,8 @@ CNewGameDialog::CNewGameDialog(vgui::Panel *parent, bool bCommentaryMode) : Base
 
 	int panelHeight;
 	m_ChapterPanels[0]->GetSize( panelWidth, panelHeight );
+//	m_pCenterBg->SetWide( panelWidth + 16 );
+//	m_pCenterBg->SetPos( m_PanelXPos[2] - 8, m_PanelYPos[2] - (m_pCenterBg->GetTall() - panelHeight) + 8 );
 	m_pCenterBg->SetWide( panelWidth + wide);
 	m_pCenterBg->SetPos( m_PanelXPos[2] - indent, m_PanelYPos[2] - (m_pCenterBg->GetTall() - panelHeight) + indent );
 	m_pCenterBg->SetBgColor( Color( 190, 115, 0, 255 ) );
@@ -570,7 +584,7 @@ void CNewGameDialog::Activate( void )
 	if ( GameUI().IsConsoleUI() )
 	{
 		// Stop blinking the menu item now that we've seen the unlocked stuff
-		CBasePanel *pBasePanel = BasePanel();
+		CBaseModPanel *pBasePanel = BasePanel();
 		if ( pBasePanel )
 			pBasePanel->SetMenuItemBlinkingState( "OpenNewGameDialog", false );
 
@@ -611,14 +625,9 @@ void CNewGameDialog::ApplySettings( KeyValues *inResourceData )
 	BaseClass::ApplySettings( inResourceData );
 
 	int ypos = inResourceData->GetInt( "chapterypos", 40 );
-	if ( IsProportional() )
+	if (IsProportional())
 	{
-		ypos = scheme()->GetProportionalScaledValueEx( GetScheme(), ypos );
-	}
-
-	for ( int i = 0; i < NUM_SLOTS; ++i )
-	{
-		m_PanelYPos[i] = ypos;
+		ypos = scheme()->GetProportionalScaledValueEx(GetScheme(), ypos);
 	}
 
 	m_pCenterBg->SetTall( inResourceData->GetInt( "centerbgtall", 0 ) );
@@ -1636,7 +1645,6 @@ void CNewGameDialog::OnKeyCodePressed( KeyCode code )
 	case KEY_XSTICK1_LEFT:
 	case KEY_XSTICK2_LEFT:
 	case KEY_LEFT:
-	case STEAMCONTROLLER_DPAD_LEFT:
 		if ( !m_bScrolling )
 		{
 			for ( int i = 0; i < m_ChapterPanels.Count(); ++i )
@@ -1665,7 +1673,6 @@ void CNewGameDialog::OnKeyCodePressed( KeyCode code )
 	case KEY_XSTICK1_RIGHT:
 	case KEY_XSTICK2_RIGHT:
 	case KEY_RIGHT:
-	case STEAMCONTROLLER_DPAD_RIGHT:
 		if ( !m_bScrolling )
 		{
 			for ( int i = 0; i < m_ChapterPanels.Count(); ++i )
@@ -1691,12 +1698,10 @@ void CNewGameDialog::OnKeyCodePressed( KeyCode code )
 		return;
 
 	case KEY_XBUTTON_B:
-	case STEAMCONTROLLER_B:
 		OnCommand( "Close" );
 		return;
 
 	case KEY_XBUTTON_A:
-	case STEAMCONTROLLER_A:
 		OnCommand( "Play" );
 		return;
 	}

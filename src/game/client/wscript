@@ -563,7 +563,7 @@ def build(bld):
 		'gameui/OptionsSubGame.cpp',
 		'gameui/OptionsSubKeyboard.cpp',
 		'gameui/OptionsSubMouse.cpp',
-		'gameui/OptionsSubTouch.cpp',
+		#'gameui/OptionsSubTouch.cpp',
 		'gameui/OptionsSubMultiplayer.cpp',
 		'gameui/OptionsSubPortal.cpp',
 		'gameui/OptionsSubVideo.cpp',

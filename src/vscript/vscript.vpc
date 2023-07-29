@@ -30,6 +30,11 @@ $Configuration
 		$SystemLibraries                    "iconv"
 	}
 
+	$Linker [$WINDOWS]
+	{
+		$AdditionalDependencies			"$BASE ws2_32.lib"						[$WINDOWS]
+	}
+
 }
 
 $Configuration "Release"

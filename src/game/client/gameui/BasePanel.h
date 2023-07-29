@@ -12,23 +12,27 @@
 #endif
 
 #include "vgui_controls/Panel.h"
+#include "vgui_controls/EditablePanel.h"
 #include "vgui_controls/PHandle.h"
 #include "vgui_controls/MenuItem.h"
 #include "vgui_controls/MessageDialog.h"
 #include "KeyValues.h"
 #include "utlvector.h"
 #include "tier1/CommandBuffer.h"
-
+#include "tier3/mdlutils.h"
+#include "materialsystem/MaterialSystemUtil.h"
+#include "mathlib/camera.h"
 #include "ixboxsystem.h"
 
 #if !defined( _X360 )
 #include "xbox/xboxstubs.h"
 #endif
 
+
 struct MenuBackground
 {
-	const char* szFilePath;
-	const char* szName;
+	const char *szFilePath;
+	const char *szName;
 };
 
 static MenuBackground s_MenuBackgrounds[] =
@@ -55,6 +59,7 @@ static MenuBackground s_MenuBackgrounds[] =
 	{ "media/background/vertigo.bik",		"#GameUI_HUD_MenuBackground_vertigo"		},
 };
 
+
 enum
 {
 	DIALOG_STACK_IDX_STANDARD,
@@ -66,6 +71,8 @@ class CMatchmakingBasePanel;
 class CBackgroundMenuButton;
 class CGameMenu;
 class CAsyncCtxOnDeviceAttached;
+class IVideoMaterial;
+class IMaterial;
 
 // X360TBD: Move into a separate module when finished
 class CMessageDialogHandler
@@ -149,7 +156,7 @@ private:
 };
 
 //-----------------------------------------------------------------------------
-// Purpose: EditablePanel that can replace the GameMenuButtons in CBasePanel
+// Purpose: EditablePanel that can replace the GameMenuButtons in CBaseModPanel
 //-----------------------------------------------------------------------------
 class CMainMenuGameLogo : public vgui::EditablePanel
 {
@@ -178,24 +185,64 @@ public:
 	CGameMenuItem(vgui::Menu *parent, const char *name);
 
 	virtual void ApplySchemeSettings( vgui::IScheme *pScheme );
-	virtual void PaintBackground( void );
-	void SetRightAlignedText( bool state );
-
-private:
-	bool		m_bRightAligned;
+	virtual void ApplySettings( KeyValues *inResourceData );
 };
 
 //-----------------------------------------------------------------------------
 // Purpose: This is the panel at the top of the panel hierarchy for GameUI
 //			It handles all the menus, background images, and loading dialogs
 //-----------------------------------------------------------------------------
-class CBasePanel : public vgui::Panel
+#define MATERIAL_MAX_LIGHT_COUNT 4
+class CBaseModPlayerPanel: public vgui::Panel
 {
-	DECLARE_CLASS_SIMPLE( CBasePanel, vgui::Panel );
+	DECLARE_CLASS_SIMPLE( CBaseModPlayerPanel, vgui::Panel );
 
 public:
-	CBasePanel();
-	virtual ~CBasePanel();
+	CBaseModPlayerPanel( Panel* parent, const char* panelName );
+	virtual ~CBaseModPlayerPanel();
+
+public:
+	virtual void Paint();
+	virtual void OnThink();
+	virtual void ApplySettings( KeyValues* inResourceData );
+	virtual void OnMousePressed( vgui::MouseCode code );
+	virtual void OnMouseReleased( vgui::MouseCode code );
+	virtual void OnCursorMoved( int x, int y );
+	virtual void OnCursorExited();
+
+	void SetupRenderState( int nDisplayWidth, int nDisplayHeight );
+	void ParseLightInfo( KeyValues* inResourceData );
+	void OnPaint3D();
+	void SetMDL( const char* pMDLName );
+	CMDL *SetMergeMDL( const char* pMDLName );
+	void ClearMergeMDLs();
+	bool SetBodygroup( const char* pBodygroupName, int nValue );
+	void PlaySequence( const char* pszSequenceName );
+
+private:
+	Camera_t m_Camera;
+	Vector4D m_vecAmbientCube[6];
+	LightDesc_t m_pLightDesc[MATERIAL_MAX_LIGHT_COUNT];
+	CMDL m_MDL;
+	CUtlVector<CMDL> m_aMergeMDLs;
+	matrix3x4_t	m_MDLToWorld;
+	CTextureReference m_DefaultEnvCubemap;
+	QAngle m_angPlayerModel;
+	int m_nNumLightDescs;
+	int m_nLastMouseX;
+	int m_nLastMouseY;
+	float m_flRotationAngleLeft;
+	float m_flRotationTimeLeft;
+	bool m_bMousePressed;
+};
+
+class CBaseModPanel : public vgui::EditablePanel
+{
+	DECLARE_CLASS_SIMPLE( CBaseModPanel, vgui::EditablePanel );
+
+public:
+	CBaseModPanel();
+	virtual ~CBaseModPanel();
 
 public:
 	//
@@ -312,7 +359,7 @@ public:
 	bool IsWaitingForConsoleUI( void ) { return m_bWaitingForStorageDeviceHandle || m_bWaitingForUserSignIn || m_bXUIVisible; }
 
 #if defined( _X360 )
-	CON_COMMAND_MEMBER_F( CBasePanel, "gameui_reload_resources", Reload_Resources, "Reload the Xbox 360 UI res files", 0 );
+	CON_COMMAND_MEMBER_F( CBaseModPanel, "gameui_reload_resources", Reload_Resources, "Reload the Xbox 360 UI res files", 0 );
 #endif
 
 	int  GetMenuAlpha( void );
@@ -321,7 +368,7 @@ public:
 
 	void RestartBackgroundVideo();
 
-//	void UpdateAgentModel();
+	void UpdateAgentModel();
 
 protected:
 	virtual void PaintBackground();
@@ -398,6 +445,7 @@ private:
 	};
 	CUtlVector< coord > m_iGameTitlePos;
 	coord m_iGameMenuPos;
+	int m_iGameMenuWidth;
 
 	// base dialogs
 	vgui::DHANDLE<vgui::Frame> m_hNewGameDialog;
@@ -433,8 +481,8 @@ private:
 	void						DestroyVideo();
 	void						DrawBackgroundMovie();
 	const char					*GetBackgroundMovieFile();
-	//IVideoMaterial				*m_VideoMaterial;
-	//IMaterial					*m_pMaterial;
+	IVideoMaterial				*m_VideoMaterial;
+	IMaterial					*m_pMaterial;
 	int							m_nPlaybackHeight;			// Calculated to address ratio changes
 	int							m_nPlaybackWidth;
 	float						m_flU;	// U,V ranges for video on its sheet
@@ -483,17 +531,18 @@ private:
 	bool m_bSinglePlayer;
 	uint m_iGameID;	// matches context value in hl2orange.spa.h
 
-	// background fill transition
-	bool m_bHaveDarkenedBackground;
-	bool m_bHaveDarkenedTitleText;
-	bool m_bForceTitleTextUpdate;
-	float m_flFrameFadeInTime;
-	Color m_BackdropColor;
-	CPanelAnimationVar( float, m_flBackgroundFillAlpha, "m_flBackgroundFillAlpha", "0" );
-
 	// fading to game
 	MESSAGE_FUNC_CHARPTR( RunEngineCommand, "RunEngineCommand", command );
 	MESSAGE_FUNC( FinishDialogClose, "FinishDialogClose" );
+
+	CBaseModPlayerPanel* m_pPlayerModel;
+	int m_iCTAgent;
+	int m_iTAgent;
+	int m_iCTGloves;
+	int m_iTGloves;
+	int m_iCTWeapon;
+	int m_iTWeapon;
+	int m_iAgentToUse;
 
 public:
 	MESSAGE_FUNC_CHARPTR( RunMenuCommand, "RunMenuCommand", command );
@@ -502,7 +551,7 @@ public:
 //-----------------------------------------------------------------------------
 // Purpose: singleton accessor
 //-----------------------------------------------------------------------------
-extern CBasePanel *BasePanel();
+extern CBaseModPanel *BasePanel();
 
 
 #endif // BASEPANEL_H

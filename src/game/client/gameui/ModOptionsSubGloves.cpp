@@ -179,5 +179,5 @@ void CModOptionsSubGloves::OnApplyChanges()
 	m_pLoadoutGloveTComboBox->ApplyChanges();
 
 	// update gloves on main menu agents
-//	GameUI().UpdateAgentModel();
+	GameUI().UpdateAgentModel();
 }

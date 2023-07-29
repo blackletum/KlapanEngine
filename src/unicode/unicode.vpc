@@ -26,7 +26,7 @@ $Configuration	"Release"
 
 	$Linker
 	{
-		$AdditionalDependencies				"$BASE unicows.lib" 
+	//	$AdditionalDependencies				"$BASE unicows.lib" 
 		
 		$SystemLibraries			"iconv;z" [$OSXALL]		
 

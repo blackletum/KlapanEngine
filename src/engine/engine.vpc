@@ -125,7 +125,8 @@ $Project "engine"
 				"cl_texturelistpanel.cpp"	[!$DEDICATED]	\
 				"client.cpp"				[!$DEDICATED]	\
 				"colorcorrectionpanel.cpp"	[!$DEDICATED] 	\
-				"console.cpp"				
+				"console.cpp"		\	
+				"cl_splitscreen.cpp"			
   		{
 			$Configuration
 			{
@@ -1171,6 +1172,8 @@ $Project "engine"
 	$Folder	"Link libraries"
 	{
 		$Lib	socketlib [$WIN32]
+
+		$Lib	"$SRCDIR\lib\common\x64\lzma"	[$WINDOWS]
 
 		$Lib	appframework
 		$Lib	bitmap

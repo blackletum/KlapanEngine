@@ -366,12 +366,7 @@ void CAchievementsDialog_XBox::OnClose()
 CAchievementsDialog::CAchievementsDialog(vgui::Panel *parent) : BaseClass(parent, "AchievementsDialog")
 {
 	SetDeleteSelfOnClose(true);
-
-	if( IsProportional() )
-		SetBounds(0, 0, scheme()->GetProportionalScaledValue(512), scheme()->GetProportionalScaledValue(384));
-	else
-		SetBounds(0, 0, 512, 384);
-
+	SetBounds(0, 0, 512, 384);
 	SetMinimumSize( 256, 300 );
 	SetSizeable( true );
 
@@ -511,8 +506,7 @@ void CAchievementsDialog::CreateNewAchievementGroup( int iMinRange, int iMaxRang
 //----------------------------------------------------------
 void CAchievementsDialog::ApplySettings( KeyValues *pResourceData )
 {
-	int width = pResourceData->GetInt( "wide", 512 );
-	m_iFixedWidth = IsProportional() ? scheme()->GetProportionalScaledValue(width) : width;
+	m_iFixedWidth = pResourceData->GetInt( "wide", 512 );
 
 	BaseClass::ApplySettings( pResourceData );
 }
@@ -736,18 +730,18 @@ void CAchievementsDialog::OnKeyCodePressed( vgui::KeyCode code )
 	// Handle close here, CBasePanel parent doesn't support "DialogClosing" command
 	ButtonCode_t nButtonCode = GetBaseButtonCode( code );
 
-	if ( nButtonCode == KEY_XBUTTON_B || nButtonCode == STEAMCONTROLLER_B )
+	if ( nButtonCode == KEY_XBUTTON_B )
 	{
 		OnCommand( "Close" );
 	}
-	else if ( nButtonCode == KEY_XBUTTON_X || nButtonCode == STEAMCONTROLLER_X )
+	else if ( nButtonCode == KEY_XBUTTON_X )
 	{
 		if ( m_pHideAchievedCheck && m_pHideAchievedCheck->IsVisible() )
 		{
 			m_pHideAchievedCheck->SetSelected( !m_pHideAchievedCheck->IsSelected() );
 		}
 	}
-	else if ( nButtonCode == KEY_XBUTTON_A || nButtonCode == STEAMCONTROLLER_A )
+	else if ( nButtonCode == KEY_XBUTTON_A )
 	{
 		if ( GameSupportsAchievementTracker() && m_nScrollItem >= 0 && m_nScrollItem < m_pAchievementsList->GetItemCount() )
 		{
@@ -761,7 +755,6 @@ void CAchievementsDialog::OnKeyCodePressed( vgui::KeyCode code )
 	else if ( nButtonCode == KEY_XBUTTON_UP || 
 			  nButtonCode == KEY_XSTICK1_UP ||
 			  nButtonCode == KEY_XSTICK2_UP ||
-			  nButtonCode == STEAMCONTROLLER_DPAD_UP ||
 			  nButtonCode == KEY_UP )
 	{
 		ScrollToItem( -1 );
@@ -769,7 +762,6 @@ void CAchievementsDialog::OnKeyCodePressed( vgui::KeyCode code )
 	else if ( nButtonCode == KEY_XBUTTON_DOWN || 
 			  nButtonCode == KEY_XSTICK1_DOWN ||
 			  nButtonCode == KEY_XSTICK2_DOWN || 
-			  nButtonCode == STEAMCONTROLLER_DPAD_DOWN ||
 			  nButtonCode == KEY_DOWN )
 	{
 		ScrollToItem( 1 );
@@ -777,7 +769,6 @@ void CAchievementsDialog::OnKeyCodePressed( vgui::KeyCode code )
 	else if ( nButtonCode == KEY_XBUTTON_LEFT || 
 			  nButtonCode == KEY_XSTICK1_LEFT ||
 			  nButtonCode == KEY_XSTICK2_LEFT || 
-			  nButtonCode == STEAMCONTROLLER_DPAD_LEFT ||
 			  nButtonCode == KEY_LEFT )
 	{
 		m_pAchievementPackCombo->ActivateItemByRow( m_pAchievementPackCombo->GetActiveItem() - 1 );
@@ -785,7 +776,6 @@ void CAchievementsDialog::OnKeyCodePressed( vgui::KeyCode code )
 	else if ( nButtonCode == KEY_XBUTTON_RIGHT || 
 			  nButtonCode == KEY_XSTICK1_RIGHT ||
 			  nButtonCode == KEY_XSTICK2_RIGHT || 
-			  nButtonCode == STEAMCONTROLLER_DPAD_RIGHT ||
 			  nButtonCode == KEY_RIGHT )
 	{
 		m_pAchievementPackCombo->ActivateItemByRow( m_pAchievementPackCombo->GetActiveItem() + 1 );
@@ -1079,4 +1069,3 @@ void CAchievementDialogItemPanel::OnCheckButtonChecked(Panel *panel)
 		m_pSourceAchievement->SetShowOnHUD( m_pShowOnHUDCheck->IsSelected() );
 	}
 }
-

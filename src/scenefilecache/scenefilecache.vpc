@@ -37,4 +37,9 @@ $Project "SceneFileCache"
 		$File	"$SRCDIR\public\tier1\utlbuffer.h"
 		$File	"$SRCDIR\public\vstdlib\vstdlib.h"
 	}
+
+	$Folder "Link Libraries"
+	{
+		$Lib	$SRCDIR\lib\common\x64\lzma
+	}
 }

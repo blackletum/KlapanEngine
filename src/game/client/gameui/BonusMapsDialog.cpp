@@ -255,7 +255,7 @@ CBonusMapsDialog::CBonusMapsDialog(vgui::Panel *parent) : BaseClass(parent, "Bon
 	LoadControlSettings("resource/BonusMapsDialog.res");
 
 	// Stop blinking the bonus maps menu item
-	CBasePanel *pBasePanel = BasePanel();
+	CBaseModPanel *pBasePanel = BasePanel();
 	if ( pBasePanel )
 		pBasePanel->SetMenuItemBlinkingState( "OpenBonusMapsDialog", false );
 
@@ -882,7 +882,7 @@ void CBonusMapsDialog::OnKeyCodePressed( vgui::KeyCode code )
 			  code == KEY_DOWN )
 	{
 		int nOldActiveItem = m_pChallengeSelection->GetActiveItem();
-		int nActiveItem = min( nOldActiveItem + 1, m_pChallengeSelection->GetItemCount() - 1 );
+		int nActiveItem = MIN( nOldActiveItem + 1, m_pChallengeSelection->GetItemCount() - 1 );
 
 		if ( nOldActiveItem != nActiveItem )
 		{
@@ -896,7 +896,7 @@ void CBonusMapsDialog::OnKeyCodePressed( vgui::KeyCode code )
 			  code == KEY_UP )
 	{
 		int nOldActiveItem = m_pChallengeSelection->GetActiveItem();
-		int nActiveItem = max( nOldActiveItem - 1, 0 );
+		int nActiveItem = MAX( nOldActiveItem - 1, 0 );
 
 		if ( nOldActiveItem != nActiveItem )
 		{
@@ -904,7 +904,7 @@ void CBonusMapsDialog::OnKeyCodePressed( vgui::KeyCode code )
 			return;
 		}
 	}
-	else if ( code == KEY_ENTER || code == KEY_XBUTTON_A || code == STEAMCONTROLLER_A )
+	else if ( code == KEY_ENTER || code == KEY_XBUTTON_A )
 	{
 		Panel *pSelectedPanel = m_pGameList->GetSelectedPanel();
 		if ( pSelectedPanel )

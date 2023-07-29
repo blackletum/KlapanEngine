@@ -27,7 +27,7 @@ $Configuration
 		$GCC_ExtraLinkerFlags                   "-L/usr/lib32 -L/usr/lib -L/usr/lib/i386-linux-gnu" [$LINUXALL]
 		$SystemLibraries                        "fontconfig;freetype" [$LINUXALL]
 		$AdditionalDependencies			"$BASE vgui_surfacelib_360.lib"						[$X360]
-		$AdditionalDependencies			"$BASE vgui_surfacelib.lib nvtc.lib freetype.lib"	[$WIN32]
+		$AdditionalDependencies			"$BASE vgui_surfacelib.lib freetype.lib"	[$WINDOWS]
 	}
 }
 
@@ -57,7 +57,7 @@ $Project "vguimatsurface"
 		$File	"FontTextureCache.cpp"
 		$File	"Input.cpp"
 		$File	"MatSystemSurface.cpp"
-		$File	"memorybitmap.cpp"						[$WIN32]
+		$File	"memorybitmap.cpp"						[$WINDOWS]
 		$File	"TextureDictionary.cpp"
 		$File	"$SRCDIR\vgui2\src\vgui_key_translation.cpp"
 		$File	"$SRCDIR\public\vgui_controls\vgui_controls.cpp"

@@ -270,5 +270,5 @@ void CModOptionsSubAgents::OnApplyChanges()
 	m_pLoadoutMainMenuWeaponTComboBox->ApplyChanges();
 
 	// update agent on main menu
-//	GameUI().UpdateAgentModel();
+	GameUI().UpdateAgentModel();
 }

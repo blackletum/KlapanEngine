@@ -14,6 +14,7 @@ $Configuration
 	$Compiler
 	{
 		$AdditionalIncludeDirectories	"$BASE;$SRCDIR\thirdparty\dxsdk\include;$DXSDKINCLUDE"					[$WINDOWS]
+		$AdditionalIncludeDirectories	"$BASE;$SRCDIR\thirdparty\SDL2"					[$WINDOWS]
 	}
 }
 
@@ -23,7 +24,7 @@ $Project "soundsystem_lowlevel"
 	{
 		$File	"device_dsound.cpp" [$WINDOWS]
 		$File	"device_xaudio2.cpp" [$WINDOWS]
-		$File	"device_sdl.cpp" [$POSIX]
+		$File	"device_sdl.cpp" [$WINDOWS||$POSIX]
 		$File	"device_null.cpp"
 		$File	"mix.cpp"
 		$File	"simple_filter.cpp"
@@ -51,5 +52,6 @@ $Project "soundsystem_lowlevel"
 	{
 		$Lib	"$LIBDXSDK\dsound"	   [$WINDOWS]
 		$Lib	"$LIBDXSDK\dxguid"	   [$WINDOWS]
+		$Lib	"$SRCDIR\lib\common\x64\SDL2"	[$WINDOWS]
 	}
 }

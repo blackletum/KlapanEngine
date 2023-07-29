@@ -8,6 +8,7 @@
 
 #include "cvarslider.h"
 #include "EngineInterface.h"
+#include "BasePanel.h"
 #include "ModInfo.h"
 #include "vgui_controls/ComboBox.h"
 #include "vgui_controls/QueryBox.h"
@@ -34,6 +35,111 @@ enum SoundQuality_e
 	SOUNDQUALITY_HIGH,
 };
 
+
+//-----------------------------------------------------------------------------
+// Purpose: advanced audio settings dialog
+//-----------------------------------------------------------------------------
+class COptionsSubAudioAdvancedDlg : public vgui::Frame
+{
+	DECLARE_CLASS_SIMPLE( COptionsSubAudioAdvancedDlg, vgui::Frame );
+public:
+	COptionsSubAudioAdvancedDlg( vgui::Panel *parent ) : BaseClass( parent , "OptionsSubAudioAdvancedDlg" )
+	{
+		SetTitle("#GameUI_AudioAdvanced_Title", true);
+
+		m_pMenuMusicVolumeSlider = new CCvarSlider( this, "MenuMusicVolumeSlider", "", 0.0f, 1.0f, "snd_menumusic_volume" );
+		m_pRoundStartMusicVolumeSlider = new CCvarSlider( this, "RoundStartMusicVolumeSlider", "", 0.0f, 1.0f, "snd_roundstart_volume" );
+		m_pRoundEndMusicVolumeSlider = new CCvarSlider( this, "RoundEndMusicVolumeSlider", "", 0.0f, 1.0f, "snd_roundend_volume" );
+		m_pMapObjectiveMusicVolumeSlider = new CCvarSlider( this, "MapObjectiveMusicVolumeSlider", "", 0.0f, 1.0f, "snd_mapobjective_volume" );
+		m_pTenSecondWarningMusicVolumeSlider = new CCvarSlider( this, "TenSecondWarningMusicVolumeSlider", "", 0.0f, 1.0f, "snd_tensecondwarning_volume" );
+		m_pDeathCameraMusicVolumeSlider = new CCvarSlider( this, "DeathCameraMusicVolumeSlider", "", 0.0f, 1.0f, "snd_deathcamera_volume" );
+		m_pMVPMusicVolumeSlider = new CCvarSlider( this, "MVPMusicVolumeSlider", "", 0.0f, 1.0f, "snd_mvp_volume" );
+
+		m_pMenuMusicVolumeSlider->AddActionSignalTarget( this );
+		m_pRoundStartMusicVolumeSlider->AddActionSignalTarget( this );
+		m_pRoundEndMusicVolumeSlider->AddActionSignalTarget( this );
+		m_pMapObjectiveMusicVolumeSlider->AddActionSignalTarget( this );
+		m_pTenSecondWarningMusicVolumeSlider->AddActionSignalTarget( this );
+		m_pDeathCameraMusicVolumeSlider->AddActionSignalTarget( this );
+		m_pMVPMusicVolumeSlider->AddActionSignalTarget( this );
+
+		LoadControlSettings( "resource/OptionsSubAudioAdvancedDlg.res" );
+		MoveToCenterOfScreen();
+		SetSizeable( false );
+	}
+
+	virtual void Activate()
+	{
+		BaseClass::Activate();
+
+		input()->SetAppModalSurface(GetVPanel());
+
+		// reset the data
+		OnResetData();
+	}
+
+	MESSAGE_FUNC( OnGameUIHidden, "GameUIHidden" )	// called when the GameUI is hidden
+	{
+		Close();
+	}
+
+	virtual void ApplyChanges()
+	{
+		m_pMenuMusicVolumeSlider->ApplyChanges();
+		m_pRoundStartMusicVolumeSlider->ApplyChanges();
+		m_pRoundEndMusicVolumeSlider->ApplyChanges();
+		m_pMapObjectiveMusicVolumeSlider->ApplyChanges();
+		m_pTenSecondWarningMusicVolumeSlider->ApplyChanges();
+		m_pDeathCameraMusicVolumeSlider->ApplyChanges();
+		m_pMVPMusicVolumeSlider->ApplyChanges();
+	}
+
+	virtual void OnResetData()
+	{
+		m_pMenuMusicVolumeSlider->Reset();
+		m_pRoundStartMusicVolumeSlider->Reset();
+		m_pRoundEndMusicVolumeSlider->Reset();
+		m_pMapObjectiveMusicVolumeSlider->Reset();
+		m_pTenSecondWarningMusicVolumeSlider->Reset();
+		m_pDeathCameraMusicVolumeSlider->Reset();
+		m_pMVPMusicVolumeSlider->Reset();
+	}
+
+	virtual void OnCommand( const char *command )
+	{
+		if ( !stricmp(command, "OK") )
+		{
+			Close();
+		}
+		else
+		{
+			BaseClass::OnCommand( command );
+		}
+	}
+
+	void OnKeyCodeTyped(KeyCode code)
+	{
+		// force ourselves to be closed if the escape key it pressed
+		if (code == KEY_ESCAPE)
+		{
+			Close();
+		}
+		else
+		{
+			BaseClass::OnKeyCodeTyped(code);
+		}
+	}
+
+private:
+	CCvarSlider* m_pMenuMusicVolumeSlider;
+	CCvarSlider* m_pRoundStartMusicVolumeSlider;
+	CCvarSlider* m_pRoundEndMusicVolumeSlider;
+	CCvarSlider* m_pMapObjectiveMusicVolumeSlider;
+	CCvarSlider* m_pTenSecondWarningMusicVolumeSlider;
+	CCvarSlider* m_pDeathCameraMusicVolumeSlider;
+	CCvarSlider* m_pMVPMusicVolumeSlider;
+};
+
 //-----------------------------------------------------------------------------
 // Purpose: Constructor
 //-----------------------------------------------------------------------------
@@ -54,15 +160,19 @@ COptionsSubAudio::COptionsSubAudio(vgui::Panel *parent) : PropertyPage(parent, N
 
 	m_pSpeakerSetupCombo = new ComboBox( this, "SpeakerSetup", 6, false );
 #ifndef POSIX
-	m_pSpeakerSetupCombo->AddItem( "#GameUI_Headphones", new KeyValues("SpeakerSetup", "speakers", 0) );
+	m_pSpeakerSetupCombo->AddItem( "#GameUI_Headphones_HRTF", new KeyValues("SpeakerSetup", "speakers", 0, "hrtf", 1));
+	m_pSpeakerSetupCombo->AddItem( "#GameUI_Headphones", new KeyValues("SpeakerSetup", "speakers", 0, "hrtf", 0));
 #endif
-	m_pSpeakerSetupCombo->AddItem( "#GameUI_2Speakers", new KeyValues("SpeakerSetup", "speakers", 2) );
+	m_pSpeakerSetupCombo->AddItem( "#GameUI_2Speakers", new KeyValues("SpeakerSetup", "speakers", 2, "hrtf", 0) );
 #ifndef POSIX
-	m_pSpeakerSetupCombo->AddItem( "#GameUI_4Speakers", new KeyValues("SpeakerSetup", "speakers", 4) );
-	m_pSpeakerSetupCombo->AddItem( "#GameUI_5Speakers", new KeyValues("SpeakerSetup", "speakers", 5) );
-	m_pSpeakerSetupCombo->AddItem( "#GameUI_7Speakers", new KeyValues("SpeakerSetup", "speakers", 7) );
+	m_pSpeakerSetupCombo->AddItem( "#GameUI_4Speakers", new KeyValues("SpeakerSetup", "speakers", 4, "hrtf", 0) );
+	m_pSpeakerSetupCombo->AddItem( "#GameUI_5Speakers", new KeyValues("SpeakerSetup", "speakers", 5, "hrtf", 0) );
+	m_pSpeakerSetupCombo->AddItem( "#GameUI_7Speakers", new KeyValues("SpeakerSetup", "speakers", 7, "hrtf", 0) );
 #endif
    m_pSpokenLanguageCombo = new ComboBox (this, "AudioSpokenLanguage", 6, false );
+
+   m_pAdvancedButton = new Button( this, "AdvancedButton", "#GameUI_AdvancedEllipsis" );
+   m_pAdvancedButton->SetCommand( new KeyValues( "OpenAdvanced" ) );
 
    m_pSoundMuteLoseFocusCheckButton = new CCvarToggleCheckButton( this, "snd_mute_losefocus", "#GameUI_SndMuteLoseFocus", "snd_mute_losefocus" );
 
@@ -74,6 +184,10 @@ COptionsSubAudio::COptionsSubAudio(vgui::Panel *parent) : PropertyPage(parent, N
 //-----------------------------------------------------------------------------
 COptionsSubAudio::~COptionsSubAudio()
 {
+	if (m_hOptionsSubAudioAdvancedDlg.Get())
+	{
+		m_hOptionsSubAudioAdvancedDlg->MarkForDeletion();
+	}
 }
 
 //-----------------------------------------------------------------------------
@@ -110,6 +224,13 @@ void COptionsSubAudio::OnResetData()
 	// speakers
 	ConVarRef snd_surround_speakers("Snd_Surround_Speakers");
 	int speakers = snd_surround_speakers.GetInt();
+
+	// hrtf
+	ConVarRef snd_use_hrtf( "snd_use_hrtf" );
+	bool hrtf = snd_use_hrtf.GetBool();
+	// HRTF must only be used with headphones
+	if ( speakers != 0 )
+		hrtf = false;
 	
 #ifdef POSIX
 	// On Posix there is no headphone option, so we upgrade to 2 speakers if Snd_Surround_Speakers == 0
@@ -124,7 +245,8 @@ void COptionsSubAudio::OnResetData()
 	{for (int itemID = 0; itemID < m_pSpeakerSetupCombo->GetItemCount(); itemID++)
 	{
 		KeyValues *kv = m_pSpeakerSetupCombo->GetItemUserData( itemID );
-		if (kv && kv->GetInt( "speakers" ) == speakers)
+		if (kv && kv->GetInt( "speakers" ) == speakers &&
+				  kv->GetBool( "hrtf" ) == hrtf )
 		{
 			m_pSpeakerSetupCombo->ActivateItem( itemID );
 			break;
@@ -217,6 +339,12 @@ void COptionsSubAudio::OnResetData()
 //-----------------------------------------------------------------------------
 void COptionsSubAudio::OnApplyChanges()
 {
+	// apply advanced options
+	if ( m_hOptionsSubAudioAdvancedDlg.Get() )
+	{
+		m_hOptionsSubAudioAdvancedDlg->ApplyChanges();
+	}
+
 	m_pSFXSlider->ApplyChanges();
 	m_pMusicSlider->ApplyChanges();
 
@@ -255,6 +383,10 @@ void COptionsSubAudio::OnApplyChanges()
 	ConVarRef snd_surround_speakers( "Snd_Surround_Speakers" );
 	int speakers = m_pSpeakerSetupCombo->GetActiveItemUserData()->GetInt( "speakers" );
 	snd_surround_speakers.SetValue( speakers );
+
+	ConVarRef snd_use_hrtf( "snd_use_hrtf" );
+	bool hrtf = m_pSpeakerSetupCombo->GetActiveItemUserData()->GetBool( "hrtf" );
+	snd_use_hrtf.SetValue( hrtf );
 
 	// quality
 	ConVarRef Snd_PitchQuality( "Snd_PitchQuality" );
@@ -362,6 +494,10 @@ void COptionsSubAudio::OnCommand( const char *command )
 			RunTestSpeakers();
 		}
 	}
+   else if ( !stricmp( command, "ShowThirdPartyAudioCredits" ) )
+   {
+      OpenThirdPartySoundCreditsDialog();
+   }
 
 	BaseClass::OnCommand( command );
 }
@@ -375,12 +511,38 @@ void COptionsSubAudio::RunTestSpeakers()
 }
 
 //-----------------------------------------------------------------------------
+// Purpose: Opens advanced video mode options dialog
+//-----------------------------------------------------------------------------
+void COptionsSubAudio::OpenAdvanced()
+{
+	if ( !m_hOptionsSubAudioAdvancedDlg.Get() )
+	{
+		m_hOptionsSubAudioAdvancedDlg = new COptionsSubAudioAdvancedDlg( BasePanel()->FindChildByName( "OptionsDialog" ) ); // we'll parent this to the OptionsDialog directly
+	}
+
+	m_hOptionsSubAudioAdvancedDlg->Activate();
+}
+
+//-----------------------------------------------------------------------------
 // Purpose: third-party audio credits dialog
 //-----------------------------------------------------------------------------
 class COptionsSubAudioThirdPartyCreditsDlg : public vgui::Frame
 {
-	DECLARE_CLASS_SIMPLE(COptionsSubAudioThirdPartyCreditsDlg, vgui::Frame);
+   DECLARE_CLASS_SIMPLE( COptionsSubAudioThirdPartyCreditsDlg, vgui::Frame );
 public:
+//  COptionsSubAudioThirdPartyCreditsDlg( vgui::VPANEL hParent ) : BaseClass( NULL, NULL )
+//  {
+//     // parent is ignored, since we want look like we're steal focus from the parent (we'll become modal below)
+//
+//      SetTitle("#GameUI_ThirdPartyAudio_Title", true);
+//      SetSize( 500, 200 );
+//      LoadControlSettings( "resource/OptionsSubAudioThirdPartyDlg.res" );
+//      MoveToCenterOfScreen();
+//      SetSizeable( false );
+//      SetDeleteSelfOnClose( true );
+//   }
+
+
 	COptionsSubAudioThirdPartyCreditsDlg(vgui::VPANEL hParent) : BaseClass(NULL, NULL)
 	{
 		// parent is ignored, since we want look like we're steal focus from the parent (we'll become modal below)
@@ -393,6 +555,11 @@ public:
 			h = scheme()->GetProportionalScaledValueEx(GetScheme(), h);
 		}
 
+
+		//  virtual void Activate()
+		//  {
+		//     BaseClass::Activate();
+
 		SetTitle("#GameUI_ThirdPartyAudio_Title", true);
 		SetSize(w, h);
 		LoadControlSettings("resource/OptionsSubAudioThirdPartyDlg.res");
@@ -401,9 +568,25 @@ public:
 		SetDeleteSelfOnClose(true);
 	}
 
+//      input()->SetAppModalSurface(GetVPanel());
+//   }
+
 	virtual void Activate()
 	{
 		BaseClass::Activate();
+
+ //  void OnKeyCodeTyped(KeyCode code)
+ //  {
+      // force ourselves to be closed if the escape key it pressed
+   //   if (code == KEY_ESCAPE)
+   //   {
+    //     Close();
+   //   }
+   //   else
+   //   {
+   //      BaseClass::OnKeyCodeTyped(code);
+  //    }
+  // }
 
 		input()->SetAppModalSurface(GetVPanel());
 	}
@@ -428,9 +611,9 @@ public:
 //-----------------------------------------------------------------------------
 void COptionsSubAudio::OpenThirdPartySoundCreditsDialog()
 {
-	if (!m_OptionsSubAudioThirdPartyCreditsDlg.Get())
-	{
-		m_OptionsSubAudioThirdPartyCreditsDlg = new COptionsSubAudioThirdPartyCreditsDlg(GetVParent());
-	}
-	m_OptionsSubAudioThirdPartyCreditsDlg->Activate();
+   if (!m_OptionsSubAudioThirdPartyCreditsDlg.Get())
+   {
+      m_OptionsSubAudioThirdPartyCreditsDlg = new COptionsSubAudioThirdPartyCreditsDlg(GetVParent());
+   }
+   m_OptionsSubAudioThirdPartyCreditsDlg->Activate();
 }

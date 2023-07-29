@@ -16,7 +16,6 @@ $Project
 {
 	$Folder	"Source Files"
 	{
-		$File	"../unitlib/unitlib.cpp"
 		$File	"assert_dialog.cpp"
 		$File	"assert_dialog.rc"		[$WIN32||$WIN64]
 		$File	"commandline.cpp"
@@ -61,6 +60,7 @@ $Project
 		$File	"vprof.cpp"
 		$File	"vtuneinterface.cpp"
 		$File	"win32consoleio.cpp"
+		$File	"vcrmode.cpp"
 
 		$Folder	"dlmalloc"
 		{

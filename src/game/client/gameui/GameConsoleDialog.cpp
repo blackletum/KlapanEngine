@@ -1,18 +1,17 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//========= Copyright Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
 // $NoKeywords: $
 //===========================================================================//
 
-#include "gameconsoledialog.h"
-#include "gameui_interface.h"
+#include "GameConsoleDialog.h"
+#include "GameUI_Interface.h"
 #include "vgui/IInput.h"
 #include "vgui/ISurface.h"
 #include "vgui/KeyCode.h"
+#include "LoadingDialog.h"
 #include "IGameUIFuncs.h"
-#include "CegClientWrapper.h"
-#include "gameconsole.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -51,10 +50,10 @@ void CGameConsoleDialog::OnCommand(const char *command)
 //-----------------------------------------------------------------------------
 // HACK: Allow F key bindings to operate even when typing in the text entry field
 //-----------------------------------------------------------------------------
-CEG_NOINLINE void CGameConsoleDialog::OnKeyCodeTyped(KeyCode code)
+void CGameConsoleDialog::OnKeyCodeTyped(KeyCode code)
 {
 	BaseClass::OnKeyCodeTyped(code);
-	
+
 	// check for processing
 	if ( m_pConsolePanel->TextEntryHasFocus() )
 	{
@@ -72,8 +71,6 @@ CEG_NOINLINE void CGameConsoleDialog::OnKeyCodeTyped(KeyCode code)
 			}
 		}
 	}
-
-	CEG_PROTECT_VIRTUAL_FUNCTION( CGameConsoleDialog_OnKeyCodeTyped );
 }
 
 
@@ -91,5 +88,12 @@ void CGameConsoleDialog::OnCommandSubmitted( const char *pCommand )
 //-----------------------------------------------------------------------------
 void CGameConsoleDialog::OnClosedByHittingTilde()
 {
-	GameConsole().HideImmediately();
+	if ( !LoadingDialog() )
+	{
+		GameUI().HideGameUI();
+	}
+	else
+	{
+		vgui::surface()->RestrictPaintToSinglePanel( LoadingDialog()->GetVPanel() );
+	}
 }

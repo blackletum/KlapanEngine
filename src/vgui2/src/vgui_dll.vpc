@@ -23,7 +23,7 @@ $Configuration
 
 	$Linker
 	{
-		$AdditionalDependencies			"$BASE Imm32.lib Shlwapi.lib odbc32.lib odbccp32.lib winmm.lib freetype.lib" [$WIN32]
+		$AdditionalDependencies			"$BASE Imm32.lib Shlwapi.lib odbc32.lib odbccp32.lib winmm.lib freetype.lib" [$WINDOWS]
 		$SystemLibraries				"iconv" [$OSXALL] //||$LINUXALL]
 		$SystemFrameworks				"Carbon" [$OSXALL]
 	}

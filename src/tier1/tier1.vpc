@@ -80,6 +80,9 @@ $Project "tier1"
 		$File   "miniprofiler_hash.cpp"
 		$File	"sparsematrix.cpp"
 		$File   "memoverride_dummy.cpp"
+		$File	"snappy.cpp"
+		$File	"snappy-sinksource.cpp"
+		$File	"snappy-stubs-internal.cpp"
 
 		$File	"../tier1/pathmatch.cpp" [$LINUXALL]
 

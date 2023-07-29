@@ -36,9 +36,6 @@ public:
 	virtual void RunFrame();
 	virtual void PostInit();
 
-	// plays the startup mp3 when GameUI starts
-	void PlayGameStartupSound();
-
 	// Engine wrappers for activating / hiding the gameUI
 	void ActivateGameUI();
 	void HideGameUI();
@@ -143,8 +140,6 @@ private:
 
 	CreateInterfaceFn m_GameFactory;
 
-	bool m_bPlayGameStartupSound : 1;
-	bool m_bTryingToLoadFriends : 1;
 	bool m_bActivatedUI : 1;
 	bool m_bIsConsoleUI : 1;
 	bool m_bHasSavedThisMenuSession : 1;

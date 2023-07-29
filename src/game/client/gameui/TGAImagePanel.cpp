@@ -79,7 +79,7 @@ void CTGAImagePanel::Paint()
 			}
 
 			// set our size to be the size of the tga
-			SetSize(m_iImageWidth, m_iImageHeight);
+			SetSize( m_iImageWidth, m_iImageHeight );
 		}
 		else
 #endif
@@ -92,8 +92,10 @@ void CTGAImagePanel::Paint()
 	int wide, tall;
 	if ( m_bHasValidTexture )
 	{
+	//	surface()->DrawGetTextureSize( m_iTextureID, wide, tall );
 		surface()->DrawSetTexture( m_iTextureID );
 		surface()->DrawSetColor( 255, 255, 255, 255 );
+	//	surface()->DrawTexturedRect( 0, 0, wide, tall );
 		surface()->DrawTexturedRect( 0, 0, m_iImageRealWidth, m_iImageRealHeight );
 	}
 	else

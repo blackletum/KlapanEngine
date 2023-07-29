@@ -8,14 +8,71 @@
 // Project definitions //
 /////////////////////////
 
+$Project "vaudio_minimp3"
+{
+	"engine\voice_codecs\minimp3\vaudio_minimp3.vpc"
+}
+
+$Project "interfaces"
+{
+	"interfaces\interfaces.vpc" [$WINDOWS]
+}
+
+//physics
+$Project "havana_constraints"
+{
+	"ivp\havana\havana_constraints.vpc" [$WINDOWS||$X360||$POSIX]
+}
+$Project "hk_base"
+{
+	"ivp\havana\havok\hk_base\hk_base.vpc" [$WINDOWS||$X360||$POSIX]
+}
+$Project "hk_math"
+{
+	"ivp\havana\havok\hk_math\hk_math.vpc" [$WINDOWS||$X360||$POSIX]
+}
+
+$Project "ivp_compactbuilder"
+{
+	"ivp\ivp_compact_builder\ivp_compactbuilder.vpc" [$WINDOWS||$X360||$POSIX]
+}
+$Project "vphysics"
+{
+	"vphysics\vphysics.vpc"  [$WINDOWS||$X360||$POSIX]
+}
+$Project "ivp_physics"
+{
+	"ivp\ivp_physics\ivp_physics.vpc" [$WINDOWS||$X360||$POSIX]
+}
+
 $Project "appframework"
 {
 	"appframework\appframework.vpc" 	[$WINDOWS||$X360||$POSIX]
 }
 
+$Project "unicode"
+{
+	"unicode\unicode.vpc" 	[$WINDOWS||$X360||$POSIX]
+}
+
+$Project "launcher_main"
+{
+	"launcher_main\launcher_main.vpc" 	[$WINDOWS||$X360||$POSIX]
+}
+
 $Project "bitmap"
 {
 	"bitmap\bitmap.vpc" [$WINDOWS||$X360||$POSIX]
+}
+
+$Project "choreoobjects"
+{
+	"choreoobjects\choreoobjects.vpc" [$WINDOWS||$X360||$POSIX]
+}
+
+$Project "bitmap_byteswap"
+{
+	"bitmap\bitmap_byteswap.vpc" [$WINDOWS||$X360||$POSIX]
 }
 
 $Project "videocfg"
@@ -86,8 +143,8 @@ $Project "captioncompiler"
 
 $Project "client"
 {
-	"game\client\client_hl2mp.vpc"		[($WIN32||$POSIX) && $HL2MP]
-	"game\client\client_csso.vpc"		[($WIN32||$POSIX) && $CSSO]
+	"game\client\client_hl2mp.vpc"		[($WINDOWS||$POSIX) && $HL2MP]
+	"game\client\client_csso.vpc"		[($WINDOWS||$POSIX) && $CSSO]
 }
 
 $Project "engine"
@@ -137,8 +194,8 @@ $Project "height2normal"
 
 $Project "server"
 {
-	"game\server\server_hl2mp.vpc"		[($WIN32||$POSIX) && $HL2MP]
-	"game\server\server_csso.vpc"		[($WIN32||$POSIX) && $CSSO]
+	"game\server\server_hl2mp.vpc"		[($WINDOWS||$POSIX) && $HL2MP]
+	"game\server\server_csso.vpc"		[($WINDOWS||$POSIX) && $CSSO]
 }
 
 $Project "hlmv"
@@ -183,7 +240,7 @@ $Project "phonemeextractor"
 
 $Project "raytrace"
 {
-	"raytrace\raytrace.vpc" [$WIN32||$X360||$POSIX]
+	"raytrace\raytrace.vpc" [$WINDOWS||$X360||$POSIX]
 }
 
 $Project "replay_common"
@@ -215,6 +272,11 @@ $Project "qc_eyes"
 $Project "serverplugin_empty"
 {
 	"utils\serverplugin_sample\serverplugin_empty.vpc" [$WIN32||$POSIX]
+}
+
+$Project "steam_api"
+{
+	"steam_api\steam_api.vpc"
 }
 
 $Project "tgadiff"
@@ -276,7 +338,7 @@ $Project "vmt"
 
 $Project "vgui_controls"
 {
-	"vgui2\vgui_controls\vgui_controls.vpc" [$WIN32||$X360||$POSIX]
+	"vgui2\vgui_controls\vgui_controls.vpc" [$WINDOWS||$X360||$POSIX]
 }
 
 $Project "matsys_controls"

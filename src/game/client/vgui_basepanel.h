@@ -31,7 +31,6 @@ public:
 
 					CBasePanel( vgui::Panel *pParent, const char *panelName );
 					CBasePanel( vgui::Panel *pParent, const char *panelName, int x, int y, int w, int h );
-	virtual			~CBasePanel( void );
 
 	// should this panel be drawn this frame?
 	virtual bool	ShouldDraw( void ) { return true;}

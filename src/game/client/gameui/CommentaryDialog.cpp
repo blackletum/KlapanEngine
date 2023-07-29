@@ -118,12 +118,12 @@ void CCommentaryDialog::OnKeyCodePressed(KeyCode code)
 	if ( code == KEY_ESCAPE )
 		return;
 
-	if ( code == KEY_XBUTTON_A || code == STEAMCONTROLLER_A )
+	if ( code == KEY_XBUTTON_A )
 	{
 		OnCommand( "TurnOn" );
 		return;
 	}
-	else if ( code == KEY_XBUTTON_B || code == STEAMCONTROLLER_B )
+	else if ( code == KEY_XBUTTON_B )
 	{
 		OnCommand( "TurnOff" );
 		return;
@@ -242,7 +242,7 @@ void CPostCommentaryDialog::OnKeyCodeTyped(KeyCode code)
 //-----------------------------------------------------------------------------
 void CPostCommentaryDialog::OnKeyCodePressed(KeyCode code)
 {
-   	if ( code == KEY_XBUTTON_A || code == KEY_XBUTTON_B || code == STEAMCONTROLLER_B )
+   	if ( code == KEY_XBUTTON_A || code == KEY_XBUTTON_B )
 	{
 		Close();
 		vgui::surface()->RestrictPaintToSinglePanel(NULL);

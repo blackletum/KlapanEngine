@@ -582,7 +582,6 @@ void COptionsDialogXbox::HandleInactiveKeyCodePressed( vgui::KeyCode code )
 	{
 		// Change the selected value
 		case KEY_XBUTTON_A:
-		case STEAMCONTROLLER_A:
 			if ( !(*m_pOptions)[ m_iSelection ]->bUnchangeable )
 			{
 				// Don't allow more binds if it's already maxed out
@@ -606,7 +605,6 @@ void COptionsDialogXbox::HandleInactiveKeyCodePressed( vgui::KeyCode code )
 
 		// To the main menu
 		case KEY_XBUTTON_B:
-		case STEAMCONTROLLER_B:
 			if ( m_bOldForceEnglishAudio != x360_audio_english.GetBool() )
 			{
 				// Pop up a dialog to confirm changing the language
@@ -622,20 +620,17 @@ void COptionsDialogXbox::HandleInactiveKeyCodePressed( vgui::KeyCode code )
 		// Move the selection up and down
 		case KEY_XBUTTON_UP:
 		case KEY_XSTICK1_UP:
-		case STEAMCONTROLLER_DPAD_UP:
 			ChangeSelection( -1 );
 			break;
 
 		case KEY_XBUTTON_DOWN:
 		case KEY_XSTICK1_DOWN:
-		case STEAMCONTROLLER_DPAD_DOWN:
 			ChangeSelection( 1 );
 			break;
 
 		// Quickly change in the negative direction
 		case KEY_XBUTTON_LEFT:
 		case KEY_XSTICK1_LEFT:
-		case STEAMCONTROLLER_DPAD_LEFT:
 			if ( !(*m_pOptions)[ m_iSelection ]->bUnchangeable )
 			{
 				if ( eOptionType != OPTION_TYPE_BIND )
@@ -654,7 +649,6 @@ void COptionsDialogXbox::HandleInactiveKeyCodePressed( vgui::KeyCode code )
 		// Quickly change in the positive direction
 		case KEY_XBUTTON_RIGHT:
 		case KEY_XSTICK1_RIGHT:
-		case STEAMCONTROLLER_DPAD_RIGHT:
 			if ( !(*m_pOptions)[ m_iSelection ]->bUnchangeable )
 			{
 				if ( eOptionType != OPTION_TYPE_BIND )
@@ -671,7 +665,6 @@ void COptionsDialogXbox::HandleInactiveKeyCodePressed( vgui::KeyCode code )
 			break;
 
 		case KEY_XBUTTON_X:
-		case STEAMCONTROLLER_X:
 			if ( !(*m_pOptions)[ m_iSelection ]->bUnchangeable )
 			{
 				if ( eOptionType == OPTION_TYPE_BIND )
@@ -689,7 +682,6 @@ void COptionsDialogXbox::HandleInactiveKeyCodePressed( vgui::KeyCode code )
 			break;
 
 		case KEY_XBUTTON_Y:
-		case STEAMCONTROLLER_Y:
 			if ( m_bControllerOptions )
 			{
 				m_bOptionsChanged = true;

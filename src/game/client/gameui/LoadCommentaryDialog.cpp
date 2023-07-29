@@ -222,7 +222,7 @@ void CLoadCommentaryDialog::OnCommand( const char *command )
 
 void CLoadCommentaryDialog::OnKeyCodePressed( vgui::KeyCode code )
 {
-	if ( code == KEY_XBUTTON_A || code == STEAMCONTROLLER_A )
+	if ( code == KEY_XBUTTON_A )
 	{
 		OnCommand( "loadcommentary" );
 		return;

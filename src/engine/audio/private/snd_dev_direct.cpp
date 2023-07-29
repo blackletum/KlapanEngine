@@ -633,7 +633,7 @@ bool CAudioDirectSound::SNDDMA_InitInterleaved( LPDIRECTSOUND lpDS, WAVEFORMATEX
     wfx.SubFormat                     = __uuidof(KSDATAFORMAT_SUBTYPE_PCM);
 #else
 //	wfx.SubFormat                     = KSDATAFORMAT_SUBTYPE_PCM;
-	wfx.SubFormat = __uuidof(KSDATAFORMAT_SUBTYPE_PCM);
+//	wfx.SubFormat = __uuidof(KSDATAFORMAT_SUBTYPE_PCM);
 #endif
 
     // setup the DirectSound

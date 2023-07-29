@@ -472,12 +472,12 @@ void CBaseSaveGameDialog::OnKeyCodePressed( vgui::KeyCode code )
 			}
 		}
 	}
-	else if ( code == KEY_ENTER || code == KEY_XBUTTON_A || code == STEAMCONTROLLER_A )
+	else if ( code == KEY_ENTER || code == KEY_XBUTTON_A )
 	{
 		Panel *pSelectedPanel = m_pGameList->GetSelectedPanel();
 		if ( pSelectedPanel )
 		{
-			if ( code == KEY_XBUTTON_A || code == STEAMCONTROLLER_A )
+			if ( code == KEY_XBUTTON_A )
 			{
 				ConVarRef var( "joystick" );
 				if ( var.IsValid() && !var.GetBool() )
@@ -583,7 +583,6 @@ int SaveReadNameAndComment( FileHandle_t f, OUT_Z_CAP(nameSize) char *name, int 
 
 	// short, short (size, index of field name)
 	memcpy( &nFieldSize, pData, sizeof(short) );
-
 	pData += sizeof(short);
 	short index;
 	memcpy( &index, pData, sizeof(short) );
