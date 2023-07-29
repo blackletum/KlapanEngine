@@ -92,6 +92,6 @@ bool SV_RedirectActive( void )
 //-----------------------------------------------------------------------------
 void SV_RedirectAddText( const char *txt )
 {
-	SV_RedirectCheckFlush( strlen( txt ) );
+	SV_RedirectCheckFlush( (int)strlen( txt ) );
 	Q_strncat( sv_redirect_buffer, (char *)txt, sizeof( sv_redirect_buffer ), COPY_ALL_CHARACTERS );
 }

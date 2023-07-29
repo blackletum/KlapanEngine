@@ -903,7 +903,7 @@ void CStudioRenderContext::R_StudioBuildMeshStrips( studiomeshgroup_t* pMeshGrou
 
 	for( i = 0; i < pStripGroup->numStrips; ++i )
 	{
-		stripDataSize += stripHdrSize;
+		stripDataSize += (int)stripHdrSize;
 		stripDataSize += pStripGroup->pStrip(i)->numBoneStateChanges *
 			sizeof(OptimizedModel::BoneStateChangeHeader_t);
 	}
@@ -911,15 +911,15 @@ void CStudioRenderContext::R_StudioBuildMeshStrips( studiomeshgroup_t* pMeshGrou
 	pMeshGroup->m_pStripData = (OptimizedModel::StripHeader_t*)malloc(stripDataSize);
 
 	// Copy over the strip info
-	int boneStateChangeOffset = pStripGroup->numStrips * stripHdrSize;
+	int boneStateChangeOffset = pStripGroup->numStrips * (int)stripHdrSize;
 	for( i = 0; i < pStripGroup->numStrips; ++i )
 	{
-		memcpy( &pMeshGroup->m_pStripData[i], pStripGroup->pStrip(i), stripHdrSize);
+		memcpy( &pMeshGroup->m_pStripData[i], pStripGroup->pStrip(i), (int)stripHdrSize);
 
 
 		// Fixup the bone state change offset, since we have it right after the strip data
 		pMeshGroup->m_pStripData[i].boneStateChangeOffset = boneStateChangeOffset -
-			i * stripHdrSize;
+			i * (int)stripHdrSize;
 
 		// copy over bone state changes
 		int boneWeightSize = pMeshGroup->m_pStripData[i].numBoneStateChanges * 

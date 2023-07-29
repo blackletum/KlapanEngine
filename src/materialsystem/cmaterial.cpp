@@ -1518,10 +1518,7 @@ KeyValues* CMaterial::InitializeShader( KeyValues &keyValues, KeyValues &patchKe
 			pShaderName = MissingShaderName();
 			pShader = ShaderSystem()->FindShader( pShaderName );
 
-			if ( !HushAsserts() )
-			{
-				AssertMsg( pShader, "pShader==NULL. Shader: %s", GetName() );
-			}
+			AssertMsg( pShader, "pShader==NULL. Shader: %s", GetName() );
 
 #ifndef DEDICATED
 			if ( !pShader ) 
@@ -1983,10 +1980,7 @@ bool CMaterial::UsesEnvCubemap( void )
 
 	if( !m_pShader )
 	{
-		if ( !HushAsserts() )
-		{
-			AssertMsg( m_pShader, "m_pShader==NULL. Shader: %s", GetName() );
-		}
+		AssertMsg( m_pShader, "m_pShader==NULL. Shader: %s", GetName() );
 		return false;
 	}
 
@@ -2004,10 +1998,7 @@ bool CMaterial::NeedsTangentSpace( void )
 
 	if( !m_pShader )
 	{
-		if ( !HushAsserts() )
-		{
-			AssertMsg( m_pShader, "m_pShader==NULL. Shader: %s", GetName() );
-		}
+		AssertMsg( m_pShader, "m_pShader==NULL. Shader: %s", GetName() );
 		return false;
 	}
 
@@ -2020,10 +2011,7 @@ bool CMaterial::NeedsPowerOfTwoFrameBufferTexture( bool bCheckSpecificToThisFram
 	PrecacheVars();
 	if( !m_pShader )
 	{
-		if ( !HushAsserts() )
-		{
-			AssertMsg( m_pShader, "m_pShader==NULL. Shader: %s", GetName() );
-		}
+		AssertMsg( m_pShader, "m_pShader==NULL. Shader: %s", GetName() );
 		return false;
 	}
 
@@ -2036,10 +2024,7 @@ bool CMaterial::NeedsFullFrameBufferTexture( bool bCheckSpecificToThisFrame )
 	PrecacheVars();
 	if( !m_pShader )
 	{
-		if ( !HushAsserts() )
-		{
-			AssertMsg( m_pShader, "m_pShader==NULL. Shader: %s", GetName() );
-		}
+		AssertMsg( m_pShader, "m_pShader==NULL. Shader: %s", GetName() );
 		return false;
 	}
 
@@ -3521,10 +3506,7 @@ bool AccumulateRecursiveVmtPatches( KeyValues &patchKeyValuesOut, KeyValues **pp
 #ifndef DEDICATED
 			Warning( "Failed to load $include VMT file (%s)\n", includeFileName.String() );
 #endif
-			if ( !HushAsserts() )
-			{
-				AssertMsg( false, "Failed to load $include VMT file (%s)", includeFileName.String() );
-			}
+			AssertMsg( false, "Failed to load $include VMT file (%s)", includeFileName.String() );
 			return false;
 		}
 

@@ -347,7 +347,7 @@ int	CAudioSourceStreamMP3::GetOutputData( void **pData, int64 samplePosition, in
 
 bool Audio_IsMP3( const char *pName )
 {
-	int len = strlen(pName);
+	int len = (int)strlen(pName);
 	if ( len > 4 )
 	{
 		if ( !Q_strnicmp( &pName[len - 4], ".mp3", 4 ) )

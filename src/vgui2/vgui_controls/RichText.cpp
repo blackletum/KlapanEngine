@@ -389,12 +389,12 @@ const wchar_t *RichText::ResolveLocalizedTextAndVariables( char const *pchLookup
 					return outbuf;
 				}*/
 			}
-			V_wcsncpy( outbuf, format, outbufsizeinbytes );
+			V_wcsncpy( outbuf, format, (int)outbufsizeinbytes );
 			return outbuf;
 		}
 	}
 
-	Q_UTF8ToUnicode( pchLookup, outbuf, outbufsizeinbytes );
+	Q_UTF8ToUnicode( pchLookup, outbuf, (int)outbufsizeinbytes );
 	return outbuf;
 }
 
@@ -445,7 +445,7 @@ void RichText::SetText(const wchar_t *text)
 	m_TextStream.RemoveAll();
 	if ( text && *text )
 	{
-		int textLen = wcslen(text) + 1;
+		int textLen = (int)wcslen(text) + 1;
 		m_TextStream.EnsureCapacity(textLen);
 		for(int i = 0; i < textLen; i++)
 		{
@@ -2047,7 +2047,7 @@ void RichText::InsertString(const char *text)
 	}
 
 	// upgrade the ansi text to unicode to display it
-	int len = strlen(text);
+	int len = (int)strlen(text);
 	wchar_t *unicode = (wchar_t *)_alloca((len + 1) * sizeof(wchar_t));
 	Q_UTF8ToUnicode(text, unicode, ((len + 1) * sizeof(wchar_t)));
 	InsertString(unicode);
@@ -2547,12 +2547,12 @@ int RichText::ParseTextStringForUrls( const char *text, int startPos, char *pchU
 			// get the url
 			i += Q_strlen( "<a href=" );
 			const char *pchURLEnd = Q_strstr( text + i, ">" );
-			Q_strncpy( pchURL, text + i, min( (int)(pchURLEnd - text) - i + 1, cchURL ) );
+			Q_strncpy( pchURL, text + i, MIN( (int)(pchURLEnd - text) - i + 1, cchURL ) );
 			i += ( pchURLEnd - text - i + 1 );
             
 			// get the url text
 			pchURLEnd = Q_strstr( text, "</a>" );
-			Q_strncpy( pchURLText, text + i, min( (int)(pchURLEnd - text) - i + 1, cchURLText ) );
+			Q_strncpy( pchURLText, text + i, MIN( (int)(pchURLEnd - text) - i + 1, cchURLText ) );
 			i += ( pchURLEnd - text - i );
 			i += Q_strlen( "</a>" );
 

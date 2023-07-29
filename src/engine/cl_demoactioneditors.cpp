@@ -1056,9 +1056,9 @@ void CBaseActionPlaySoundStartDialog::OnFileSelected( char const *fullpath )
 	Q_FixSlashes( relativepath );
 
 	char *soundname = relativepath;
-	if ( !Q_strnicmp( relativepath, "sound\\", strlen( "sound\\" ) ) )
+	if ( !Q_strnicmp( relativepath, "sound\\", (int)strlen( "sound\\" ) ) )
 	{
-		soundname += strlen( "sound\\" );
+		soundname += (int)strlen( "sound\\" );
 	}
 
 	m_pSoundName->SetText( soundname );

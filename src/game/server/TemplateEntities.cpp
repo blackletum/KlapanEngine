@@ -75,7 +75,7 @@ int	g_iCurrentTemplateInstance;
 int Templates_Add(CBaseEntity *pEntity, const char *pszMapData, int nLen)
 {
 	const char *pszName = STRING(pEntity->GetEntityName());
-	if ((!pszName) || (!strlen(pszName)))
+	if ((!pszName) || (!(int)strlen(pszName)))
 	{
 		DevWarning(1, "RegisterTemplateEntity: template entity with no name, class %s\n", pEntity->GetClassname());
 		return -1;
@@ -87,7 +87,7 @@ int Templates_Add(CBaseEntity *pEntity, const char *pszMapData, int nLen)
 	// We may modify the values of the keys in this mapdata chunk later on to fix Entity I/O
 	// connections. For this reason, we need to ensure we have enough memory to do that.
 	int iKeys = MapEntity_GetNumKeysInEntity( pszMapData );
-	int iExtraSpace = (strlen(ENTITYIO_FIXUP_STRING)+1) * iKeys;
+	int iExtraSpace = ((int)strlen(ENTITYIO_FIXUP_STRING)+1) * iKeys;
 
 	// Extra 1 because the mapdata passed in isn't null terminated
 	pEntData->iMapDataLength = nLen + iExtraSpace + 1;
@@ -343,7 +343,7 @@ char *Templates_GetEntityIOFixedMapData( int iIndex )
 		Q_strncpy( g_Templates[iIndex]->pszFixedMapData, g_Templates[iIndex]->pszMapData, g_Templates[iIndex]->iMapDataLength );
 	}
 
-	int iFixupSize = strlen(ENTITYIO_FIXUP_STRING); // don't include \0 when copying in the fixup
+	int iFixupSize = (int)strlen(ENTITYIO_FIXUP_STRING); // don't include \0 when copying in the fixup
 	char *sOurFixup = new char[iFixupSize+1]; // do alloc room here for the null terminator
 	Q_snprintf( sOurFixup, iFixupSize+1, "%c%.4d", ENTITYIO_FIXUP_STRING[0], g_iCurrentTemplateInstance );
 

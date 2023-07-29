@@ -767,14 +767,14 @@ static eSteamInfoInit Sys_TryInitSteamInfo( void *pvAPI, SteamInfVersionInfo_t& 
 			size_t bufsize = ftell( fp );
 			fseek( fp, 0, SEEK_SET );
 
-			infBuf.EnsureCapacity( bufsize + 1 );
+			infBuf.EnsureCapacity( (int)bufsize + 1 );
 
-			size_t iBytesRead = fread( infBuf.Base(), 1, bufsize, fp );
+			size_t iBytesRead = fread( infBuf.Base(), 1, (int)bufsize, fp );
 			((char *)infBuf.Base())[iBytesRead] = 0;
-			infBuf.SeekPut( CUtlBuffer::SEEK_CURRENT, iBytesRead + 1 );
+			infBuf.SeekPut( CUtlBuffer::SEEK_CURRENT, (int)iBytesRead + 1 );
 			fclose( fp );
 
-			bFoundInf = ( iBytesRead == bufsize );
+			bFoundInf = ( iBytesRead == (int)bufsize );
 		}
 	}
 

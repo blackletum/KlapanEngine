@@ -146,7 +146,7 @@ int CSosOperatorStack::GetOperatorOffset( int nIndex )
 			memOffset += pOp->GetSize();
 		}
 	}
-	return memOffset;
+	return (int)memOffset;
 }
 
 int CSosOperatorStack::GetOperatorOutputOffset( const char *pOperatorName, const char *pOutputName )
@@ -161,7 +161,7 @@ int CSosOperatorStack::GetOperatorOutputOffset( const char *pOperatorName, const
 	size_t nOpOffset = GetOperatorOffset( nOpIndex );
 	size_t nOutputOffset = pOperator->GetOutputOffset( pOutputName );
 
-	return nOpOffset + nOutputOffset;
+	return (int)nOpOffset + (int)nOutputOffset;
 
 }
 void CSosOperatorStack::Init( )

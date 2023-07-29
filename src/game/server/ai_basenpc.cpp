@@ -12469,7 +12469,7 @@ int CAI_BaseNPC::WalkMove( const Vector& vecPosition, unsigned int mask )
 
 static void AIMsgGuts( CAI_BaseNPC *pAI, unsigned flags, const char *pszMsg )
 {
-	int			len		= strlen( pszMsg );
+	int			len		= (int)strlen( pszMsg );
 	const char *pszFmt2 = NULL;
 
 	if ( len && pszMsg[len-1] == '\n' )
@@ -13860,7 +13860,7 @@ void CAI_BaseNPC::InputForceInteractionWithNPC( inputdata_t &inputdata )
 	int iInteraction = -1;
 	for ( int i = 0; i < m_ScriptedInteractions.Count(); i++ )
 	{
-		if ( Q_strncmp( pszParam, STRING(m_ScriptedInteractions[i].iszInteractionName), strlen(pszParam) ) )
+		if ( Q_strncmp( pszParam, STRING(m_ScriptedInteractions[i].iszInteractionName), (int)strlen(pszParam) ) )
 			continue;
 
 		// Use sequence? or activity?

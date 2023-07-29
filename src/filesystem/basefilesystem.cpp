@@ -616,7 +616,7 @@ FILE *CBaseFileSystem::Trace_FOpen( const char *filenameT, const char *options, 
 
 void CBaseFileSystem::GetFileNameForHandle( FileHandle_t handle, char *buf, size_t buflen )
 {
-	V_strncpy( buf, "Unknown", buflen );
+	V_strncpy( buf, "Unknown", (int)buflen );
 	/*
 	CFileHandle *fh = ( CFileHandle *)handle;
 	if ( !fh )
@@ -1560,12 +1560,12 @@ void CBaseFileSystem::AddSearchPath( const char *pPath, const char *pathID, Sear
 		if ( pRemotePath && pBasePath && !V_stristr( pPath, ".bsp" ) )
 		{
 			// isolate the search path from the base path
-			if ( !V_strnicmp( pPath, pBasePath, strlen( pBasePath ) ) )
+			if ( !V_strnicmp( pPath, pBasePath, (int)strlen( pBasePath ) ) )
 			{
 				// substitue the remote path
 				char szRemotePath[MAX_PATH];
 				V_strncpy( szRemotePath, pRemotePath, sizeof( szRemotePath ) );
-				V_strncat( szRemotePath, pPath + strlen( pBasePath ), sizeof( szRemotePath ) );
+				V_strncat( szRemotePath, pPath + (int)strlen( pBasePath ), sizeof( szRemotePath ) );
 
 				// no pack files are allowed on the fall through remote path
 				AddSearchPathInternal( szRemotePath, pathID, addType, false );
@@ -1742,7 +1742,7 @@ CBaseFileSystem::CSearchPath *CBaseFileSystem::FindWritePath( const char *pFilen
 			{
 				if ( g_pFullFileSystem->String( m_ExcludePaths[j], szExcludePath, sizeof( szExcludePath ) ) )
 				{
-					if ( !V_strnicmp( szFilename, szExcludePath, strlen( szExcludePath ) ) )
+					if ( !V_strnicmp( szFilename, szExcludePath, (int)strlen( szExcludePath ) ) )
 					{
 						bIgnorePath = true;
 						break;
@@ -2146,9 +2146,9 @@ void CBaseFileSystem::LogFileAccess( const char *pFullFileName )
 	char cwd[MAX_FILEPATH];
 	getcwd( cwd, MAX_FILEPATH-1 );
 	Q_strcat( cwd, "\\", sizeof( cwd ) );
-	if( Q_strnicmp( cwd, pFullFileName, strlen( cwd ) ) == 0 )
+	if( Q_strnicmp( cwd, pFullFileName, (int)strlen( cwd ) ) == 0 )
 	{
-		const char *pFileNameWithoutExeDir = pFullFileName + strlen( cwd );
+		const char *pFileNameWithoutExeDir = pFullFileName + (int)strlen( cwd );
 		char targetPath[ MAX_FILEPATH ];
 		strcpy( targetPath, "%fs_target%\\" );
 		strcat( targetPath, pFileNameWithoutExeDir );
@@ -3968,7 +3968,7 @@ void CBaseFileSystem::CreateDirHierarchy( const char *pRelativePathT, const char
 		Q_strncpy( szScratchFileName, pRelativePath, sizeof(szScratchFileName) );
 	}
 
-	int len = strlen( szScratchFileName ) + 1;
+	int len = (int)strlen( szScratchFileName ) + 1;
 	char *end = szScratchFileName + len;
 	char *s = szScratchFileName;
 	while( s < end )
@@ -4026,7 +4026,7 @@ const char *CBaseFileSystem::FindFirstHelper( const char *pWildCardT, const char
 
 	FixUpPath ( pWildCardT, pWildCard, sizeof( pWildCard ) );
 
-	int maxlen = strlen( pWildCard ) + 1;
+	int maxlen = (int)strlen( pWildCard ) + 1;
 	pFindData->wildCardString.AddMultipleToTail( maxlen );
 	Q_strncpy( pFindData->wildCardString.Base(), pWildCard, maxlen );
 	pFindData->findHandle = INVALID_HANDLE_VALUE;
@@ -4767,7 +4767,7 @@ bool CBaseFileSystem::GetCurrentDirectory( char* pDirectory, int maxlen )
 	Q_FixSlashes(pDirectory);
 
 	// Strip the last slash
-	int len = strlen(pDirectory);
+	int len = (int)strlen(pDirectory);
 	if ( pDirectory[ len-1 ] == CORRECT_PATH_SEPARATOR )
 	{
 		pDirectory[ len-1 ] = 0;
@@ -4862,7 +4862,7 @@ CBaseFileSystem::COpenedFile::COpenedFile( const COpenedFile& src )
 	m_pFile = src.m_pFile;
 	if ( src.m_pName )
 	{
-		int len = strlen( src.m_pName ) + 1;
+		int len = (int)strlen( src.m_pName ) + 1;
 		m_pName = new char[ len ];
 		Q_strncpy( m_pName, src.m_pName, len );
 	}
@@ -4889,7 +4889,7 @@ bool CBaseFileSystem::COpenedFile::operator==( const CBaseFileSystem::COpenedFil
 void CBaseFileSystem::COpenedFile::SetName( char const *name )
 {
 	delete[] m_pName;
-	int len = strlen( name ) + 1;
+	int len = (int)strlen( name ) + 1;
 	m_pName = new char[ len ];
 	Q_strncpy( m_pName, name, len );
 }
@@ -5006,7 +5006,7 @@ CBaseFileSystem::CSearchPath *CBaseFileSystem::CSearchPathsIterator::GetNext()
 				{
 					if ( g_pFullFileSystem->String( m_ExcludePaths[i], szExcludePath, sizeof( szExcludePath ) ) )
 					{
-						if ( !V_strnicmp( szFilename, szExcludePath, strlen( szExcludePath ) ) )
+						if ( !V_strnicmp( szFilename, szExcludePath, (int)strlen( szExcludePath ) ) )
 						{
 							bIgnorePath = true;
 							break;
@@ -5589,9 +5589,9 @@ int CFileHandle::Write( const void* pBuffer, int nLength )
 
 	size_t nBytesWritten = m_fs->FS_fwrite( (void*)pBuffer, nLength, m_pFile  );
 
-	m_fs->Trace_FWrite(nBytesWritten,m_pFile);
+	m_fs->Trace_FWrite((int)nBytesWritten,m_pFile);
 
-	return nBytesWritten;
+	return (int)nBytesWritten;
 }
 
 int CFileHandle::Seek( int64 nOffset, int nWhence )

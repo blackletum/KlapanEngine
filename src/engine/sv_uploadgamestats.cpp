@@ -445,11 +445,11 @@ public:
 
 			temp->WriteString( "PseudoUUID", hex );
 
-			Q_strncpy( buf, hex, bufsize );
+			Q_strncpy( buf, hex, (int)bufsize );
 		}
 		else
 		{
-			Q_strncpy( buf, uuid, bufsize );
+			Q_strncpy( buf, uuid, (int)bufsize );
 		}
 
 	    ReleaseInstancedRegistry( temp );
@@ -460,7 +460,7 @@ public:
 			// For Linux dedicated servers, where we won't get a unique ID: set the ID to "unknown" so we have something.  (If there's no ID,
 			// stats don't get sent.)  This will later get altered to be a hash of IP&port, but this gets called early before IP is determined
 			// so we can't make the hash now.
-			Q_strncpy( buf, "unknown", bufsize );
+			Q_strncpy( buf, "unknown", (int)bufsize );
 		}
 	}
 
@@ -1114,7 +1114,7 @@ static CAsyncUploaderThread *g_pAsyncUploader = NULL;
 CAsyncUploaderThread::DataEntry * CAsyncUploaderThread::DataEntry::AllocCopy() const
 {
 	// Find out how much memory we would need
-	uint lenMapName = ( szMapName ? strlen( szMapName ) : 0 );
+	uint lenMapName = ( szMapName ? (int)strlen( szMapName ) : 0 );
 	uint numBytes = sizeof( DataEntry ) + uiBlobSize + lenMapName + 1;
 
 	char *pbData = new char[ numBytes ];

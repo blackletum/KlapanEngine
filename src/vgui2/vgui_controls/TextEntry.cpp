@@ -269,8 +269,8 @@ void TextEntry::SetText(const char *text)
 	else
 	{
 		size_t lenUnicode = ( len * sizeof( wchar_t ) + 4 );
-		wchar_t *unicode = ( wchar_t * ) malloc( lenUnicode );
-			g_pVGuiLocalize->ConvertANSIToUnicode( text, unicode, lenUnicode );
+		wchar_t *unicode = ( wchar_t * ) malloc( (int)lenUnicode );
+			g_pVGuiLocalize->ConvertANSIToUnicode( text, unicode, (int)lenUnicode );
 			SetText( unicode );
 		free( unicode );
 	}
@@ -288,7 +288,7 @@ void TextEntry::SetText(const wchar_t *wszText)
 	{
 		wszText = L"";
 	}
-	int textLen = wcslen(wszText);
+	int textLen = (int)wcslen(wszText);
 	m_TextStream.RemoveAll();
 	m_TextStream.EnsureCapacity(textLen);
 
@@ -671,7 +671,7 @@ void TextEntry::PaintBackground()
 			 wcsicmp( shortcode, L"EN" ) )
 		{
 			m_nLangInset = 0;
-			langlen = wcslen( shortcode );
+			langlen = (int)wcslen( shortcode );
 			for ( int i = 0; i < langlen; ++i )
 			{
 				m_nLangInset += getCharWidth( _smallfont, shortcode[ i ] );
@@ -4247,14 +4247,14 @@ void TextEntry::OnPanelDropped( CUtlVector< KeyValues * >& msglist )
 	}
 	else if ( !Q_stricmp( cmd, "append" ) )
 	{
-		int newLen = wcslen( newText );
+		int newLen = (int)wcslen( newText );
 		int curLen = m_TextStream.Count();
 
 		size_t outsize = sizeof( wchar_t ) * ( newLen + curLen + 1 );
 		wchar_t *out = (wchar_t *)_alloca( outsize );
 		Q_memset( out, 0, outsize );
 		wcsncpy( out, m_TextStream.Base(), curLen );
-		wcsncat( out, newText, wcslen( newText ) );
+		wcsncat( out, newText, (int)wcslen( newText ) );
 		out[ newLen + curLen ] = L'\0';
 		SetText( out );
 		_dataChanged = true;
@@ -4262,7 +4262,7 @@ void TextEntry::OnPanelDropped( CUtlVector< KeyValues * >& msglist )
 	}
 	else if ( !Q_stricmp( cmd, "prepend" ) )
 	{
-		int newLen = wcslen( newText );
+		int newLen = (int)wcslen( newText );
 		int curLen = m_TextStream.Count();
 
 		size_t outsize = sizeof( wchar_t ) * ( newLen + curLen + 1 );

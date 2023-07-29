@@ -337,11 +337,7 @@ void CTextConsoleUnix::ShutDown()
 
 		g_threadid = (pthread_t)-1;
 
-#if defined ( ANDROID )
-		pthread_kill(tid, SIGUSR1);
-#else
 		pthread_cancel( tid );
-#endif
 		pthread_join( tid, &status );
 	}
 

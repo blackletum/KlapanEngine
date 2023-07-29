@@ -875,7 +875,7 @@ int SendProp::GetNumArrayLengthBits() const
 		return 1;
 	return (32 - _CountLeadingZeros(GetNumElements()));
 #else
-	return Q_log2( GetNumElements() ) + 1;
+	return (int)Q_log2( GetNumElements() ) + 1;
 #endif
 }
 

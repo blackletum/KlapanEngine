@@ -2598,7 +2598,7 @@ void Host_CheckDumpMemoryStats( void )
 
 	for ( int use = 0; use < _MAX_BLOCKS; use++)
 	{
-		size += state.lSizes[ use ];
+		size += (int)state.lSizes[ use ];
 	}
 	Msg("MEMORY:  Run-time Heap\n------------------------------------\n");
 

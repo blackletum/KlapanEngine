@@ -204,7 +204,7 @@ void *SaveAllocMemory( size_t num, size_t size, bool bClear )
 	MEM_ALLOC_CREDIT();
 	++GetSaveMemory().m_nSaveAllocs;
 	size_t nBytes = num * size;
-	return GetSaveMemory().Alloc( nBytes, bClear );
+	return GetSaveMemory().Alloc( (int)nBytes, bClear );
 }
 
 //-----------------------------------------------------------------------------
@@ -772,7 +772,7 @@ int CSaveRestore::SaveGameSlot( const char *pSaveName, const char *pSaveComment,
 	for( i = 0; i < pSaveData->SizeSymbolTable(); i++ )
 	{
 		const char *pszToken = (pSaveData->StringFromSymbol( i )) ? pSaveData->StringFromSymbol( i ) : "";
-		if ( !pSaveData->Write( pszToken, strlen(pszToken) + 1 ) )
+		if ( !pSaveData->Write( pszToken, (int)strlen(pszToken) + 1 ) )
 		{
 			ConMsg( "Token Table Save/Restore overflow!" );
 			break;
@@ -1117,7 +1117,7 @@ bool CSaveRestore::LoadGame( const char *pName )
 		{
 			// Elapsed time is the last 6 characters in comment. (mmm:ss)
 			int i;
-			i = strlen( szComment );
+			i = (int)strlen( szComment );
 			Q_strncpy( szElapsedTime, "??", sizeof( szElapsedTime ) );
 			if (i >= 6)
 			{
@@ -1442,7 +1442,7 @@ bool CSaveRestore::SaveGameState( bool bTransition, CSaveRestoreData **ppReturnS
 	for( i = 0; i < pSaveData->SizeSymbolTable(); i++ )
 	{
 		const char *pszToken = ( pSaveData->StringFromSymbol( i ) ) ? pSaveData->StringFromSymbol( i ) : "";
-		if ( !pSaveData->Write( pszToken, strlen(pszToken) + 1 ) )
+		if ( !pSaveData->Write( pszToken, (int)strlen(pszToken) + 1 ) )
 		{
 			break;
 		}
@@ -2023,7 +2023,7 @@ bool CSaveRestore::SaveClientState( const char *name )
 	for( i = 0; i < pSaveData->SizeSymbolTable(); i++ )
 	{
 		const char *pszToken = (pSaveData->StringFromSymbol( i )) ? pSaveData->StringFromSymbol( i ) : "";
-		if ( !pSaveData->Write( pszToken, strlen(pszToken) + 1 ) )
+		if ( !pSaveData->Write( pszToken, (int)strlen(pszToken) + 1 ) )
 		{
 			ConMsg( "Token Table Save/Restore overflow!" );
 			break;

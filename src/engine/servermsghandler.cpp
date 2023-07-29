@@ -473,7 +473,7 @@ ConVar voice_debugfeedback( "voice_debugfeedback", "0" );
 bool CClientState::ProcessVoiceData( SVC_VoiceData *msg )
 {
 	char chReceived[4096];
-	int bitsRead = msg->m_DataIn.ReadBitsClamped( chReceived, msg->m_nLength );
+	int bitsRead = int(msg->m_DataIn.ReadBitsClamped( chReceived, msg->m_nLength ));
 
 #if defined ( _X360 )
 	DWORD dwLength = msg->m_nLength;

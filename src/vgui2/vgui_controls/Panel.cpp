@@ -76,7 +76,7 @@ static char *CopyString( const char *in )
 	if ( !in )
 		return NULL;
 
-	int len = strlen( in );
+	int len = (int)strlen( in );
 	char *n = new char[ len + 1 ];
 	Q_strncpy( n, in, len  + 1 );
 	return n;
@@ -7996,7 +7996,7 @@ void Panel::OnDraggablePanelPaint()
 		wchar_t sz[ 64 ];
 		V_swprintf_safe( sz, L"[ %i ]", m_pDragDrop->m_DragPanels.Count() );
 
-		surface()->DrawPrintText( sz, wcslen( sz ) );
+		surface()->DrawPrintText( sz, (int)wcslen( sz ) );
 	}
 #endif
 }

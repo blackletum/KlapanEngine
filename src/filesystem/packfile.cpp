@@ -505,15 +505,15 @@ void CZipPackFile::GetFileAndDirLists( const char *pRawWildCard, CUtlStringList 
 				{
 					// Pull up to the subdir we considered out of szCandidateName
 					size_t nMatchSize = nLenWildcardPath + nSubDirLen + 1;
-					char *pszFullMatch = new char[ nMatchSize ];
-					V_strncpy( pszFullMatch, szCandidateName, nMatchSize );
+					char *pszFullMatch = new char[ (int)nMatchSize ];
+					V_strncpy( pszFullMatch, szCandidateName, (int)nMatchSize );
 					outDirnames.AddToTail( pszFullMatch );
 				}
 				else
 				{
 					size_t nMatchSize = V_strlen( szCandidateName ) + 1;
-					char *pszFullMatch = new char[ nMatchSize ];
-					V_strncpy( pszFullMatch, szCandidateName, nMatchSize );
+					char *pszFullMatch = new char[ (int)nMatchSize ];
+					V_strncpy( pszFullMatch, szCandidateName, (int)nMatchSize );
 					outFilenames.AddToTail( pszFullMatch );
 				}
 			}

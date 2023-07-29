@@ -132,7 +132,6 @@ void CmdLib_Cleanup();
 void CmdLib_Exit( int exitCode );	// Use this to cleanup and call exit().
 
 // entrypoint if chaining spew functions
-SpewRetval_t CmdLib_SpewOutputFunc( SpewType_t type, char const *pMsg );
 unsigned short SetConsoleTextColor( int red, int green, int blue, int intensity );
 void RestoreConsoleTextColor( unsigned short color );
 

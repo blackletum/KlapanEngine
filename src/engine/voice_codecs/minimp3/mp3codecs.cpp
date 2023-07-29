@@ -17,7 +17,7 @@ struct AudioStream_s
 size_t mp3dec_read_callback(void *buf, size_t size, void *user_data)
 {
 	AudioStream_s *stream = static_cast<AudioStream_s*>( (void*)user_data);
-	int ret_size = stream->stream_event->StreamRequestData( buf, size, stream->offset );
+	int ret_size = stream->stream_event->StreamRequestData( buf, (int)size, stream->offset );
 //	printf("mp3dec_read_callback size: %d, ret_size: %d\n", (int)size, ret_size);	
 	stream->offset += ret_size;
 
@@ -86,7 +86,7 @@ bool CMiniMP3::Init( IAudioStreamEvent *pHandler )
 int	CMiniMP3::Decode( void *pBuffer, unsigned int bufferSize )
 {
 	size_t readed = mp3dec_ex_read(&mp3d, (mp3d_sample_t*)pBuffer, bufferSize/2);
-	return readed*2;
+	return (int)readed*2;
 }
 
 

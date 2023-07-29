@@ -548,7 +548,7 @@ static void FmtCommaNumber( char *pchBuffer, unsigned int uiNumber )
 		}
 	}
 
-	int len = strlen( pchBuffer );
+	int len = (int)strlen( pchBuffer );
 	if ( !len )
 		sprintf( pchBuffer, "0" );
 	else if ( pchBuffer[ len - 1 ] == ',' )
@@ -1454,7 +1454,7 @@ void CRenderTextureEditor::OnCommand( const char *command )
 		char const *szName = ( char const * ) m_bufInfoText.Base();
 		if ( !m_bufInfoText.TellPut() || !szName )
 			szName = "";
-		vgui::system()->SetClipboardText( szName, strlen( szName ) + 1 );
+		vgui::system()->SetClipboardText( szName, (int)strlen( szName ) + 1 );
 	}
 
 	if ( !stricmp( command, "CopyImg" ) )
@@ -1517,7 +1517,7 @@ void CRenderTextureEditor::OnCommand( const char *command )
 		// 1. look for TGA - if found, get the txt file (if txt file missing, create one)
 		// 2. otherwise look for PSD - affecting psdinfo
 		// 3. else error
-		char *pExtPut = szFileName + strlen( szFileName ) - strlen( ".vtf" ); // compensating the TEXTURE_FNAME_EXTENSION(.vtf) extension
+		char *pExtPut = szFileName + (int)strlen( szFileName ) - (int)strlen( ".vtf" ); // compensating the TEXTURE_FNAME_EXTENSION(.vtf) extension
 
 		// 1.tga
 		sprintf( pExtPut, ".tga" );
@@ -1532,7 +1532,7 @@ void CRenderTextureEditor::OnCommand( const char *command )
 
 			// Now fix maxwidth/maxheight settings
 			SetBufferValue( ( char * ) bufTxtFileBuffer.Base(), "nomip", bNewNoMip ? "1" : "0" );
-			bufTxtFileBuffer.SeekPut( CUtlBuffer::SEEK_HEAD, strlen( ( char * ) bufTxtFileBuffer.Base() ) );
+			bufTxtFileBuffer.SeekPut( CUtlBuffer::SEEK_HEAD, (int)strlen( ( char * ) bufTxtFileBuffer.Base() ) );
 
 			// Check out or add the file
 			g_p4factory->SetOpenFileChangeList( "Texture LOD Autocheckout" );
@@ -1569,7 +1569,7 @@ void CRenderTextureEditor::OnCommand( const char *command )
 
 				// Now fix maxwidth/maxheight settings
 				SetBufferValue( ( char * ) bufTxtFileBuffer.Base(), "nomip", bNewNoMip ? "1" : "0" );
-				bufTxtFileBuffer.SeekPut( CUtlBuffer::SEEK_HEAD, strlen( ( char * ) bufTxtFileBuffer.Base() ) );
+				bufTxtFileBuffer.SeekPut( CUtlBuffer::SEEK_HEAD, (int)strlen( ( char * ) bufTxtFileBuffer.Base() ) );
 
 				// Check out or add the file
 				// Save the file contents
@@ -2118,7 +2118,7 @@ void CRenderTexturesListViewPanel::RenderTile( int iTile, int x, int y )
 	int iTxSize = kv->GetInt( KEYNAME_SIZE );
 	char const *szTxFormat = kv->GetString( KEYNAME_FORMAT );
 
-	int iTxFormatLen = strlen( szTxFormat );
+	int iTxFormatLen = (int)strlen( szTxFormat );
 	char *szTxFormatSuffix = "";
 	if ( iTxFormatLen > 4 )
 	{
@@ -2214,7 +2214,7 @@ fmtlenreduce:
 	x += TILE_BORDER;
 	y += TILE_BORDER/2;
 
-	int iLenFile = strlen( szTextureFile );
+	int iLenFile = (int)strlen( szTextureFile );
 	char const *szPrintFilePrefix = ( iLenFile > 22 ) ? "..." : "";
 	char const *szPrintFileName = ( iLenFile > 22 ) ? ( szTextureFile + iLenFile - 22 ) : szTextureFile;
 
@@ -2248,13 +2248,13 @@ fmtlenreduce:
 	{
 		// Compute text extents
 		int iTextLen[4] = { 0 };
-		iTextLen[0] = 5 + strlen( chSizeBuf );
+		iTextLen[0] = 5 + (int)strlen( chSizeBuf );
 		iTextLen[1] = strchr( chInfoText, 'x' ) + 1 - chInfoText;
 		while ( chInfoText[ iTextLen[1] ] != ' ' )
 			++ iTextLen[1];
 		++ iTextLen[1];
-		iTextLen[2] = 2 + iTextLen[1] + iTxFormatLen + strlen( szTxFormatSuffix );
-		iTextLen[3] = strlen( chInfoText );
+		iTextLen[2] = 2 + iTextLen[1] + iTxFormatLen + (int)strlen( szTxFormatSuffix );
+		iTextLen[3] = (int)strlen( chInfoText );
 		for ( int k = 0; k < 4; ++ k )
 			iTextMargins[k] = g_pMatSystemSurface->DrawTextLen( GetFont(), "%.*s", iTextLen[k], chInfoText );
 	}

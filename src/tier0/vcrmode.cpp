@@ -553,7 +553,7 @@ static void VCR_SyncToken(char const *pToken)
 
 	if(g_VCRMode == VCR_Record)
 	{
-		int intLen = strlen( pToken );
+		int intLen = (int)strlen( pToken );
 		assert( intLen <= 255 );
 
 		len = (unsigned char)intLen;
@@ -957,7 +957,7 @@ static void VCR_Hook_Cmd_Exec(char **f)
 
 		if(str)
 		{
-			len = strlen(str)+1;
+			len = (int)strlen(str)+1;
 			VCR_Write(&len, sizeof(len));
 			VCR_Write(str, len);
 		}
@@ -999,7 +999,7 @@ static char* VCR_Hook_GetCommandLine()
 
 		if(g_VCRMode == VCR_Record)
 		{
-			len = strlen(ret) + 1;
+			len = (int)strlen(ret) + 1;
 			VCR_WriteVal(len);
 			VCR_Write(ret, len);
 		}
@@ -1314,7 +1314,7 @@ void VCR_GenericRecord( const char *pEventName, const void *pData, int len )
 	int nameLen = 255;
 	if ( pEventName )
 	{
-		nameLen = strlen( pEventName ) + 1;
+		nameLen = (int)strlen( pEventName ) + 1;
 		if ( nameLen >= 255 )
 		{
 			VCR_Error( "VCR_GenericRecord( %s ): nameLen too long (%d)", pEventName, nameLen );
@@ -1435,7 +1435,7 @@ void VCR_GenericValueVerify( const tchar *pEventName, const void *pData, int max
 
 void WriteShortString( const char *pStr )
 {
-	int len = strlen( pStr ) + 1;
+	int len = (int)strlen( pStr ) + 1;
 	if ( len >= 0xFFFF )
 	{
 		Error( "VCR_WriteShortString, string too long (%d characters).", len );
@@ -1449,7 +1449,7 @@ void WriteShortString( const char *pStr )
 
 void ReadAndVerifyShortString( const char *pStr )
 {
-	int len = strlen( pStr ) + 1;
+	int len = (int)strlen( pStr ) + 1;
 
 	unsigned short incomingSize;
 	VCR_ReadVal( incomingSize );

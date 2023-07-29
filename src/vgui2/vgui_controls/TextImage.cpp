@@ -502,7 +502,7 @@ void TextImage::GetTextSize(int &wide, int &tall)
 	int fontHeight = surface()->GetFontTall(GetFont());
 	tall = fontHeight;
 
-	int textLen = wcslen(text);
+	int textLen = (int)wcslen(text);
 	for (int i = 0; i < textLen; i++)
 	{
 		wchar_t ch = text[i];

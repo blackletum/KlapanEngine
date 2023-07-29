@@ -381,7 +381,7 @@ void CAI_Expresser::SetOuter( CBaseFlex *pOuter )
 
 //-----------------------------------------------------------------------------
 
-static const int LEN_SPECIFIC_SCENE_MODIFIER = strlen( AI_SPECIFIC_SCENE_MODIFIER );
+static const int LEN_SPECIFIC_SCENE_MODIFIER = (int)strlen( AI_SPECIFIC_SCENE_MODIFIER );
 
 
 // This function appends "Global world" criteria that are always added to 

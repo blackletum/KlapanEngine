@@ -431,7 +431,7 @@ public:
 		}
 
 		CVoiceWriterData *slot = &m_VoiceWriter[ idx ];
-		slot->m_Buffer.Put( data, datalen );
+		slot->m_Buffer.Put( data, (int)datalen );
 	}
 private:
 

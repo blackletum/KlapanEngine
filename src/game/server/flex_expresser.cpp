@@ -185,7 +185,7 @@ void CFlexExpresser::InputSpeakResponseConcept( inputdata_t &inputdata )
 			{
 				valString = value;
 			}
-			toWrite = strlen(valString);
+			toWrite = (int)strlen(valString);
 			toWrite = MIN( 511-outWritten, toWrite );
 			V_strncpy( outputmodifiers + outWritten, valString, toWrite+1 );
 			outWritten += toWrite;

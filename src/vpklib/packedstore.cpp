@@ -77,7 +77,7 @@ struct CFileHeaderFixedData
 
 static int s_FileHeaderSize( char const *pName, int nNumDataParts, int nNumMetaDataBytes )
 {
-	return 1 + strlen( pName ) + 							// name plus nul
+	return 1 + (int)strlen( pName ) + 							// name plus nul
 		sizeof( uint32 ) +									// file crc
 		sizeof( uint16 ) + 									// meta data size
 		nNumMetaDataBytes +									// metadata
@@ -1595,22 +1595,22 @@ void CPackedStore::AddFileToDirectory( const VPKContentFileInfo_t &info )
 	if ( pExt )
 	{
 		// this is not a new extension. we should not insert the extension record
-		nTotalHeaderSize -= 2 + strlen( pszExt );		// null + end of dir list marker
-		pHeaderInsertPtr += 1 + strlen( pszExt );					// don't insert the name + null
+		nTotalHeaderSize -= 2 + (int)strlen( pszExt );		// null + end of dir list marker
+		pHeaderInsertPtr += 1 + (int)strlen( pszExt );					// don't insert the name + null
 		// now, look for the directory
 		int nDirHash = HashString( pszDir ) % PACKEDFILE_DIR_HASH_SIZE;
 		CFileDirectoryData const *pDir = pExt->m_pDirectoryHashTable[nDirHash].FindNamedNodeCaseSensitive( pszDir );
 		if ( pDir )
 		{
 			// dir and extension found. all we need to do is insert the file data itself
-			nTotalHeaderSize -= 2 + strlen( pszDir );	// null + end of file list marker
-			pHeaderInsertPtr += 1 + strlen( pszDir );
-			char const *pStartOfDirFileData = pDir->m_Name + 1 + strlen( pDir->m_Name );
+			nTotalHeaderSize -= 2 + (int)strlen( pszDir );	// null + end of file list marker
+			pHeaderInsertPtr += 1 + (int)strlen( pszDir );
+			char const *pStartOfDirFileData = pDir->m_Name + 1 + (int)strlen( pDir->m_Name );
 			nInsertOffset = pStartOfDirFileData - ( char const * ) ( m_DirectoryData.Base() );
 		}
 		else
 		{
-			char const *pStartOfExtFileData = pExt->m_Name + 1 + strlen( pExt->m_Name );
+			char const *pStartOfExtFileData = pExt->m_Name + 1 + (int)strlen( pExt->m_Name );
 			nInsertOffset = pStartOfExtFileData - ( char const * ) ( m_DirectoryData.Base() );
 		}
 	}
@@ -1811,8 +1811,8 @@ int CPackedStore::GetFileList( const char *pWildCard, CUtlStringList &outFilenam
 					V_ExtractFileExtension( pszFNameOut, szFNameOutExt, sizeof( szFNameOutExt ) );
 
 					matches =  !V_strnicmp( szFNameOutPath, szWildCardPath, sizeof( szWildCardPath ) );
-					matches = matches && ( !V_strlen( szWildCardExt ) || bNoExtWildcard ? 0 == V_strnicmp( szFNameOutExt, szWildCardExt, strlen( szWildCardExt ) ) : 0 != V_stristr(szFNameOutExt, szWildCardExt ) );
-					matches = matches && ( !V_strlen( szWildCardBase ) || bNoBaseWildcard ? 0 == V_strnicmp( szFNameOutBase, szWildCardBase, strlen( szWildCardBase ) ) : 0 != V_stristr(szFNameOutBase, szWildCardBase ) );
+					matches = matches && ( !V_strlen( szWildCardExt ) || bNoExtWildcard ? 0 == V_strnicmp( szFNameOutExt, szWildCardExt, (int)strlen( szWildCardExt ) ) : 0 != V_stristr(szFNameOutExt, szWildCardExt ) );
+					matches = matches && ( !V_strlen( szWildCardBase ) || bNoBaseWildcard ? 0 == V_strnicmp( szFNameOutBase, szWildCardBase, (int)strlen( szWildCardBase ) ) : 0 != V_stristr(szFNameOutBase, szWildCardBase ) );
 				}
 
 				// Add the file to the output list
@@ -2020,8 +2020,8 @@ int CPackedStore::GetFileAndDirLists( const char *pWildCard, CUtlStringList &out
 					// Add the subdirectory to the list if it isn't already there
 					if ( -1 == AddedDirectories.Find( szFullPathToDir ) )
 					{
-						char *pDName = new char[1 + strlen( szFullPathToDir )];
-						V_strncpy( pDName, szFullPathToDir, 1 + strlen( szFullPathToDir ) );
+						char *pDName = new char[1 + (int)strlen( szFullPathToDir )];
+						V_strncpy( pDName, szFullPathToDir, 1 + (int)strlen( szFullPathToDir ) );
 						outDirnames.AddToTail( pDName );
 						AddedDirectories.Insert( pDName, 0 );
 					}

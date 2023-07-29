@@ -3187,7 +3187,7 @@ void CMaterialSystem::ReloadMaterials( const char *pSubString )
 
 		if ( strchr( pSubString, chMultiDelim ) )
 		{
-			arrSearchSubString.SetCount( strlen( pSubString ) + 1 );
+			arrSearchSubString.SetCount( (int)strlen( pSubString ) + 1 );
 			strcpy( arrSearchSubString.Base(), pSubString );
 			for ( char * pch = arrSearchSubString.Base(); pch; )
 			{
@@ -5314,7 +5314,7 @@ IMaterialProxy *CMaterialSystem::DetermineProxyReplacements( IMaterial *pMateria
 	const char *pszShadername = pFallbackKeyValues->GetName();
 
 	V_strcpy_safe( szLastPath, pszMaterialName );
-	int	nLength = strlen( szLastPath ) - strlen( REPLACEMENT_NAME );
+	int	nLength = (int)strlen( szLastPath ) - (int)strlen( REPLACEMENT_NAME );
 	if ( nLength > 0 && strcmpi( &szLastPath[ nLength ], REPLACEMENT_NAME  ) == 0 )
 	{
 		return NULL;
@@ -5354,7 +5354,7 @@ IMaterialProxy *CMaterialSystem::DetermineProxyReplacements( IMaterial *pMateria
 					const char *pszReplacementName = pSubKey->GetName();
 
 //					Msg( "  Sub: %s\n", pSubKey->GetName() );
-					if ( strnicmp( pszFileName, pszReplacementName, strlen( pszReplacementName ) ) == 0 )
+					if ( strnicmp( pszFileName, pszReplacementName, (int)strlen( pszReplacementName ) ) == 0 )
 					{	// We found a replacement!
 						const char	*pszTemplateName = pSubKey->GetString( "template", NULL );
 						KeyValues	*pReplacementMaterial = NULL;

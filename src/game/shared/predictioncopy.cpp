@@ -1814,50 +1814,50 @@ void CValueChangeTracker::GetValue( char *buf, size_t bufsize )
 		break;
 	case FIELD_FLOAT:
 	case FIELD_TIME:
-		Q_snprintf( buf, bufsize, "%f", *(float const *)pInputData );
+		Q_snprintf( buf, (int)bufsize, "%f", *(float const *)pInputData );
 		break;
 	case FIELD_STRING:
-		Q_snprintf( buf, bufsize, "%s", (char const*)pInputData );
+		Q_snprintf( buf, (int)bufsize, "%s", (char const*)pInputData );
 		break;
 	case FIELD_VECTOR:
 		{
 			const Vector *pVec = (const Vector *)pInputData;
-			Q_snprintf( buf, bufsize, "%f %f %f", pVec->x, pVec->y, pVec->z );
+			Q_snprintf( buf, (int)bufsize, "%f %f %f", pVec->x, pVec->y, pVec->z );
 		}
 		break;
 	case FIELD_QUATERNION:
 		{
 			const Quaternion *p = ( const Quaternion * )pInputData;
-			Q_snprintf( buf, bufsize, "%f %f %f %f", p->x, p->y, p->z, p->w );
+			Q_snprintf( buf, (int)bufsize, "%f %f %f %f", p->x, p->y, p->z, p->w );
 		}
 		break;
 
 	case FIELD_COLOR32:
 		{
 			const Color *color = ( const Color * )pInputData;
-			Q_snprintf( buf, bufsize, "%d %d %d %d", color->r(), color->g(), color->b(), color->a() );
+			Q_snprintf( buf, (int)bufsize, "%d %d %d %d", color->r(), color->g(), color->b(), color->a() );
 		}
 		break;
 
 	case FIELD_BOOLEAN:
-		Q_snprintf( buf, bufsize, "%s", (*(const bool *)pInputData) ? "true" : "false" );
+		Q_snprintf( buf, (int)bufsize, "%s", (*(const bool *)pInputData) ? "true" : "false" );
 		break;
 	case FIELD_INTEGER:
 	case FIELD_TICK:
 	case FIELD_MODELINDEX:
-		Q_snprintf( buf, bufsize, "%i", *(const int*)pInputData );
+		Q_snprintf( buf, (int)bufsize, "%i", *(const int*)pInputData );
 		break;
 
 	case FIELD_SHORT:
-		Q_snprintf( buf, bufsize, "%i", (int)*(const short*)pInputData );
+		Q_snprintf( buf, (int)bufsize, "%i", (int)*(const short*)pInputData );
 		break;
 
 	case FIELD_CHARACTER:
-		Q_snprintf( buf, bufsize, "%c", *(const char *)pInputData );
+		Q_snprintf( buf, (int)bufsize, "%c", *(const char *)pInputData );
 		break;
 
 	case FIELD_EHANDLE:
-		Q_snprintf( buf, bufsize, "eh 0x%p", (void const *)((const EHANDLE *)pInputData)->Get() );
+		Q_snprintf( buf, (int)bufsize, "eh 0x%p", (void const *)((const EHANDLE *)pInputData)->Get() );
 		break;
 	}
 }

@@ -366,7 +366,7 @@ void CTargetID::Paint()
 			vgui::surface()->DrawSetTextFont( m_hFont );
 			vgui::surface()->DrawSetTextPos( xpos, ypos );
 			vgui::surface()->DrawSetTextColor( c );
-			vgui::surface()->DrawPrintText( sIDString, wcslen(sIDString) );
+			vgui::surface()->DrawPrintText( sIDString, (int)wcslen(sIDString) );
 		}
 	}
 	else if ( iWeaponEntIndex )
@@ -412,7 +412,7 @@ void CTargetID::Paint()
 			vgui::surface()->DrawSetTextFont( m_hFont );
 			vgui::surface()->DrawSetTextPos( xpos, ypos );
 			vgui::surface()->DrawSetTextColor( Color( 240, 240, 240, 255 ) );
-			vgui::surface()->DrawPrintText( sIDString, wcslen(sIDString) );
+			vgui::surface()->DrawPrintText( sIDString, (int)wcslen(sIDString) );
 		}
 	}
 }

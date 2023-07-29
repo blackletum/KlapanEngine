@@ -185,7 +185,7 @@ void CTeamMenu::Update()
 void CTeamMenu::LoadMapPage( const char *mapName )
 {
 	// Save off the map name so we can re-load the page in ApplySchemeSettings().
-	Q_strncpy( m_szMapName, mapName, strlen( mapName ) + 1 );
+	Q_strncpy( m_szMapName, mapName, (int)strlen( mapName ) + 1 );
 	
 	char mapRES[ MAX_PATH ];
 

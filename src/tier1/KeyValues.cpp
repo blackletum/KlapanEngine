@@ -3408,13 +3408,13 @@ bool KeyValues::ReadAsBinaryPooledFormat( CUtlBuffer &buffer, IBaseFileSystem *p
 void *KeyValues::operator new( size_t iAllocSize )
 {
 	MEM_ALLOC_CREDIT();
-	return KeyValuesSystem()->AllocKeyValuesMemory(iAllocSize);
+	return KeyValuesSystem()->AllocKeyValuesMemory((int)iAllocSize);
 }
 
 void *KeyValues::operator new( size_t iAllocSize, int nBlockUse, const char *pFileName, int nLine )
 {
 	MemAlloc_PushAllocDbgInfo( pFileName, nLine );
-	void *p = KeyValuesSystem()->AllocKeyValuesMemory(iAllocSize);
+	void *p = KeyValuesSystem()->AllocKeyValuesMemory((int)iAllocSize);
 	MemAlloc_PopAllocDbgInfo();
 	return p;
 }

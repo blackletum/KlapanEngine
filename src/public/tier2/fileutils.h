@@ -26,7 +26,7 @@
 void GetModSubdirectory( const char *pSubDir, char *pBuf, int nBufLen );
 
 // Builds a directory which is a subdirectory of the current mod's *content*
-void GetModContentSubdirectory( const char *pSubDir, char *pBuf, int nBufLen );
+void GetModContentSubdirectory( const char *pSubDir, char *pBuf, size_t nBufLen );
 
 // Generates a filename under the 'game' subdirectory given a subdirectory of 'content'
 void ComputeModFilename( const char *pContentFileName, char *pBuf, size_t nBufLen );

@@ -1392,7 +1392,7 @@ DLL_EXPORT int LauncherMain( int argc, char **argv )
 					// Fill out the data structure to send to the engine.
 					//
 					COPYDATASTRUCT copyData;
-					copyData.cbData = strlen( szCommand ) + 1;
+					copyData.cbData = (int)strlen( szCommand ) + 1;
 					copyData.dwData = 0;
 					copyData.lpData = ( void * )szCommand;
 

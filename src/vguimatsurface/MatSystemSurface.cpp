@@ -3728,7 +3728,7 @@ int CMatSystemSurface::DrawColoredText( vgui::HFont font, int x, int y, int r, i
 
 	wchar_t szconverted[ 1024 ];
 	g_pVGuiLocalize->ConvertANSIToUnicode( data, szconverted, 1024 );
-	DrawPrintText( szconverted, wcslen(szconverted ) );
+	DrawPrintText( szconverted, (int)wcslen(szconverted ) );
 
 	int totalLength = DrawTextLen( font, data );
 
@@ -3911,7 +3911,7 @@ void CMatSystemSurface::DrawColoredTextRect( vgui::HFont font, int x, int y, int
 
 		wchar_t szconverted[ 1024 ];
 		g_pVGuiLocalize->ConvertANSIToUnicode( word, szconverted, 1024 );
-		DrawPrintText( szconverted, wcslen(szconverted ) );
+		DrawPrintText( szconverted, (int)wcslen(szconverted ) );
 
 		// Leave room for space, too
 		x += DrawTextLen( font, word );

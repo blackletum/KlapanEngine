@@ -117,12 +117,12 @@ void CHudAnimationInfo::PaintString( int& x, int &y, const char *sz, Color *pLeg
 		surface()->DrawSetTextColor( Color( 0, 0, 0, 0 ) );
 	}
 
-	surface()->DrawPrintText( szconverted, wcslen( szconverted ) );
+	surface()->DrawPrintText( szconverted, (int)wcslen( szconverted ) );
 
 	g_pVGuiLocalize->ConvertANSIToUnicode( sz, szconverted, sizeof(szconverted)  );
 
 	surface()->DrawSetTextColor( m_ItemColor );
-	surface()->DrawPrintText( szconverted, wcslen( szconverted ) );
+	surface()->DrawPrintText( szconverted, (int)wcslen( szconverted ) );
 
 	int fontHeight = surface()->GetFontTall( m_ItemFont );
 
@@ -247,7 +247,7 @@ static int HudElementCompletion( const char *partial, char commands[ COMMAND_COM
 	char *substring = (char *)partial;
 	if ( Q_strstr( partial, cmdname ) )
 	{
-		substring = (char *)partial + strlen( cmdname ) + 1;
+		substring = (char *)partial + (int)strlen( cmdname ) + 1;
 	}
 
 	int current = 0;
@@ -265,7 +265,7 @@ static int HudElementCompletion( const char *partial, char commands[ COMMAND_COM
 		// Insert into lookup
 		if ( substring[0] )
 		{
-			if ( !Q_strncasecmp( e->GetName(), substring, strlen( substring ) ) )
+			if ( !Q_strncasecmp( e->GetName(), substring, (int)strlen( substring ) ) )
 			{
 				add = true;
 			}

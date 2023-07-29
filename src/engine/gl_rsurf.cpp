@@ -3118,6 +3118,7 @@ bool CVisibleFogVolumeQuery::RecursiveGetVisibleFogVolume( mnode_t *node )
 	int			side;
 	cplane_t	*plane;
 	float		dot;
+	int			fixmeTempRemove;
 
 	// no polygons in solid nodes
 	if (node->contents == CONTENTS_SOLID)
@@ -3128,7 +3129,7 @@ bool CVisibleFogVolumeQuery::RecursiveGetVisibleFogVolume( mnode_t *node )
 		return true;
 
 	// Cull against the screen frustum or the appropriate area's frustum.
-	int fixmeTempRemove = FRUSTUM_CLIP_ALL;
+	fixmeTempRemove = FRUSTUM_CLIP_ALL;
 	if( R_CullNode( node ) )
 		return true;
 

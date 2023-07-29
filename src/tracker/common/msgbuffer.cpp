@@ -204,7 +204,7 @@ void CMsgBuffer::WriteString (const char *s)
 	}
 	else
 	{
-		Write ( s, strlen( s ) + 1 );
+		Write ( s, (int)strlen( s ) + 1 );
 	}
 }
 

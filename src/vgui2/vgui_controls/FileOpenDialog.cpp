@@ -1617,7 +1617,7 @@ void FileOpenDialog::PopulateFileNameCompletion()
 	m_pFileNameEdit->GetText(buf, 80);
 	wchar_t wbuf[80];
 	m_pFileNameEdit->GetText(wbuf, 80);
-	int bufLen = wcslen(wbuf);
+	int bufLen = (int)wcslen(wbuf);
 
 	// delete all items before we check if there's even a string
 	m_pFileNameEdit->DeleteAllItems();

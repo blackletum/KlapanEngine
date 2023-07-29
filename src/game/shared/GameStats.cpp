@@ -448,9 +448,9 @@ bool CBaseGameStats::SaveToFileNOW( bool bForceSyncWrite /* = false */ )
 	{
 		// Allocate memory for async system to use (and free afterward!!!)
 		size_t nBufferSize = buf.TellPut();
-		void *pMem = malloc(nBufferSize);
-		CUtlBuffer statsBuffer( pMem, nBufferSize );
-		statsBuffer.Put( buf.Base(), nBufferSize );
+		void *pMem = malloc((int)nBufferSize);
+		CUtlBuffer statsBuffer( pMem, (int)nBufferSize );
+		statsBuffer.Put( buf.Base(), (int)nBufferSize );
 
 		// Write data async
 		filesystem->AsyncWrite( fullpath, statsBuffer.Base(), statsBuffer.TellPut(), true, false );

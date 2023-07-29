@@ -994,7 +994,7 @@ int ByteswapIKRules( studiohdr_t *&pHdrSrc, int numikrules, int numFrames, byte 
 			if ( pIKRule->szattachmentindex )
 			{
 				SET_INDEX_POINTERS( pData, pIKRule, szattachmentindex )
-				int size = strlen( (char*)pDataSrc ) + 1;
+				int size = (int)strlen( (char*)pDataSrc ) + 1;
 				WriteBuffer<char>( pDataDest, pDataSrc, size );
 			}
 		}
@@ -1580,7 +1580,7 @@ int ByteswapMDLFile( void *pDestBase, void *pSrcBase, const int fileSize )
 					if ( pIKRule->szattachmentindex )
 					{
 						SET_INDEX_POINTERS( pData, pIKRule, szattachmentindex )
-						int size = strlen( (char*)pDataSrc ) + 1;
+						int size = (int)strlen( (char*)pDataSrc ) + 1;
 						WriteBuffer<char>( pDataDest, pDataSrc, size );
 					}
 				}
@@ -1981,7 +1981,7 @@ int ByteswapMDLFile( void *pDestBase, void *pSrcBase, const int fileSize )
 	for ( int i = 0; i < numCdTextures; ++i )
 	{
 		char *pPath = (char*)pHdrDest + SrcNative( &((int *)pDataSrc)[i] );
-		int len = strlen( pPath );
+		int len = (int)strlen( pPath );
 		if ( len >= 2 && ( pPath[len-1] == '\\' || pPath[len-1] == '/' ) && ( pPath[len-2] == '\\' || pPath[len-2] == '/' ) )
 		{
 			pPath[len-1] = '\0';

@@ -282,10 +282,10 @@ VSTRTOOLS_INTERFACE int V_UTF8ToUCS2( const char *pUTF8, int cubSrcInBytes, ucs2
 //-----------------------------------------------------------------------------
 VSTRTOOLS_INTERFACE void * V_UTF8_strncpy( char *pDest, const char *pSrc, size_t nMaxBytes )
 {
-	strncpy( pDest, pSrc, nMaxBytes );
+	strncpy( pDest, pSrc, (int)nMaxBytes );
 
 	// http://en.wikipedia.org/wiki/UTF-8
-	int end = nMaxBytes-1;
+	int end = (int)nMaxBytes-1;
 	pDest[end] = 0;
 
 	// walk backwards, ignoring nulls

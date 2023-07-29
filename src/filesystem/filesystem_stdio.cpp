@@ -495,9 +495,9 @@ size_t CFileSystem_Stdio::FS_fread( void *dest, size_t destSize, size_t size, FI
 	CStdFilesystemFile *pFile = ((CStdFilesystemFile *)fp);
 	size_t nBytesRead = pFile->FS_fread( dest, destSize, size);
 
-	Trace_FRead( nBytesRead, fp );
+	Trace_FRead( (int)nBytesRead, fp );
 
-	return nBytesRead;
+	return (int)nBytesRead;
 }
 
 //-----------------------------------------------------------------------------
@@ -1389,10 +1389,10 @@ size_t CWin32ReadOnlyFile::FS_fread( void *dest, size_t destSize, size_t size )
 	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s %t", __FUNCTION__, tmSendCallStack( TELEMETRY_LEVEL0, 0 ) );
 	if( ThreadInMainThread() )
 	{
-		tmPlotI32( TELEMETRY_LEVEL0, TMPT_MEMORY, 0, size, "FileBytesRead" );
+		tmPlotI32( TELEMETRY_LEVEL0, TMPT_MEMORY, 0, (int)size, "FileBytesRead" );
 	}
 
-	if ( !size || ( m_hFileUnbuffered == INVALID_HANDLE_VALUE && m_hFileBuffered == INVALID_HANDLE_VALUE ) )
+	if ( !(int)size || ( m_hFileUnbuffered == INVALID_HANDLE_VALUE && m_hFileBuffered == INVALID_HANDLE_VALUE ) )
 	{
 		return 0;
 	}
@@ -1401,7 +1401,7 @@ size_t CWin32ReadOnlyFile::FS_fread( void *dest, size_t destSize, size_t size )
 
 	if ( destSize == (size_t)-1 )
 	{
-		destSize = size;
+		destSize = (int)size;
 	}
 
 	byte tempBuffer[READ_TEMP_BUFFER];
@@ -1419,7 +1419,7 @@ size_t CWin32ReadOnlyFile::FS_fread( void *dest, size_t destSize, size_t size )
 		if ( bCanReadUnbufferedDirect )
 		{
 			// fastest path, unbuffered
-			nBytesToRead = AlignValue( size, m_SectorSize );
+			nBytesToRead = AlignValue( (int)size, m_SectorSize );
 			hReadFile = m_hFileUnbuffered;
 		}
 		else

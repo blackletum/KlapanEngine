@@ -469,7 +469,7 @@ USERID_t *Filter_StringToUserID( const char *str )
 	if ( str && str[ 0 ] )
 	{
 		char szTemp[128];
-		if ( !Q_strnicmp( str, STEAM_PREFIX, strlen( STEAM_PREFIX ) ) )
+		if ( !Q_strnicmp( str, STEAM_PREFIX, (int)strlen( STEAM_PREFIX ) ) )
 		{
 			Q_strncpy( szTemp, str + Q_strlen( STEAM_PREFIX ), sizeof( szTemp ) - 1 );
 			id.idtype = IDTYPE_STEAM;
@@ -768,7 +768,7 @@ CON_COMMAND( banid, "Add a user ID to the ban list." )
 		iSearchIndex = -1;
 
 		// SteamID (need to reassemble it)
-		if ( !Q_strnicmp( pszArg2, STEAM_PREFIX, strlen( STEAM_PREFIX ) ) && Q_strstr( args[3], ":" ) )
+		if ( !Q_strnicmp( pszArg2, STEAM_PREFIX, (int)strlen( STEAM_PREFIX ) ) && Q_strstr( args[3], ":" ) )
 		{
 			Q_snprintf( szSearchString, sizeof( szSearchString ), "%s:%s:%s", pszArg2, args[4], args[6] );
 			bValid = true;

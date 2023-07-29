@@ -490,7 +490,7 @@ static int MapList_CountMaps( const char *pszSubString, bool listobsolete, int& 
 	int substringlength = 0;
 	if ( pszSubString && pszSubString[0] )
 	{
-		substringlength = strlen(pszSubString);
+		substringlength = (int)strlen(pszSubString);
 	}
 
 	//
@@ -509,7 +509,7 @@ static int MapList_CountMaps( const char *pszSubString, bool listobsolete, int& 
 			{
 				if ( MapList_CheckPrintMap( "(fs)", mapname, valid, showOutdated ? true : false, false ) )
 				{
-					maxitemlength = MAX( maxitemlength, (int)( strlen( mapname ) + 1 ) );
+					maxitemlength = MAX( maxitemlength, (int)( (int)strlen( mapname ) + 1 ) );
 					count++;
 				}
 			}
@@ -531,7 +531,7 @@ int MapList_ListMaps( const char *pszSubString, bool listobsolete, bool verbose,
 	int substringlength = 0;
 	if (pszSubString && pszSubString[0])
 	{
-		substringlength = strlen(pszSubString);
+		substringlength = (int)strlen(pszSubString);
 	}
 
 	//

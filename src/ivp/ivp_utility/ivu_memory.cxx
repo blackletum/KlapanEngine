@@ -217,7 +217,7 @@ char *IVP_U_Memory::neuer_sp_block(unsigned int groesse)
 	groesse += IVU_MEM_ALIGN-1;
 	groesse &= IVU_MEM_MASK;
 	if (groesse > ng) ng = groesse;
-	struct p_Memory_Elem *memelem = (struct p_Memory_Elem *)p_malloc(sizeof(p_Memory_Elem)+ng+IVU_MEM_ALIGN);
+	struct p_Memory_Elem *memelem = (struct p_Memory_Elem *)p_malloc(int(sizeof(p_Memory_Elem)+ng+IVU_MEM_ALIGN));
 	memelem->next = last_elem;
 	last_elem = memelem;
 	char *tmp = (char*)align_to_next_adress(&memelem->data[0]);

@@ -256,7 +256,7 @@ static bool ValidCmd( const char *pCmd )
 {
 	int len;
 
-	len = strlen(pCmd);
+	len = (int)strlen(pCmd);
 
 	// Valid commands all have a ';' or newline '\n' as their last character
 	if ( len && (pCmd[len-1] == '\n' || pCmd[len-1] == ';') )

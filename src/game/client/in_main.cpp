@@ -247,7 +247,7 @@ int KB_ConvertString( char *in, char **ppout )
 
 	*pOut = '\0';
 
-	int maxlen = strlen( sz ) + 1;
+	int maxlen = (int)strlen( sz ) + 1;
 	pOut = ( char * )malloc( maxlen );
 	Q_strncpy( pOut, sz, maxlen );
 	*ppout = pOut;

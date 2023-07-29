@@ -262,7 +262,7 @@ bool CEngine::FilterTime( float dt )
 	{
 		// Limit fps to withing tolerable range
 //		fps = max( MIN_FPS, fps ); // red herring - since we're only checking if dt < 1/fps, clamping against MIN_FPS has no effect
-		fps = min( MAX_FPS, (double)fps );
+		fps = MIN( MAX_FPS, (double)fps );
 
 		float minframetime = 1.0 / fps;
 

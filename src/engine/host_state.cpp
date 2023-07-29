@@ -757,7 +757,7 @@ void CHostState::OnClientConnected()
 #ifdef VPROF_ENABLED
 		CVProfile *pProf = &g_VProfCurrentProfile;
 
-		int prefixLen = strlen( "TexGroup_Global_" );
+		int prefixLen = (int)strlen( "TexGroup_Global_" );
 		float total = 0.0f;
 		for ( int i=0; i < pProf->GetNumCounters(); i++ )
 		{

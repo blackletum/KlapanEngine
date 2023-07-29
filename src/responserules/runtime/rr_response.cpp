@@ -139,7 +139,7 @@ void CRR_Response::Describe(  const CriteriaSet *pDebugCriteria )
 //-----------------------------------------------------------------------------
 void CRR_Response::GetName( char *buf, size_t buflen ) const
 {
-	Q_strncpy( buf, m_szResponseName, buflen );
+	Q_strncpy( buf, m_szResponseName, (int)buflen );
 }
 
 

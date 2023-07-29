@@ -329,7 +329,7 @@ bool Cbuf_AddTextWithMarkers( ECmdExecutionMarker markerLeft, const char *text, 
 	V_sprintf_safe( szMarkerRight, ";%s %c %d;", CMDSTR_ADD_EXECUTION_MARKER, (char)markerRight, iMarkerCodeRight );
 
 	// Due to the behavior of the command buffer, we may be over-estimating the amount of space required.
-	int cTextToBeAdded = strlen( szMarkerLeft ) + strlen( szMarkerRight ) + strlen( text ) + 3;
+	int cTextToBeAdded = (int)strlen( szMarkerLeft ) + (int)strlen( szMarkerRight ) + (int)strlen( text ) + 3;
 
 	LOCK_COMMAND_BUFFER();
 	if ( s_CommandBuffer.GetArgumentBufferSize() + cTextToBeAdded + 1 > s_CommandBuffer.GetMaxArgumentBufferSize() )

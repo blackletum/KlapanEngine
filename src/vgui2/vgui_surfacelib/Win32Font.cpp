@@ -399,7 +399,7 @@ void CWin32Font::GetCharRGBA(wchar_t ch, int rgbaWide, int rgbaTall, unsigned ch
 			// convert the character using the current codepage
 			char mbcs[6] = { 0 };
 			::WideCharToMultiByte(CP_ACP, 0, &wch, 1, mbcs, sizeof(mbcs), NULL, NULL);
-			::ExtTextOutA(m_hDC, 0, 0, 0, NULL, mbcs, strlen(mbcs), NULL);
+			::ExtTextOutA(m_hDC, 0, 0, 0, NULL, mbcs, (int)strlen(mbcs), NULL);
 		}
 
 		::SetBkMode(m_hDC, TRANSPARENT);
@@ -551,7 +551,7 @@ void CWin32Font::GetCharABCWidths(int ch, int &a, int &b, int &c)
 			char mbcs[6] = { 0 };
 			wchar_t wch = ch;
 			::WideCharToMultiByte(CP_ACP, 0, &wch, 1, mbcs, sizeof(mbcs), NULL, NULL);
-			if (::GetTextExtentPoint32(m_hDC, mbcs, strlen(mbcs), &size))
+			if (::GetTextExtentPoint32(m_hDC, mbcs, (int)strlen(mbcs), &size))
 			{
 				a = c = 0;
 				b = size.cx;

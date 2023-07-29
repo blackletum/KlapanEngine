@@ -325,7 +325,7 @@ inline void CDmAttribute::SetValue( char *pValue )
 
 inline void CDmAttribute::SetValue( const void *pValue, size_t nSize )
 {
-	CUtlBinaryBlock buf( pValue, nSize );
+	CUtlBinaryBlock buf( pValue, (int)nSize );
 	return SetValue( buf );
 }
 

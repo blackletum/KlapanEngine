@@ -36,7 +36,7 @@ void FastCopy( byte *pDest, const byte *pSrc, size_t nBytes )
 	if ( (size_t)pDest % 16 == 0 && (size_t)pSrc % 16 == 0 )
 	{
 		const int BYTES_PER_FULL = 128;
-		int nBytesFull = nBytes - ( nBytes % BYTES_PER_FULL );
+		int nBytesFull = (int)nBytes - ( (int)nBytes % BYTES_PER_FULL );
 		for ( byte *pLimit = pDest + nBytesFull; pDest < pLimit; pDest += BYTES_PER_FULL, pSrc += BYTES_PER_FULL )
 		{
 			// memcpy( pDest, pSrc, BYTES_PER_FULL);
@@ -2137,7 +2137,7 @@ byte *CMatQueuedRenderContext::AllocVertices( int nVerts, int nVertexSize, bool 
 {
 	MEM_ALLOC_CREDIT();
 	size_t nSizeInBytes = nVerts * nVertexSize;
-	byte *pMemory = ( byte * )Vertices().Alloc( nSizeInBytes, false );
+	byte *pMemory = ( byte * )Vertices().Alloc( (int)nSizeInBytes, false );
 
 #ifdef MS_NO_DYNAMIC_BUFFER_COPY
 	if ( nSizeInBytes > DYNAMIC_VERTEX_BUFFER_BLOCK_SIZE )
@@ -2166,7 +2166,7 @@ byte *CMatQueuedRenderContext::AllocIndices( int nIndices, int nIndexSize, bool 
 {
 	MEM_ALLOC_CREDIT();
 	size_t nSizeInBytes = nIndices * nIndexSize;
-	byte *pMemory = ( byte * )Indices().Alloc( nSizeInBytes, false );
+	byte *pMemory = ( byte * )Indices().Alloc( (int)nSizeInBytes, false );
 
 #ifdef MS_NO_DYNAMIC_BUFFER_COPY
 	if ( nSizeInBytes > DYNAMIC_INDEX_BUFFER_BLOCK_SIZE )

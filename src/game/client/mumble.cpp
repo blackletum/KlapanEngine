@@ -244,7 +244,7 @@ void CMumbleSystem::FireGameEvent( IGameEvent *event )
 	if ( !Q_strcmp( "server_spawn", eventname ) )
 	{
 		V_strcpy_safe( m_szSteamIDCurrentServer, event->GetString( "steamid", "" ) );
-		m_cubSteamIDCurrentServer = strlen( m_szSteamIDCurrentServer ) + 1;
+		m_cubSteamIDCurrentServer = (int)strlen( m_szSteamIDCurrentServer ) + 1;
 	}
 #endif // NO_STEAM
 }

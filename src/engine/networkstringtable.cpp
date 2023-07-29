@@ -207,7 +207,7 @@ CNetworkStringTable::CNetworkStringTable( TABLEID id, const char *tableName, int
 	m_pItemsClientSide( NULL )
 {
 	m_id = id;
-	int len = strlen( tableName ) + 1;
+	int len = (int)strlen( tableName ) + 1;
 	m_pszTableName = new char[ len ];
 	Assert( m_pszTableName );
 	Assert( tableName );
@@ -222,7 +222,7 @@ CNetworkStringTable::CNetworkStringTable( TABLEID id, const char *tableName, int
 	m_bLocked = false;
 
 	m_nMaxEntries = maxentries;
-	m_nEntryBits = Q_log2( m_nMaxEntries );
+	m_nEntryBits = (int)Q_log2( m_nMaxEntries );
 
 	m_bUserDataFixedSize = userdatafixedsize != 0;
 	m_nUserDataSize = userdatafixedsize;
@@ -650,7 +650,7 @@ void CNetworkStringTable::ParseUpdate( bf_read &buf, int entries )
 					Host_Error( "Server sent bogus substring index %i for table %s\n",
 					            entryIndex, GetTableName() );
 				}
-				Q_strncpy( entry, history[ index ].string, Min( sizeof( entry ), (size_t)bytestocopy + 1 ) );
+				Q_strncpy( entry, history[ index ].string, Min( sizeof( entry ), (size_t)(int)bytestocopy + 1 ) );
 				buf.ReadString( substr, sizeof(substr) );
 				Q_strncat( entry, substr, sizeof(entry), COPY_ALL_CHARACTERS );
 			}
@@ -1411,7 +1411,7 @@ void CNetworkStringTableContainer::WriteBaselines( bf_write &buf )
 		CNetworkStringTable *table = (CNetworkStringTable*) GetTable( i );
 
 		int before = buf.GetNumBytesWritten();
-		if ( !table->WriteBaselines( msg, msg_buffer, msg_buffer_size ) )
+		if ( !table->WriteBaselines( msg, msg_buffer, (int)msg_buffer_size ) )
 		{
 			Host_Error( "Index error writing string table baseline %s\n", table->GetTableName() );
 		}

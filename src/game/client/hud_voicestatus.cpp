@@ -443,7 +443,7 @@ void CHudVoiceStatus::Paint()
 		int iTextSpace = item_wide - text_xpos;
 
 		// write as much of the name as will fit, truncate the rest and add ellipses
-		int iNameLength = wcslen(szconverted);
+		int iNameLength = (int)wcslen(szconverted);
 		const wchar_t *pszconverted = szconverted;
 		int iTextWidthCounter = 0;
 		for( int j=0;j<iNameLength;j++ )
@@ -462,7 +462,7 @@ void CHudVoiceStatus::Paint()
 			}
 		}
 
-		surface()->DrawPrintText( szconverted, wcslen(szconverted) );
+		surface()->DrawPrintText( szconverted, (int)wcslen(szconverted) );
 			
 		ypos -= ( item_spacing + item_tall );
 

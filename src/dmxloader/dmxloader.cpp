@@ -60,7 +60,7 @@ void* DMXAlloc( size_t size )
 	Assert( s_bInDMXContext );
 	if ( !s_bInDMXContext )
 		return 0;
-	return s_DMXAllocator.Alloc( size, false );
+	return s_DMXAllocator.Alloc( (int)size, false );
 }
 
 

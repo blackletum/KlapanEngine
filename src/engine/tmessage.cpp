@@ -73,7 +73,7 @@ int IsComment( char *pText )
 {
 	if ( pText )
 	{
-		int length = strlen( pText );
+		int length = (int)strlen( pText );
 
 		if ( length >= 2 && pText[0] == '/' && pText[1] == '/' )
 			return 1;
@@ -192,7 +192,7 @@ int ParseString( char const *pText, char *buf, size_t bufsize )
 		char const *pStart = pTemp;
 		pTemp = SkipText( pTemp );
 
-        intp len =  min( pTemp - pStart + 1, (ptrdiff_t)bufsize - 1 );
+        intp len =  MIN( pTemp - pStart + 1, (ptrdiff_t)bufsize - 1 );
 		Q_strncpy( buf, pStart, len );
 		buf[ len ] = 0;
 		return 1;
@@ -208,7 +208,7 @@ void TrimSpace( const char *source, char *dest )
 	int start, end, length;
 
 	start = 0;
-	end = strlen( source );
+	end = (int)strlen( source );
 
 	while ( source[start] && IsWhiteSpace( source[start] ) )
 		start++;
@@ -235,7 +235,7 @@ int IsToken( const char *pText, const char *pTokenName )
 	if ( !pText || !pTokenName )
 		return 0;
 
-	if ( !Q_strnicmp( pText+1, pTokenName, strlen(pTokenName) ) )
+	if ( !Q_strnicmp( pText+1, pTokenName, (int)strlen(pTokenName) ) )
 		return 1;
 	
 	return 0;
@@ -421,7 +421,7 @@ void TextMessageParse( byte *pMemFile, int fileSize )
 		case MSGFILE_TEXT:
 			if ( IsEndOfText( trim ) )
 			{
-				int length = strlen(currentName);
+				int length = (int)strlen(currentName);
 
 				// Save name on name heap
 				if ( lastNamePos + length > 8192 )
@@ -447,7 +447,7 @@ void TextMessageParse( byte *pMemFile, int fileSize )
 				// Save name/text on heap
 				textMessages[ messageCount ] = gMessageParms;
 				textMessages[ messageCount ].pName = nameHeap + lastNamePos;
-				lastNamePos += strlen(currentName) + 1;
+				lastNamePos += (int)strlen(currentName) + 1;
 				if ( gMessageParms.pClearMessage )
 				{
 					Q_strncpy( nameHeap + lastNamePos, textMessages[ messageCount ].pClearMessage, Q_strlen( textMessages[ messageCount ].pClearMessage ) + 1 );
@@ -503,7 +503,7 @@ void TextMessageParse( byte *pMemFile, int fileSize )
 	nameHeapSize = lastNamePos;
 	textHeapSize = 0;
 	for ( i = 0; i < messageCount; i++ )
-		textHeapSize += strlen( textMessages[i].pMessage ) + 1;
+		textHeapSize += (int)strlen( textMessages[i].pMessage ) + 1;
 
 
 	messageSize = (messageCount * sizeof(client_textmessage_t));

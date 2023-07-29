@@ -244,7 +244,7 @@ bool CEntityMapData::GetNextKey( char *keyName, char *value )
 	Q_strncpy( keyName, token, MAPKEY_MAXLENGTH );
 
 	// fix up keynames with trailing spaces
-	int n = strlen(keyName);
+	int n = (int)strlen(keyName);
 	while (n && keyName[n-1] == ' ')
 	{
 		keyName[n-1] = 0;
@@ -301,7 +301,7 @@ bool CEntityMapData::SetValue( const char *keyName, char *NewValue, int nKeyInst
 			if ( nCurrKeyInstance > nKeyInstance )
 			{
 				// Find the start & end of the token we're going to replace
-				int entLen = strlen(m_pEntData);
+				int entLen = (int)strlen(m_pEntData);
 				char *postData = new char[entLen];
 				prevData = inputData;
 				inputData = (char*)MapEntity_ParseToken( inputData, token );	// get keyname

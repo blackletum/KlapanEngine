@@ -187,7 +187,7 @@ extern "C"
 #ifdef _WIN64
 void* __cdecl _malloc_base( size_t nSize )
 {
-	return AllocUnattributed( nSize );
+	return AllocUnattributed( (int)nSize );
 }
 #else
 ALLOC_CALL void *_malloc_base( size_t nSize )
@@ -420,7 +420,7 @@ void __cdecl operator delete( void *pMem )
 #if defined (OSX) || defined (ANDROID)
 void operator delete(void*pMem, std::size_t)
 #else
-void operator delete(void*pMem, std::size_t) throw()
+void operator delete(void*pMem, size_t) throw()
 #endif
 {
 	g_pMemAlloc->Free( pMem );

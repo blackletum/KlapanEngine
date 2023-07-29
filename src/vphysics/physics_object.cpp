@@ -1632,7 +1632,7 @@ public:
 		{
 			pMaterialName = physprops->GetPropName( 0 );
 		}
-		int len = strlen(pMaterialName) + 1;
+		int len = (int)strlen(pMaterialName) + 1;
 		pSave->WriteInt( &len );
 		pSave->WriteString( pMaterialName );
 	}

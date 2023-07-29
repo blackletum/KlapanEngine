@@ -27,7 +27,7 @@ static char *CopyString( const char *in )
 	if ( !in )
 		return NULL;
 
-	int len = strlen( in );
+	int len = (int)strlen( in );
 	char *n = new char[ len + 1 ];
 	Q_strncpy( n, in, len  + 1 );
 	return n;
@@ -565,11 +565,11 @@ void CKeyBoardEditorPage::AnsiText( char const *token, char *out, size_t buflen 
 	wchar_t *str = g_pVGuiLocalize->Find( token );
 	if ( !str )
 	{
-		Q_strncpy( out, token, buflen );
+		Q_strncpy( out, token, (int)buflen );
 	}
 	else
 	{
-		g_pVGuiLocalize->ConvertUnicodeToANSI( str, out, buflen );
+		g_pVGuiLocalize->ConvertUnicodeToANSI( str, out, (int)buflen );
 	}
 }
 

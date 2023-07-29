@@ -194,11 +194,11 @@ char *gbs_add_path(char *path,char *name)
 	}
 	if (*name == '/') return name;
 	found =0;
-	len = strlen(path);
+	len = (int)strlen(path);
 	for (i=0;i<len;i++) {
 		if (path[i] == '/') found = i+1;
 	}
-	len = found + strlen(name);
+	len = found + (int)strlen(name);
 	erg = (char *)p_calloc(sizeof(char),(size_t)(len +1));
 	for (i=0;i<found;i++) {
 		erg[i] = path[i];
@@ -245,7 +245,7 @@ char *p_strdup(const char *s)
 {
     // kann auch NULLen
     if(s){
-	int len = strlen((char *)s)+1;
+	int len = (int)strlen((char *)s)+1;
 	char *s2 = (char *)p_malloc(len);
 	memcpy(s2,(char *)s,len); 
 	return s2;
@@ -394,7 +394,7 @@ IVP_DOUBLE p_get_float(){
 int p_strlen(const char *s)
 {
     if(!s || s[0] == 0) return 0;
-    return strlen((char *)s);
+    return (int)strlen((char *)s);
 }
 
 int p_strcmp( const char *s1, const char *s2){

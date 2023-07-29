@@ -173,7 +173,7 @@ void CDownloadListGenerator::OnModelPrecached(const char *relativePathFileName)
 		// it's a materials file, make sure that it starts in the materials directory, and we get the .vtf
 		char file[_MAX_PATH];
 
-		if (!Q_strnicmp(relativePathFileName, "materials", strlen("materials")))
+		if (!Q_strnicmp(relativePathFileName, "materials", (int)strlen("materials")))
 		{
 			Q_strncpy(file, relativePathFileName, sizeof(file));
 		}
@@ -218,7 +218,7 @@ void CDownloadListGenerator::OnSoundPrecached(const char *relativePathFileName)
 
 	// prepend the sound/ directory if necessary
 	char file[_MAX_PATH];
-	if (!Q_strnicmp(relativePathFileName, "sound", strlen("sound")))
+	if (!Q_strnicmp(relativePathFileName, "sound", (int)strlen("sound")))
 	{
 		Q_strncpy(file, relativePathFileName, sizeof(file));
 	}
@@ -283,7 +283,7 @@ void CDownloadListGenerator::ForceSimpleMaterial( const char *relativePathFileNa
 
 	// it's a materials file, make sure that it starts in the materials directory, and we get the .vtf
 	char szFixedFilename[_MAX_PATH];
-	if (!Q_strnicmp(relativePathFileName, "materials", strlen("materials")))
+	if (!Q_strnicmp(relativePathFileName, "materials", (int)strlen("materials")))
 	{
 		V_strcpy_safe( szFixedFilename, relativePathFileName );
 	}

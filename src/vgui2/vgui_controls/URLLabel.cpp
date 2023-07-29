@@ -69,7 +69,7 @@ URLLabel::~URLLabel()
 //-----------------------------------------------------------------------------
 void URLLabel::SetURL(const char *pszURL)
 {
-	int iNewURLSize = strlen(pszURL);
+	int iNewURLSize = (int)strlen(pszURL);
 	if (iNewURLSize > m_iURLSize || !m_pszURL)
 	{
 		delete [] m_pszURL;

@@ -1170,7 +1170,7 @@ Place CNavMesh::PartialNameToPlace( const char *name ) const
 	bool isAmbiguous = false;
 	for( unsigned int i=0; i<m_placeCount; ++i )
 	{
-		if (!strnicmp( m_placeName[i], name, strlen( name ) ))
+		if (!strnicmp( m_placeName[i], name, (int)strlen( name ) ))
 		{
 			// check for exact match in case of subsets of other strings
 			if (!stricmp( m_placeName[i], name ))

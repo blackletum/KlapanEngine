@@ -1519,7 +1519,7 @@ void CNetChan::UpdateSubChannels()
 
 inline unsigned short BufferToShortChecksum( const void *pvData, size_t nLength )
 {
-	CRC32_t crc = CRC32_ProcessSingleBuffer( pvData, nLength );
+	CRC32_t crc = CRC32_ProcessSingleBuffer( pvData, (int)nLength );
 
 	unsigned short lowpart = ( crc & 0xffff );
 	unsigned short highpart = ( ( crc >> 16 ) & 0xffff );

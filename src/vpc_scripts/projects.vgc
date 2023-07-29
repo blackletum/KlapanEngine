@@ -13,6 +13,11 @@ $Project "vaudio_minimp3"
 	"engine\voice_codecs\minimp3\vaudio_minimp3.vpc"
 }
 
+$Project "adminserver"
+{
+	"tracker\AdminServer\AdminServer.vpc" [$WINDOWS]
+}
+
 $Project "interfaces"
 {
 	"interfaces\interfaces.vpc" [$WINDOWS]
@@ -112,7 +117,12 @@ $Project "datamodel"
 
 $Project "dedicated"
 {
-	"dedicated\dedicated.vpc" [$WIN32||$POSIX]
+	"dedicated\dedicated.vpc" [$WINDOWS||$POSIX]
+}
+
+$Project "dedicated_main"
+{
+	"dedicated_main\dedicated_main.vpc" [$WINDOWS||$POSIX]
 }
 
 $Project "dme_controls"

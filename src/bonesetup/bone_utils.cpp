@@ -69,7 +69,7 @@ CBoneCache *CBoneCache::CreateResource( const bonecacheparams_t &params )
 	CBoneCache *pMem = (CBoneCache *)MemAlloc_AllocAligned( size, 16 );
 	Construct( pMem );
 	Assert( size == ( uint )size ); // make sure we're not trimming the int in 64bit
-	pMem->Init( params, size, studioToCachedIndex, cachedToStudioIndex, cachedBoneCount );
+	pMem->Init( params, (int)size, studioToCachedIndex, cachedToStudioIndex, cachedBoneCount );
 	return pMem;
 }
 
@@ -105,7 +105,7 @@ void CBoneCache::Init( const bonecacheparams_t &params, unsigned int size, short
 	int cachedTableSize = cachedBoneCount * sizeof(short);
 	memcpy( CachedToStudio(), pCachedToStudio, cachedTableSize );
 
-	m_matrixOffset = AlignValue( sizeof(CBoneCache) + m_cachedToStudioOffset + cachedTableSize, 16 );
+	m_matrixOffset = AlignValue( (unsigned short)sizeof(CBoneCache) + m_cachedToStudioOffset + cachedTableSize, 16 );
 	
 	UpdateBones( params.pBoneToWorld, params.pStudioHdr->numbones(), params.curtime );
 }

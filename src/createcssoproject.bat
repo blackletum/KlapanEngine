@@ -1,2 +1,2 @@
-devtools\bin\vpc.exe /win64 /2019 /csso +game +vaudio_minimp3 +interfaces +unicode +vphysics +hk_math +hk_base +ivp_physics +ivp_compactbuilder +havana_constraints +bitmap_byteswap +choreoobjects +videocfg +everything /mksln cstrike15.sln /nop4add /nofpo
+devtools\bin\vpc.exe /win64 /2019 /csso +game +vaudio_minimp3 +interfaces +unicode +vphysics +hk_math +hk_base +ivp_physics +ivp_compactbuilder +havana_constraints +bitmap_byteswap +choreoobjects +videocfg /mksln cstrike15.sln /nop4add /nofpo
 pause

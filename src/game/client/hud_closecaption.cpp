@@ -198,7 +198,7 @@ void CCloseCaptionWorkUnit::SetStream( const wchar_t *stream )
 	delete[] m_pszStream;
 	m_pszStream = NULL;
 
-	int len = wcslen( stream );
+	int len = (int)wcslen( stream );
 	Assert( len < 4096 );
 	m_pszStream = new wchar_t[ len + 1 ];
 	wcsncpy( m_pszStream, stream, len );
@@ -1698,7 +1698,7 @@ void CHudCloseCaption::ComputeStreamWork( int available_width, CCloseCaptionItem
 	WorkUnitParams params;
 
 	const wchar_t *curpos = item->GetStream();
-	int streamlen = wcslen( curpos );
+	int streamlen = (int)wcslen( curpos );
 	CUtlVector< Color > colorStack;
 
 	const wchar_t *most_recent_space = NULL;
@@ -1918,7 +1918,7 @@ void CHudCloseCaption::DrawStream( wrect_t &rcText, wrect_t &rcWindow, CCloseCap
 		vgui::surface()->DrawSetTextFont( useF );
 		vgui::surface()->DrawSetTextPos( rcOut.left, rcOut.top );
 		vgui::surface()->DrawSetTextColor( useColor );
-		vgui::surface()->DrawPrintText( wu->GetStream(), wcslen( wu->GetStream() ) );
+		vgui::surface()->DrawPrintText( wu->GetStream(), (int)wcslen( wu->GetStream() ) );
 	}
 }
 
@@ -2078,7 +2078,7 @@ public:
 		for ( int i = 0; i < c; ++i )
 		{
 			caption_t *caption = m_Tokens[ i ];
-			int len = wcslen( caption->stream ) + 1;
+			int len = (int)wcslen( caption->stream ) + 1;
 			if ( curlen + len >= maxlen )
 				break;
 
@@ -2239,7 +2239,7 @@ private:
 			if ( !in )
 				return;
 
-			int len = wcslen( in );
+			int len = (int)wcslen( in );
 			stream = new wchar_t[ len + 1 ];
 			wcsncpy( stream, in, len + 1 );
 		}
@@ -2662,7 +2662,7 @@ static int EmitCaptionCompletion( const char *partial, char commands[ COMMAND_CO
 	if ( Q_strstr( partial, cmdname ) && strlen(partial) > strlen(cmdname) + 1 )
 	{
 		substring = (char *)partial + strlen( cmdname ) + 1;
-		substringLen = strlen(substring);
+		substringLen = (int)strlen(substring);
 	}
 	
 	StringIndex_t i = g_pVGuiLocalize->GetFirstStringIndex();

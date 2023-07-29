@@ -158,7 +158,7 @@ const char *UTIL_Parse( const char *data, char *token, int sizeofToken )
 }
 static char *UTIL_CopyString( const char *in )
 {
-	int len = strlen( in ) + 1;
+	int len = (int)strlen( in ) + 1;
 	char *out = new char[ len ];
 	Q_strncpy( out, in, len );
 	return out;

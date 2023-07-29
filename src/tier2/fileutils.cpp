@@ -43,7 +43,7 @@ void GetModSubdirectory( const char *pSubDir, char *pBuf, int nBufLen )
 //-----------------------------------------------------------------------------
 // Builds a directory which is a subdirectory of the current mod's *content*
 //-----------------------------------------------------------------------------
-void GetModContentSubdirectory( const char *pSubDir, char *pBuf, int nBufLen )
+void GetModContentSubdirectory( const char *pSubDir, char *pBuf, size_t nBufLen )
 {
 	char pTemp[ MAX_PATH ];
 	GetModSubdirectory( pSubDir, pTemp, sizeof(pTemp) );
@@ -59,7 +59,7 @@ void ComputeModFilename( const char *pContentFileName, char *pBuf, size_t nBufLe
 	char pRelativePath[ MAX_PATH ];
 	if ( !g_pFullFileSystem->FullPathToRelativePathEx( pContentFileName, "CONTENT", pRelativePath, sizeof(pRelativePath) ) )
 	{
-		Q_strncpy( pBuf, pContentFileName, nBufLen );
+		Q_strncpy( pBuf, pContentFileName, (int)nBufLen );
 		return;
 	}
 
@@ -71,7 +71,7 @@ void ComputeModFilename( const char *pContentFileName, char *pBuf, size_t nBufLe
 		*pSemi = 0;
 	}
 
-	Q_ComposeFileName( pGameRoot, pRelativePath, pBuf, nBufLen );
+	Q_ComposeFileName( pGameRoot, pRelativePath, pBuf, (int)nBufLen );
 }
 
 
@@ -83,7 +83,7 @@ void ComputeModContentFilename( const char *pGameFileName, char *pBuf, size_t nB
 	char pRelativePath[ MAX_PATH ];
 	if ( !g_pFullFileSystem->FullPathToRelativePathEx( pGameFileName, "GAME", pRelativePath, sizeof(pRelativePath) ) )
 	{
-		Q_strncpy( pBuf, pGameFileName, nBufLen );
+		Q_strncpy( pBuf, pGameFileName, (int)nBufLen );
 		return;
 	}
 
@@ -95,7 +95,7 @@ void ComputeModContentFilename( const char *pGameFileName, char *pBuf, size_t nB
 		*pSemi = 0;
 	}
 
-	Q_ComposeFileName( pContentRoot, pRelativePath, pBuf, nBufLen );
+	Q_ComposeFileName( pContentRoot, pRelativePath, pBuf, (int)nBufLen );
 }
 
 

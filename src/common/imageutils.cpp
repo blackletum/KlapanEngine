@@ -1500,7 +1500,7 @@ ConversionErrorType ImgUtl_ConvertTGAToVTF(const char *tgaPath, int nMaxWidth/*=
 	CUtlBuffer inbuf(0, imageMemoryFootprint);
 
 	// read in the image
-	int nBytesRead = fread(inbuf.Base(), imageMemoryFootprint, 1, infile);
+	int nBytesRead = (int)fread(inbuf.Base(), imageMemoryFootprint, 1, infile);
 
 	fclose(infile);
 	inbuf.SeekPut( CUtlBuffer::SEEK_HEAD, nBytesRead );

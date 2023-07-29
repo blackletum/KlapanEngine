@@ -96,7 +96,7 @@ bool ConvertNumberToMantissaSuffixForm(float fNum, wchar_t* textBuffer, int text
 	}
 
 	// trim trailing zeros
-	int iNumCharsInBuffer = wcslen(textBuffer);
+	int iNumCharsInBuffer = (int)wcslen(textBuffer);
 	if (pSuffix == NULL && bTrimTrailingZeros)
 	{
 		wchar_t* pLastChar;

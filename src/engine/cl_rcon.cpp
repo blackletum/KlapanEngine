@@ -246,11 +246,11 @@ void CRConClient::SendQueuedData()
 	while ( m_SendBuffer.TellMaxPut() - m_SendBuffer.TellGet() > sizeof(int) )
 	{
 		size_t nSize = *(int*)m_SendBuffer.PeekGet();
-		Assert( nSize >= m_SendBuffer.TellMaxPut() - m_SendBuffer.TellGet() - sizeof( int ) );
-		int ret = send( hSocket, (const char *)m_SendBuffer.PeekGet(), nSize + sizeof( int ), 0 );
+		Assert( (int)nSize >= m_SendBuffer.TellMaxPut() - m_SendBuffer.TellGet() - sizeof( int ) );
+		int ret = send( hSocket, (const char *)m_SendBuffer.PeekGet(), (int)nSize + sizeof( int ), 0 );
 		if ( ret != -1 )
 		{
-			m_SendBuffer.SeekGet( CUtlBuffer::SEEK_CURRENT, nSize + sizeof( int ) );
+			m_SendBuffer.SeekGet( CUtlBuffer::SEEK_CURRENT, (int)nSize + sizeof( int ) );
 			continue;
 		}
 

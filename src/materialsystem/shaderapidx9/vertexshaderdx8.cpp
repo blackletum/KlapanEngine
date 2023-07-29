@@ -972,7 +972,7 @@ IShaderBuffer *CShaderManager::CompileShader( const char *pProgram, size_t nBufL
 #endif
 
 	LPD3DXBUFFER pCompiledShader, pErrorMessages;
-	HRESULT hr = D3DXCompileShader( pProgram, nBufLen,
+	HRESULT hr = D3DXCompileShader( pProgram, (int)nBufLen,
 		NULL, NULL, "main", pShaderVersion, nCompileFlags, 
 		&pCompiledShader, &pErrorMessages, NULL );
 
@@ -1014,7 +1014,7 @@ VertexShaderHandle_t CShaderManager::CreateVertexShader( IShaderBuffer* pShaderB
 		return VERTEX_SHADER_HANDLE_INVALID;
 
 	s_NumVertexShadersCreated++;
-	RegisterVS( pShaderBuffer->GetBits(), pShaderBuffer->GetSize(), pVertexShader );
+	RegisterVS( pShaderBuffer->GetBits(), (int)pShaderBuffer->GetSize(), pVertexShader );
 
 	// Insert the shader into the dictionary of shaders
 	VertexShaderIndex_t i = m_RawVertexShaderDict.AddToTail( pVertexShader );
@@ -1050,7 +1050,7 @@ PixelShaderHandle_t CShaderManager::CreatePixelShader( IShaderBuffer* pShaderBuf
 
 	s_NumPixelShadersCreated++;
 
-	RegisterPS( pShaderBuffer->GetBits(), pShaderBuffer->GetSize(), pPixelShader );
+	RegisterPS( pShaderBuffer->GetBits(), (int)pShaderBuffer->GetSize(), pPixelShader );
 
 	// Insert the shader into the dictionary of shaders
 	PixelShaderIndex_t i = m_RawPixelShaderDict.AddToTail( pPixelShader );
@@ -2330,7 +2330,7 @@ bool CShaderManager::CreateDynamicCombos_Ver5( void *pContext, uint8 *pComboBuff
 					reinterpret_cast<uint8 *>( pCompressedShaders ),
 					pUnpackBuffer );
 				pCompressedShaders += nBlockSize;
-				nBlockSize = nOutsize;		// how much data there is
+				nBlockSize = (int)nOutsize;		// how much data there is
 			}
 			break;
 			

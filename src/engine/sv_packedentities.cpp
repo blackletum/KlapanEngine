@@ -637,7 +637,7 @@ void CGameServer::AssignClassIds()
 	);
 
 	serverclasses = nClasses;
-	serverclassbits = Q_log2( serverclasses ) + 1;
+	serverclassbits = (int)Q_log2( serverclasses ) + 1;
 
 	bool bSpew = CommandLine()->FindParm( "-netspike" ) != 0;
 

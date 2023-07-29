@@ -106,7 +106,7 @@ void CCSBuyMenuItemButton::Paint()
 		surface()->DrawSetTextFont( GetFont() );
 		surface()->DrawSetTextPos( xpos, ypos );
 		surface()->DrawSetTextColor( m_clrPrice );
-		surface()->DrawPrintText( m_wszPrice, wcslen( m_wszPrice ) );
+		surface()->DrawPrintText( m_wszPrice, (int)wcslen( m_wszPrice ) );
 	}
 
 	int iTextureWide, iTextureTall;
@@ -823,7 +823,7 @@ void CCSBuyMenuLoadoutPanel::Paint()
 		surface()->DrawSetTextFont( m_hMoneyFont );
 		surface()->DrawSetTextPos( m_pPlayerAvatarImage->GetXPos() - money_xpos - iWide, money_ypos );
 		surface()->DrawSetTextColor( m_clrMoney );
-		surface()->DrawPrintText( wszMoney, wcslen( wszMoney ) );
+		surface()->DrawPrintText( wszMoney, (int)wcslen( wszMoney ) );
 	}
 
 	int iXPos = GetWide() - icons_xpos;

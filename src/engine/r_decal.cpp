@@ -2952,7 +2952,7 @@ void DecalSurfaceDraw( IMatRenderContext *pRenderContext, int renderGroup, float
 		if( DrawDecals.Count() )
 		{
 			size_t memSize = DrawDecals.Count() * sizeof( decal_t * );
-			CMatRenderData< byte > rd(pRenderContext, memSize);
+			CMatRenderData< byte > rd(pRenderContext, (int)memSize);
 			memcpy( rd.Base(), DrawDecals.Base(), DrawDecals.Count() * sizeof( decal_t * ) );
 			pCallQueue->QueueCall( DecalSurfaceDraw_QueueHelper, bBatched, renderGroup, modelorg, nCheckCount, (decal_t **)rd.Base(), iPermanentLightmap, iLightmap, iNonLightmap, flFade  );
 			

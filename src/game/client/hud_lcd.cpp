@@ -1259,7 +1259,7 @@ bool CLCD::ExtractArrayIndex( char *str, size_t bufsize, int *index )
 	Q_strncpy( o, s, left );
 	Q_strncat( o, pos2 + 1, sizeof( o ), COPY_ALL_CHARACTERS );
 
-	Q_strncpy( str, o, bufsize );
+	Q_strncpy( str, o, (int)bufsize );
 	return true;
 }
 

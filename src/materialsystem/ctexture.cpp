@@ -1385,11 +1385,9 @@ void CTexture::ApplyRenderTargetSizeMode( int &width, int &height, ImageFormat f
 
 		default:
 		{
-			if ( !HushAsserts() )
-			{
+
 				Assert( m_RenderTargetSizeMode == RT_SIZE_NO_CHANGE );
 				Assert( m_nOriginalRenderTargetType == RENDER_TARGET_NO_DEPTH );	// Only can use NO_CHANGE if we don't have a depth buffer.
-			}
 		}
 		break;
 	}
@@ -3364,7 +3362,7 @@ IVTFTexture *CTexture::LoadTextureBitsFromFile( char *pCacheFileName, char **ppR
 						}
 						else
 						{
-							dc.Allocate( numBytes );
+							dc.Allocate( (int)numBytes );
 							memcpy( dc.m_pvData, pvData, numBytes );
 						}
 
@@ -4893,7 +4891,7 @@ CON_COMMAND_F( mat_texture_list_txlod_sync, "'reset' - resets all run-time chang
 				// Now fix maxwidth/maxheight settings
 				SetBufferValue( ( char * ) bufTxtFileBuffer.Base(), "maxwidth", chMaxWidth );
 				SetBufferValue( ( char * ) bufTxtFileBuffer.Base(), "maxheight", chMaxHeight );
-				bufTxtFileBuffer.SeekPut( CUtlBuffer::SEEK_HEAD, strlen( ( char * ) bufTxtFileBuffer.Base() ) );
+				bufTxtFileBuffer.SeekPut( CUtlBuffer::SEEK_HEAD, (int)strlen( ( char * ) bufTxtFileBuffer.Base() ) );
 
 				// Save the file contents
 				if ( g_pFullFileSystem->WriteFile( szTextureContentPath, 0, bufTxtFileBuffer ) )
@@ -4928,7 +4926,7 @@ CON_COMMAND_F( mat_texture_list_txlod_sync, "'reset' - resets all run-time chang
 				// Now fix maxwidth/maxheight settings
 				SetBufferValue( ( char * ) bufTxtFileBuffer.Base(), "maxwidth", chMaxWidth );
 				SetBufferValue( ( char * ) bufTxtFileBuffer.Base(), "maxheight", chMaxHeight );
-				bufTxtFileBuffer.SeekPut( CUtlBuffer::SEEK_HEAD, strlen( ( char * ) bufTxtFileBuffer.Base() ) );
+				bufTxtFileBuffer.SeekPut( CUtlBuffer::SEEK_HEAD, (int)strlen( ( char * ) bufTxtFileBuffer.Base() ) );
 
 				// Check out or add the file
 				// Save the file contents

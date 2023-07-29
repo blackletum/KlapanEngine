@@ -2037,7 +2037,7 @@ void CBaseModPanel::DrawBackgroundImage()
 		surface()->DrawSetTextPos( ( wide - textWide )/2, tall * 0.50f );
 		surface()->DrawSetTextFont( hFont );
 		surface()->DrawSetTextColor( 255, 255, 255, alpha );
-		surface()->DrawPrintText( pString, wcslen( pString ) );
+		surface()->DrawPrintText( pString, (int)wcslen( pString ) );
 	}
 
 	// 360 always use the progress bar, TCR Requirement, and never this loading plaque
@@ -4758,7 +4758,7 @@ void CFooterPanel::Paint( void )
 			vgui::surface()->DrawSetTextFont( m_hTextFont );
 			vgui::surface()->DrawSetTextColor( GetFgColor() );
 			vgui::surface()->DrawSetTextPos( x, y + textY );
-			vgui::surface()->DrawPrintText( pButton->text, wcslen( pButton->text ) );
+			vgui::surface()->DrawPrintText( pButton->text, (int)wcslen( pButton->text ) );
 
 			// Draw the button
 			// back up button width and a little extra to leave a gap between button and text
@@ -4826,7 +4826,7 @@ void CFooterPanel::Paint( void )
 			vgui::surface()->DrawSetTextFont( m_hTextFont );
 			vgui::surface()->DrawSetTextColor( GetFgColor() );
 			vgui::surface()->DrawSetTextPos( x, y + textY );
-			vgui::surface()->DrawPrintText( pButton->text, wcslen( pButton->text ) );
+			vgui::surface()->DrawPrintText( pButton->text, (int)wcslen( pButton->text ) );
 			
 			x += iTextWidth + m_nButtonGap;
 		}

@@ -3038,7 +3038,7 @@ int CBugUIPanel::GetArea()
 	if ( host_state.worldmodel )
 	{		
 		CL_SetupMapName( modelloader->GetName( host_state.worldmodel ), mapname, sizeof( mapname ) );
-		iNewTitleLength = (80 - (strlen( mapname )+2)); 		
+		iNewTitleLength = (80 - ((int)strlen( mapname )+2)); 		
 	}
 	m_pTitle->SetMaximumCharCount( iNewTitleLength );
 

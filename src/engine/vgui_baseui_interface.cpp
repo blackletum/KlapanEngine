@@ -2101,7 +2101,7 @@ static void VGui_RecursiveFindPanels( CUtlVector< vgui::VPANEL  >& panelList, vg
 	if ( !panel )
 		return;
 
-	if ( !Q_strncmp( panel->GetName(), panelname, strlen( panelname ) ) )
+	if ( !Q_strncmp( panel->GetName(), panelname, (int)strlen( panelname ) ) )
 	{
 		panelList.AddToTail( panel->GetVPanel() );
 	}

@@ -169,7 +169,7 @@ const char *CHistoryItem::GetExtra() const
 void CHistoryItem::SetText( const char *text, const char *extra )
 {
 	delete[] m_text;
-	int len = strlen( text ) + 1;
+	int len = (int)strlen( text ) + 1;
 
 	m_text = new char[ len ];
 	Q_memset( m_text, 0x0, len );
@@ -179,7 +179,7 @@ void CHistoryItem::SetText( const char *text, const char *extra )
 	{
 		m_bHasExtra = true;
 		delete[] m_extraText;
-		int elen = strlen( extra ) + 1;
+		int elen = (int)strlen( extra ) + 1;
 		m_extraText = new char[ elen ];
 		Q_memset( m_extraText, 0x0, elen);
 		Q_strncpy( m_extraText, extra, elen );
@@ -692,9 +692,9 @@ void CConsolePanel::OnAutoComplete(eCompletionType completionType)
 		unsigned int i = 0;
 			
 		// make sure that we aren't doing a sub-string match, we won't be able to tab-complete in that case.
-		if( !Q_strncasecmp(m_szPartialText, completedText, strlen(m_szPartialText)) && !Q_strncasecmp(m_szPartialText, lastMatchText, strlen(m_szPartialText)) )
+		if( !Q_strncasecmp(m_szPartialText, completedText, (int)strlen(m_szPartialText)) && !Q_strncasecmp(m_szPartialText, lastMatchText, (int)strlen(m_szPartialText)) )
 		{
-			for( ; i < strlen(completedText); i++ )
+			for( ; i < (int)strlen(completedText); i++ )
 			{
 				if( toupper( completedText[i] ) != toupper( lastMatchText[i] ) )
 				{
@@ -1084,7 +1084,7 @@ void CConsolePanel::AddToHistory( const char *commandText, const char *extraText
 	// If this code gets cleaned up then we should remove the redundant calls to strlen,
 	// the check for whether _alloca succeeded, and should use V_strncpy instead of the
 	// error prone memset/strncpy sequence.
-	char *command = static_cast<char *>( _alloca( (strlen( commandText ) + 1 ) * sizeof( char ) ));
+	char *command = static_cast<char *>( _alloca( ((int)strlen( commandText ) + 1 ) * sizeof( char ) ));
 	if ( command )
 	{
 		memset( command, 0x0, strlen( commandText ) + 1 );
@@ -1092,9 +1092,9 @@ void CConsolePanel::AddToHistory( const char *commandText, const char *extraText
 		// There is no actual bug here, just some sloppy/odd code.
 		// src\vgui2\vgui_controls\consoledialog.cpp(974): warning C6053: The prior call to 'strncpy' might not zero-terminate string 'command'
 		ANALYZE_SUPPRESS( 6053 )
-		if ( command[ strlen( command ) -1 ] == ' ' )
+		if ( command[ (int)strlen( command ) -1 ] == ' ' )
 		{
-			 command[ strlen( command ) -1 ] = '\0';
+			 command[ (int)strlen( command ) -1 ] = '\0';
 		}
 	}
 
@@ -1103,14 +1103,14 @@ void CConsolePanel::AddToHistory( const char *commandText, const char *extraText
 
 	if ( extraText )
 	{
-		extra = static_cast<char *>( malloc( (strlen( extraText ) + 1 ) * sizeof( char ) ));
+		extra = static_cast<char *>( malloc( ((int)strlen( extraText ) + 1 ) * sizeof( char ) ));
 		if ( extra )
 		{
-			memset( extra, 0x0, strlen( extraText ) + 1 );
-			strncpy( extra, extraText, strlen( extraText )); // +1 to dodge the starting quote
+			memset( extra, 0x0, (int)strlen( extraText ) + 1 );
+			strncpy( extra, extraText, (int)strlen( extraText )); // +1 to dodge the starting quote
 			
 			// Strip trailing spaces
-			int i = strlen( extra ) - 1; 
+			int i = (int)strlen( extra ) - 1; 
 			while ( i >= 0 &&  // Check I before referencing i == -1 into the extra array!
 				extra[ i ] == ' ' )
 			{
@@ -1155,9 +1155,9 @@ void CConsolePanel::AddToHistory( const char *commandText, const char *extraText
 
 void CConsolePanel::GetConsoleText( char *pchText, size_t bufSize ) const
 {
-	wchar_t *temp = new wchar_t[ bufSize ];
-	m_pHistory->GetText( 0, temp, bufSize * sizeof( wchar_t ) );
-	g_pVGuiLocalize->ConvertUnicodeToANSI( temp, pchText, bufSize );
+	wchar_t *temp = new wchar_t[ (int)bufSize ];
+	m_pHistory->GetText( 0, temp, (int)bufSize * sizeof( wchar_t ) );
+	g_pVGuiLocalize->ConvertUnicodeToANSI( temp, pchText, (int)bufSize );
 	delete[] temp;
 }
 
@@ -1208,7 +1208,7 @@ void CConsolePanel::DumpConsoleTextToFile()
 			g_pVGuiLocalize->ConvertUnicodeToANSI(buf, ansi, sizeof(ansi));
 
 			// write to disk
-			int len = strlen(ansi);
+			int len = (int)strlen(ansi);
 			for (int i = 0; i < len; i++)
 			{
 				// preceed newlines with a return

@@ -238,7 +238,7 @@ void CSheetExtended::LoadFromMaterial( IMaterial* pMaterial )
 
 	if ( pSheetData )
 	{
-		CUtlBuffer bufLoad( pSheetData, nBytes, CUtlBuffer::READ_ONLY );
+		CUtlBuffer bufLoad( pSheetData, (int)nBytes, CUtlBuffer::READ_ONLY );
 		LoadFromBuffer( bufLoad );
 	}
 }

@@ -376,7 +376,7 @@ class CDummySfx : public CSfxTable
 public:
 	virtual const char *getname( char *pBuf, size_t bufLen )
 	{
-		V_strncpy( pBuf, name, bufLen );
+		V_strncpy( pBuf, name, (int)bufLen );
 		return pBuf;
 	}
 
@@ -472,7 +472,7 @@ const char *CSfxTable::getname( char *pBuf, size_t bufLen )
 		// based on pix capture, prior version using va() causing extra copies, was too costly
 		// purposely doing it here
 		// using va() was also very risky, naive code could easily get pointer contents changed
-		g_pFileSystem->String( s_Sounds.Key( m_namePoolIndex ), pBuf, bufLen );
+		g_pFileSystem->String( s_Sounds.Key( m_namePoolIndex ), pBuf, (int)bufLen );
 		return pBuf;
 	}
 	return NULL;

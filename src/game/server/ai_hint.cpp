@@ -676,7 +676,7 @@ void CAI_HintManager::RemoveHint( CAI_Hint *pHintToRemove )
 //-----------------------------------------------------------------------------
 int CAI_HintManager::GetFlags( const char *token )
 {
-	int len = strlen( token );
+	int len = (int)strlen( token );
 	if ( len <= 0 )
 	{
 		return bits_HINT_NODE_NONE;

@@ -376,7 +376,7 @@ CON_COMMAND( envmap, "" )
 		Q_strncpy( base, "Env", sizeof( base ) );
 	}
 
-	int strLen = strlen( base ) + strlen( "cubemap_screenshots/" ) + 1;
+	int strLen = (int)strlen( base ) + (int)strlen( "cubemap_screenshots/" ) + 1;
 	char *str = ( char * )_alloca( strLen );
 	Q_snprintf( str, strLen, "cubemap_screenshots/%s", base );
 	g_pFileSystem->CreateDirHierarchy( "cubemap_screenshots", "DEFAULT_WRITE_PATH" );

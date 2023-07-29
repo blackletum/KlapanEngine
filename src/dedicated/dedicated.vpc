@@ -26,22 +26,6 @@ $Configuration
 	}
 }
 
-$Configuration "Debug"
-{
-	$Linker [$WIN32]
-	{
-		$AdditionalDependencies		"$BASE lunasvg_debug.lib"
-	}
-}
-
-$Configuration "Release"
-{
-	$Linker [$WIN32]
-	{
-		$AdditionalDependencies		"$BASE lunasvg.lib"
-	}
-}
-
 $Project "Dedicated"
 {
 	$Folder	"Source Files"

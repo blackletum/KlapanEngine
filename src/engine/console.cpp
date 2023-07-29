@@ -441,7 +441,7 @@ void Con_DebugLog( const char *fmt, ...)
 			char const *prefix = MapReslistGenerator().LogPrefix();
 			if ( prefix )
 			{
-				g_pFileSystem->Write( prefix, strlen(prefix), fh );
+				g_pFileSystem->Write( prefix, (int)strlen(prefix), fh );
 			}
 		}
 
@@ -451,13 +451,13 @@ void Con_DebugLog( const char *fmt, ...)
 			if ( needTimestamp )
 			{
 				const char *timestamp = GetTimestampString();
-				g_pFileSystem->Write( timestamp, strlen( timestamp ), fh );
+				g_pFileSystem->Write( timestamp, (int)strlen( timestamp ), fh );
 				g_pFileSystem->Write( ": ", 2, fh );
 			}
 			needTimestamp = V_stristr( data, "\n" ) != 0;   
 		}
 
-		g_pFileSystem->Write( data, strlen(data), fh );
+		g_pFileSystem->Write( data, (int)strlen(data), fh );
 		// Now that we don't close the file we need to flush it in order
 		// to make sure that the data makes it to the file system.
 		g_pFileSystem->Flush( fh );
@@ -913,7 +913,7 @@ static void safestrncat( wchar_t *text, int maxCharactersWithNullTerminator, wch
 {
 	int maxCharactersWithoutTerminator = maxCharactersWithNullTerminator - 1;
 
-	int curlen = wcslen( text );
+	int curlen = (int)wcslen( text );
 	if ( curlen >= maxCharactersWithoutTerminator )
 		return;
 
@@ -996,7 +996,7 @@ void CConPanel::AddToNotify( const Color& clr, char const *msg )
 		}
 
 		// Append it
-		safestrncat( current->text, MAX_NOTIFY_TEXT_LINE, p, wcslen( p ) );
+		safestrncat( current->text, MAX_NOTIFY_TEXT_LINE, p, (int)wcslen( p ) );
 		current->clr = clr;
 		current->liferemaining = con_notifytime.GetFloat();
 		break;

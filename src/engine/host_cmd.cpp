@@ -748,7 +748,7 @@ static bool Host_Map_Helper_FuzzyName( const CCommand &args, char *name, size_t 
 
 	if ( _Host_Map_f_CompletionFunc( argv0, args.ArgS(), commands ) > 0 )
 	{
-		Q_strncpy( name, &commands[ 0 ][ argv0.Length() ], bufsize );
+		Q_strncpy( name, &commands[ 0 ][ argv0.Length() ], (int)bufsize );
 		return true;
 	}
 	return false;
@@ -1748,7 +1748,7 @@ CON_COMMAND( memory, "Print memory stats." )
 {
 #if !defined(NO_MALLOC_OVERRIDE)
 	ConMsg( "Heap Used:\n" );
-	int nTotal = MemAlloc_GetSize( 0 );
+	int nTotal = (int)MemAlloc_GetSize( 0 );
 	if (nTotal == -1)
 	{
 		ConMsg( "Corrupted!\n" );
@@ -1762,7 +1762,7 @@ CON_COMMAND( memory, "Print memory stats." )
 #ifdef VPROF_ENABLED
 	ConMsg("\nVideo Memory Used:\n");
 	CVProfile *pProf = &g_VProfCurrentProfile;
-	int prefixLen = strlen( "TexGroup_Global_" );
+	int prefixLen = (int)strlen( "TexGroup_Global_" );
 	float total = 0.0f;
 	for ( int i=0; i < pProf->GetNumCounters(); i++ )
 	{

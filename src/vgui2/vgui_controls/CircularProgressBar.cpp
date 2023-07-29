@@ -121,7 +121,7 @@ void CircularProgressBar::SetImage(const char *imageName, progress_textures_t iP
 {
 	const char *pszDir = "vgui/";
 	int len = Q_strlen(imageName) + 1;
-	len += strlen(pszDir);
+	len += (int)strlen(pszDir);
 	
 	if ( m_pszImageName[iPos] && ( m_lenImageName[iPos] < len ) )
 	{

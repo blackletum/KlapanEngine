@@ -242,7 +242,7 @@ bool CLocalizedStringTable::AddFile( const char *szFileName, const char *pPathID
 		Q_strncat(fileName, ENGLISH_STRING, sizeof( fileName ), COPY_ALL_CHARACTERS );
 
 		// append the end of the initial string
-		offs += strlen(LANGUAGE_STRING);
+		offs += (int)strlen(LANGUAGE_STRING);
 		Q_strncat(fileName, szFileName + offs, sizeof( fileName ), COPY_ALL_CHARACTERS);
 
 		success = AddFile( fileName, pPathID, bIncludeFallbackSearchPaths );
@@ -262,7 +262,7 @@ bool CLocalizedStringTable::AddFile( const char *szFileName, const char *pPathID
 		// append the language
 		if ( bValid )
 		{
-			if ( strlen(language) != 0 && stricmp(language, ENGLISH_STRING) != 0 )
+			if ( (int)strlen(language) != 0 && stricmp(language, ENGLISH_STRING) != 0 )
 			{
 				// copy out the initial part of the string
 				offs = langptr - szFileName;
@@ -272,7 +272,7 @@ bool CLocalizedStringTable::AddFile( const char *szFileName, const char *pPathID
 				Q_strncat(fileName, language, sizeof( fileName ), COPY_ALL_CHARACTERS);
 
 				// append the end of the initial string
-				offs += strlen(LANGUAGE_STRING);
+				offs += (int)strlen(LANGUAGE_STRING);
 				Q_strncat(fileName, szFileName + offs, sizeof( fileName ), COPY_ALL_CHARACTERS );
 
 				success &= AddFile( fileName, pPathID, bIncludeFallbackSearchPaths );
@@ -654,7 +654,7 @@ bool CLocalizedStringTable::SaveToFile( const char *szFileName )
 	if (!strLength)
 		return false;
 
-	g_pFullFileSystem->Write(unicodeString, wcslen( unicodeString ) * sizeof(wchar_t), file);
+	g_pFullFileSystem->Write(unicodeString, (int)wcslen( unicodeString ) * sizeof(wchar_t), file);
 
 	// convert our spacing characters to unicode
 //	wchar_t unicodeSpace = L' '; 
@@ -680,14 +680,14 @@ bool CLocalizedStringTable::SaveToFile( const char *szFileName )
 
 		// write out
 		g_pFullFileSystem->Write(&unicodeQuote, sizeof(wchar_t), file);
-		g_pFullFileSystem->Write(unicodeString, wcslen( unicodeString ) * sizeof(wchar_t), file);
+		g_pFullFileSystem->Write(unicodeString, (int)wcslen( unicodeString ) * sizeof(wchar_t), file);
 		g_pFullFileSystem->Write(&unicodeQuote, sizeof(wchar_t), file);
 
 		g_pFullFileSystem->Write(&unicodeTab, sizeof(wchar_t), file);
 		g_pFullFileSystem->Write(&unicodeTab, sizeof(wchar_t), file);
 
 		g_pFullFileSystem->Write(&unicodeQuote, sizeof(wchar_t), file);
-		g_pFullFileSystem->Write(value, wcslen(value) * sizeof(wchar_t), file);
+		g_pFullFileSystem->Write(value, (int)wcslen(value) * sizeof(wchar_t), file);
 		g_pFullFileSystem->Write(&unicodeQuote, sizeof(wchar_t), file);
 
 		g_pFullFileSystem->Write(&unicodeCR, sizeof(wchar_t), file);
@@ -797,7 +797,7 @@ void CLocalizedStringTable::AddString(const char *pString, wchar_t *pValue, cons
 	int valueIndex = FindExistingValueIndex( pValue );
 	if ( valueIndex == INVALID_LOCALIZE_STRING_INDEX )
 	{
-		int len = wcslen( pValue ) + 1;
+		int len = (int)wcslen( pValue ) + 1;
 		valueIndex = m_Values.AddMultipleToTail( len );
 		memcpy( &m_Values[valueIndex], pValue, len * sizeof(wchar_t) );
 	}
@@ -810,7 +810,7 @@ void CLocalizedStringTable::AddString(const char *pString, wchar_t *pValue, cons
 	if ( stridx == INVALID_LOCALIZE_STRING_INDEX )
 	{
 		// didn't find, insert the string into the vector.
-		int len = strlen(pString) + 1;
+		int len = (int)strlen(pString) + 1;
 		stridx = m_Names.AddMultipleToTail( len );
 		memcpy( &m_Names[stridx], pString, len * sizeof(char) );
 
@@ -974,8 +974,8 @@ void CLocalizedStringTable::SetValueByIndex(StringIndex_t index, wchar_t *newVal
 	wchar_t *wstr = &m_Values[lstr.valueIndex];
 
 	// see if the new string will fit within the old memory
-	int newLen = wcslen(newValue);
-	int oldLen = wcslen(wstr);
+	int newLen = (int)wcslen(newValue);
+	int oldLen = (int)wcslen(wstr);
 
 	if (newLen > oldLen)
 	{

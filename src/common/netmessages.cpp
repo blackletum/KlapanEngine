@@ -1193,7 +1193,7 @@ bool SVC_UpdateStringTable::WriteToBuffer( bf_write &buffer )
 
 	m_nLength = m_DataOut.GetNumBitsWritten();
 
-	buffer.WriteUBitLong( m_nTableID, Q_log2( MAX_TABLES ) );	// TODO check bounds
+	buffer.WriteUBitLong( m_nTableID, (int)Q_log2( MAX_TABLES ) );	// TODO check bounds
 
 	if ( m_nChangedEntries == 1 )
 	{
@@ -1257,7 +1257,7 @@ bool SVC_CreateStringTable::WriteToBuffer( bf_write &buffer )
 
 	buffer.WriteString( m_szTableName );
 	buffer.WriteWord( m_nMaxEntries );
-	int encodeBits = Q_log2( m_nMaxEntries );
+	int encodeBits = (int)Q_log2( m_nMaxEntries );
 	buffer.WriteUBitLong( m_nNumEntries, encodeBits+1 );
 	buffer.WriteVarInt32( m_nLength ); // length in bits
 
@@ -1291,7 +1291,7 @@ bool SVC_CreateStringTable::ReadFromBuffer( bf_read &buffer )
 	m_szTableName = m_szTableNameBuffer;
 	buffer.ReadString( m_szTableNameBuffer, sizeof(m_szTableNameBuffer) );
 	m_nMaxEntries = buffer.ReadWord();
-	int encodeBits = Q_log2( m_nMaxEntries );
+	int encodeBits = (int)Q_log2( m_nMaxEntries );
 	m_nNumEntries = buffer.ReadUBitLong( encodeBits+1 );
 	if ( m_NetChannel->GetProtocolVersion() > PROTOCOL_VERSION_23 )
 		m_nLength = buffer.ReadVarInt32();
@@ -1463,7 +1463,7 @@ bool SVC_ClassInfo::WriteToBuffer( bf_write &buffer )
 
 	buffer.WriteShort( m_nNumServerClasses );
 
-	int serverClassBits = Q_log2( m_nNumServerClasses ) + 1;
+	int serverClassBits = (int)Q_log2( m_nNumServerClasses ) + 1;
 
 	buffer.WriteOneBit( m_bCreateOnClient?1:0 );
 
@@ -1490,7 +1490,7 @@ bool SVC_ClassInfo::ReadFromBuffer( bf_read &buffer )
 
 	m_nNumServerClasses = buffer.ReadShort();
 
-	int nServerClassBits = Q_log2( m_nNumServerClasses ) + 1;
+	int nServerClassBits = (int)Q_log2( m_nNumServerClasses ) + 1;
 
 	m_bCreateOnClient = buffer.ReadOneBit() != 0;
 

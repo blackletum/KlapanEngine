@@ -2082,7 +2082,7 @@ METHODDEF(void) term_destination (j_compress_ptr cinfo)
     /* Write any data remaining in the buffer */
     if (datacount > 0) 
     {
-        buf->Put( dest->buffer, datacount );
+        buf->Put( dest->buffer, (int)datacount );
     }
 }
 

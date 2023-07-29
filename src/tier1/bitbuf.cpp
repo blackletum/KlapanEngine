@@ -920,10 +920,10 @@ void bf_read::ReadBits(void *pOutData, int nBits)
 
 }
 
-int bf_read::ReadBitsClamped_ptr(void *pOutData, size_t outSizeBytes, size_t nBits)
+int bf_read::ReadBitsClamped_ptr(void *pOutData, int outSizeBytes, int nBits)
 {
-	size_t outSizeBits = outSizeBytes * 8;
-	size_t readSizeBits = nBits;
+	int outSizeBits = outSizeBytes * 8;
+	int readSizeBits = nBits;
 	int skippedBits = 0;
 	if ( readSizeBits > outSizeBits )
 	{

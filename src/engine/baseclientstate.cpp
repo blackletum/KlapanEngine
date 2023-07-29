@@ -1156,7 +1156,7 @@ bool CBaseClientState::ProcessServerInfo( SVC_ServerInfo *msg )
 	m_nMaxClients		= msg->m_nMaxClients;
 
 	m_nServerClasses	= msg->m_nMaxClasses;
-	m_nServerClassBits	= Q_log2( m_nServerClasses ) + 1;
+	m_nServerClassBits	= (int)Q_log2( m_nServerClasses ) + 1;
 	
 	if ( m_nMaxClients < 1 || m_nMaxClients > ABSOLUTE_PLAYER_LIMIT )
 	{

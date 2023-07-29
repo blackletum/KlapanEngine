@@ -137,7 +137,7 @@ public:
 	virtual const char	*getname( char *pBuf, size_t bufLen )
 	{
 		const char *pName = "?VoiceSfx";
-		V_strncpy( pBuf, pName, bufLen );
+		V_strncpy( pBuf, pName, (int)bufLen );
 		return pBuf;
 	}
 };

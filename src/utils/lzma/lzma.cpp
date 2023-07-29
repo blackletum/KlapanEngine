@@ -52,16 +52,16 @@ public:
 	SRes DoRead( void *buf, size_t *size )
 	{
 		size_t inSize = *size;
-		UInt32 remain = Size - Pos;
-		if (inSize > remain)
+		UInt32 remain = (int)Size - (int)Pos;
+		if ((int)inSize > remain)
 			inSize = remain;
 
-		for (UInt32 i = 0; i < inSize; i++)
+		for (UInt32 i = 0; i < (int)inSize; i++)
 			((Byte *)buf)[i] = Data[Pos + i];
 
-		Pos += inSize;
+		Pos += (int)inSize;
 
-		*size = inSize;
+		*size = (int)inSize;
 
 		return SZ_OK;
 	}
@@ -220,16 +220,16 @@ unsigned char *LZMA_Compress( unsigned char *pInput,
 	lzma_header_t *pHeader = (lzma_header_t *)pOutputBuffer;
 	pHeader->id = LZMA_ID;
 	pHeader->actualSize = inputSize;
-	pHeader->lzmaSize = compressedSize - LZMA_ORIGINAL_HEADER_SIZE;
+	pHeader->lzmaSize = (int)compressedSize - LZMA_ORIGINAL_HEADER_SIZE;
 	memcpy( pHeader->properties, pOutputBuffer + sizeof( lzma_header_t ), LZMA_PROPS_SIZE );
 
 	// shift the compressed data into place
 	memmove( pOutputBuffer + sizeof( lzma_header_t ),
 	         pOutputBuffer + sizeof( lzma_header_t ) + LZMA_ORIGINAL_HEADER_SIZE,
-	         compressedSize - LZMA_ORIGINAL_HEADER_SIZE );
+	         (int)compressedSize - LZMA_ORIGINAL_HEADER_SIZE );
 
 	// final output size is our header plus compressed bits
-	*pOutputSize = sizeof( lzma_header_t ) + compressedSize - LZMA_ORIGINAL_HEADER_SIZE;
+	*pOutputSize = sizeof( lzma_header_t ) + (int)compressedSize - LZMA_ORIGINAL_HEADER_SIZE;
 
 	return pOutputBuffer;
 }

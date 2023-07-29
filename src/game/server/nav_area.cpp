@@ -129,8 +129,8 @@ void *CNavVectorNoEditAllocator::Alloc( size_t nSize )
 	{
 		m_memory.Init( "CNavVectorNoEditAllocator::m_memory", 1024*1024, 0, 0, 4 );
 	}
-	m_pCurrent = (int *)m_memory.Alloc( nSize );
-	m_nBytesCurrent = nSize;
+	m_pCurrent = (int *)m_memory.Alloc( (int)nSize );
+	m_nBytesCurrent = (int)nSize;
 	return m_pCurrent;
 }
 
@@ -141,10 +141,10 @@ void *CNavVectorNoEditAllocator::Realloc( void *pMem, size_t nSize )
 		Assert( 0 );
 		Error( "Nav mesh cannot be mutated after load\n" );
 	}
-	if ( nSize > (size_t)m_nBytesCurrent )
+	if ( (int)nSize > (size_t)m_nBytesCurrent )
 	{
-		m_memory.Alloc( nSize - m_nBytesCurrent );
-		m_nBytesCurrent = nSize;
+		m_memory.Alloc( (int)nSize - (int)m_nBytesCurrent );
+		m_nBytesCurrent = (int)nSize;
 	}
 	return m_pCurrent;
 }

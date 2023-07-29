@@ -148,7 +148,7 @@ CDmxAttribute::~CDmxAttribute()
 //-----------------------------------------------------------------------------
 int CDmxAttribute::AttributeDataSize( DmAttributeType_t type )
 {
-	return s_pAttributeSize[type];
+	return  (int)s_pAttributeSize[type];
 }
 
 //-----------------------------------------------------------------------------
@@ -489,7 +489,7 @@ void CDmxAttribute::SetValue( const void *pBuffer, size_t nLen )
 	AllocateDataMemory( AT_VOID );
 	CUtlBinaryBlock* pBlob = (CUtlBinaryBlock*)m_pData;
 	Construct( pBlob );
-	pBlob->Set( pBuffer, nLen );
+	pBlob->Set( pBuffer, (int)nLen );
 }
 
 // Untyped method for setting used by unpack
@@ -660,7 +660,7 @@ void CDmxAttribute::SetValueFromString( const char *pValue )
 const char *CDmxAttribute::GetValueAsString( char *pBuffer, size_t nBufLen ) const
 {
 	Assert( pBuffer );
-	CUtlBuffer buf( pBuffer, nBufLen, CUtlBuffer::TEXT_BUFFER );
+	CUtlBuffer buf( pBuffer, (int)nBufLen, CUtlBuffer::TEXT_BUFFER );
 	Serialize( buf );
 	return pBuffer;
 }

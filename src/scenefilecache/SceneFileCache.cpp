@@ -238,7 +238,7 @@ int CSceneFileCache::FindSceneInImage( const char *pSceneName )
 	// We're going to assume that all filenames have the correct extension
 //	V_SetExtension( szCleanName, ".vcd", sizeof( szCleanName ) );
 
-	CRC32_t crcFilename = CRC32_ProcessSingleBuffer( szCleanName, strlen( szCleanName ) );
+	CRC32_t crcFilename = CRC32_ProcessSingleBuffer( szCleanName, (int)strlen( szCleanName ) );
 
 	// use binary search, entries are sorted by ascending crc
 	int nLowerIdx = 1;
@@ -302,7 +302,7 @@ bool CSceneFileCache::GetSceneDataFromImage( const char *pFileName, int iScene, 
 		int originalSize = CLZMA::GetActualSize( pData );
 		if ( pSceneData )
 		{
-			int nMaxLen = *pSceneLength;
+			int nMaxLen = (int)*pSceneLength;
 			if ( originalSize <= nMaxLen )
 			{
 				CLZMA::Uncompress( pData, pSceneData );

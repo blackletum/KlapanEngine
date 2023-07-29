@@ -1224,8 +1224,8 @@ void Mod_LoadWorldlights( CMapLoadHelper &lh, bool bIsHDR )
 	if ( r_lightcache_zbuffercache.GetInt() )
 	{
 		size_t zbufSize = lh.GetMap()->numworldlights * sizeof( lightzbuffer_t );
-		lh.GetMap()->shadowzbuffers = ( lightzbuffer_t *) Hunk_AllocName( zbufSize, va( "%s [%s]", lh.GetLoadName(), "shadowzbuffers" ) );
-		memset( lh.GetMap()->shadowzbuffers, 0, zbufSize );		// mark empty
+		lh.GetMap()->shadowzbuffers = ( lightzbuffer_t *) Hunk_AllocName( (int)zbufSize, va( "%s [%s]", lh.GetLoadName(), "shadowzbuffers" ) );
+		memset( lh.GetMap()->shadowzbuffers, 0, (int)zbufSize );		// mark empty
 	}
 #endif
 

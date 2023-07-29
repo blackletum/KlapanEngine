@@ -1782,7 +1782,7 @@ void CServerGameDLL::GetSaveComment( char *text, int maxlength, float flMinutes,
 	// Try to find a matching title comment for this mapname
 	for ( i = 0; i < ARRAYSIZE(gTitleComments) && !pName; i++ )
 	{
-		if ( !Q_strnicmp( mapname, gTitleComments[i].pBSPName, strlen(gTitleComments[i].pBSPName) ) )
+		if ( !Q_strnicmp( mapname, gTitleComments[i].pBSPName, (int)strlen(gTitleComments[i].pBSPName) ) )
 		{
 			// found one
 			int j;
@@ -2187,7 +2187,7 @@ void UpdateChapterRestrictions( const char *mapname )
 	chapterTitle[0] = 0;
 	for ( int i = 0; i < ARRAYSIZE(gTitleComments); i++ )
 	{
-		if ( !Q_strnicmp( mapname, gTitleComments[i].pBSPName, strlen(gTitleComments[i].pBSPName) ) )
+		if ( !Q_strnicmp( mapname, gTitleComments[i].pBSPName, (int)strlen(gTitleComments[i].pBSPName) ) )
 		{
 			// found
 			Q_strncpy( chapterTitle, gTitleComments[i].pTitleName, sizeof( chapterTitle ) );

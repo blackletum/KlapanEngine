@@ -218,7 +218,7 @@ void CContentControlDialog::WriteToken( const char *str )
 	if ( ERROR_SUCCESS == VCRHook_RegOpenKeyEx(HKEY_CURRENT_USER, "Software\\Valve\\Half-Life\\Settings", 0, KEY_WRITE, &key))
 	{
 		DWORD type = REG_SZ;
-		DWORD bufSize = strlen( str ) + 1;
+		DWORD bufSize = (int)strlen( str ) + 1;
 
 		VCRHook_RegSetValueEx(key, "User Token 2", 0, type, (const unsigned char *)str, bufSize );
 
@@ -243,7 +243,7 @@ void CContentControlDialog::HashPassword(const char *newPW, char *hashBuffer, in
 	MD5Context_t ctx;
 
 	MD5Init( &ctx );
-	MD5Update( &ctx, (unsigned char const *)newPW, strlen( newPW ) );
+	MD5Update( &ctx, (unsigned char const *)newPW, (int)strlen( newPW ) );
 	MD5Final( md5_hash, &ctx );
 
 	char hex[ 128 ];

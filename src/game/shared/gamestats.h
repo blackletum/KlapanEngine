@@ -299,7 +299,7 @@ inline bool CBaseGameStats::AppendLump( int nMaxLumpCount, CUtlBuffer &SaveBuffe
 	SaveBuffer.PutUnsignedShort( iLumpCount );
 
 	size_t nTotalSize = iLumpCount * nSize;
-	SaveBuffer.Put( pData, nTotalSize );
+	SaveBuffer.Put( pData, (int)nTotalSize );
 
 	return true;
 }
@@ -348,7 +348,7 @@ inline bool CBaseGameStats::GetLumpHeader( int nMaxLumpCount, CUtlBuffer &LoadBu
 //-----------------------------------------------------------------------------
 inline void CBaseGameStats::LoadLump( CUtlBuffer &LoadBuffer, unsigned short iLumpCount, size_t nSize, void *pData )
 {
-	LoadBuffer.Get( pData, iLumpCount * nSize );
+	LoadBuffer.Get( pData, iLumpCount * (int)nSize );
 }
 
 #endif // GAME_DLL

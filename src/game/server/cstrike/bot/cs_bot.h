@@ -2047,7 +2047,7 @@ public:
 			// but keep the same route for a period in case of repaths
 			int timeMod = (int)( gpGlobals->curtime / 10.0f ) + 1;
 			
-			int uniqueID = ((size_t)area) >> 7; // areas are 128-byte aligned, so shift address over
+			int uniqueID = ((int)area) >> 7; // areas are 128-byte aligned, so shift address over
 			// We just need a unique number approximately between 1 and 300, so take the mod 293 because it's prime
 			unsigned int nRandomCost = ( unsigned int )( m_bot->entindex() * uniqueID * timeMod ) % 293;
 			cost += 1.0f + (float)nRandomCost;

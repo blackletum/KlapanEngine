@@ -190,7 +190,7 @@ char *GetBspFilename( const char *navFilename )
 
 	Q_snprintf( bspFilename, sizeof( bspFilename ), FORMAT_BSPFILE, STRING( gpGlobals->mapname ) );
 
-	int len = strlen( bspFilename );
+	int len = (int)strlen( bspFilename );
 	if (len < 3)
 		return NULL;
 

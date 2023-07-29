@@ -54,7 +54,7 @@ int CBaseAutoCompleteFileList::AutoCompletionFunc( char const *partial, char com
 		// Insert into lookup
 		if ( substring[0] )
 		{
-			if ( !Q_strncasecmp( findfn, substring, strlen( substring ) ) )
+			if ( !Q_strncasecmp( findfn, substring, (int)strlen( substring ) ) )
 			{
 				add = true;
 			}

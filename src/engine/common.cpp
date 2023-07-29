@@ -473,7 +473,7 @@ void COM_WriteFile (const char *filename, void *data, int len)
 {
 	FileHandle_t  handle;
 	
-	int nameLen = strlen( filename ) + 2;
+	int nameLen = (int)strlen( filename ) + 2;
 	char *pName = ( char * )_alloca( nameLen );
 
 	Q_snprintf( pName, nameLen, "%s", filename);
@@ -1093,7 +1093,7 @@ void COM_LogString( char const *pchFile, char const *pchString )
 	fp = g_pFileSystem->Open( pfilename, "a+t");
 	if (fp)
 	{
-		g_pFileSystem->Write( pchString, strlen( pchString), fp );
+		g_pFileSystem->Write( pchString, (int)strlen( pchString), fp );
 		g_pFileSystem->Close(fp);
 	}
 }
@@ -1230,7 +1230,7 @@ bool COM_IsValidLogFilename( const char *pszFilename )
 unsigned int COM_GetIdealDestinationCompressionBufferSize_Snappy( unsigned int uncompressedSize )
 {
 	// 4 for the ID, plus whatever Snappy says it would need.
-	return 4 + snappy::MaxCompressedLength( uncompressedSize );
+	return 4 + (int)snappy::MaxCompressedLength( uncompressedSize );
 }
 
 //-----------------------------------------------------------------------------
@@ -1253,13 +1253,13 @@ void *COM_CompressBuffer_Snappy( const void *source, unsigned int sourceLen, uns
 	Assert( compressed_length <= nMaxCompressedSize );
 
 	// Check if this result is OK
-	if ( maxCompressedLen != 0 && compressed_length > maxCompressedLen )
+	if ( maxCompressedLen != 0 && (int)compressed_length > maxCompressedLen )
 	{
 		free( pCompressed );
 		return NULL;
 	}
 
-	*compressedLen = compressed_length;
+	*compressedLen = (int)compressed_length;
 	return pCompressed;
 }
 
@@ -1294,7 +1294,7 @@ bool COM_BufferToBufferCompress_Snappy( void *dest, unsigned int *destLen, const
 	snappy::RawCompress( (const char *)source, sourceLen, (char *)dest + sizeof(uint32), &compressed_length );
 	compressed_length += 4;
 	Assert( compressed_length <= nMaxCompressedSize );
-	*destLen = compressed_length;
+	*destLen = (int)compressed_length;
 	return true;
 }
 

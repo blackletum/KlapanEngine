@@ -212,11 +212,11 @@ void LocalScene_Printf( const char *pFormat, ... )
 bool CopySceneFileIntoMemory( char const *pFilename, void **pBuffer, int *pSize )
 {
 	size_t bufSize = scenefilecache->GetSceneBufferSize( pFilename );
-	if ( bufSize > 0 )
+	if ( (int)bufSize > 0 )
 	{
-		*pBuffer = new byte[bufSize];
-		*pSize = bufSize;
-		return scenefilecache->GetSceneData( pFilename, (byte *)(*pBuffer), bufSize );
+		*pBuffer = new byte[(int)bufSize];
+		*pSize = (int)bufSize;
+		return scenefilecache->GetSceneData( pFilename, (byte *)(*pBuffer), (int)bufSize );
 	}
 
 	*pBuffer = 0;
@@ -1666,7 +1666,7 @@ bool CSceneEntity::GetSoundNameForPlayer( CChoreoEvent *event, CBasePlayer *play
 	}
 
 	// Copy the sound name
-	CopySoundNameWithModifierToken( buf, event->GetParameters(), buflen, pchToken );
+	CopySoundNameWithModifierToken( buf, event->GetParameters(), (int)buflen, pchToken );
 
 	bool usingEnglish = true;
 	if ( !IsGameConsole() )
@@ -1696,7 +1696,7 @@ bool CSceneEntity::GetSoundNameForPlayer( CChoreoEvent *event, CBasePlayer *play
 		// Master event sounds always play too (master will be the combined .wav)
 		if ( validtoken )
 		{
-			Q_strncpy( buf, tok, buflen );
+			Q_strncpy( buf, tok, (int)buflen );
 		}
 		return true;
 	}

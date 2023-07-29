@@ -553,7 +553,7 @@ static bool staticSplitRegistryKey(const char *key, char *key0, int key0Len, cha
 		return false;
 	}
 	
-	int len=strlen(key);
+	int len=(int)strlen(key);
 	if(len<=0)
 	{
 		return false;
@@ -611,7 +611,7 @@ bool CSystem::SetRegistryString(const char *key, const char *value)
 		return false;
 	}
 
-	if (VCRHook_RegSetValueEx(hKey, key1, NULL, REG_SZ, (uchar*)value, strlen(value) + 1) == ERROR_SUCCESS)
+	if (VCRHook_RegSetValueEx(hKey, key1, NULL, REG_SZ, (uchar*)value, (int)strlen(value) + 1) == ERROR_SUCCESS)
 	{
 		VCRHook_RegCloseKey(hKey);
 		return true;

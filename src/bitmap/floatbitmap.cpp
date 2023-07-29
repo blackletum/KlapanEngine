@@ -207,39 +207,39 @@ void FloatBitMap_t::LoadFromBuffer( const void *pBuffer, size_t nBufSize, ImageF
 	switch( fmt )
 	{
 	case IMAGE_FORMAT_ABGR8888:
-		LoadFromBufferRGBA( ( const ABGR8888_t* )pBuffer, nBufSize / sizeof(ABGR8888_t), GetFloatGammaTable( flGamma ) );
+		LoadFromBufferRGBA( ( const ABGR8888_t* )pBuffer, (int)nBufSize / sizeof(ABGR8888_t), GetFloatGammaTable( flGamma ) );
 		break;
 
 	case IMAGE_FORMAT_RGBA8888:
-		LoadFromBufferRGBA( ( const RGBA8888_t* )pBuffer, nBufSize / sizeof(RGBA8888_t), GetFloatGammaTable( flGamma ) );
+		LoadFromBufferRGBA( ( const RGBA8888_t* )pBuffer, (int)nBufSize / sizeof(RGBA8888_t), GetFloatGammaTable( flGamma ) );
 		break;
 
 	case IMAGE_FORMAT_BGRA8888:
-		LoadFromBufferRGBA( ( const BGRA8888_t* )pBuffer, nBufSize / sizeof(BGRA8888_t), GetFloatGammaTable( flGamma ) );
+		LoadFromBufferRGBA( ( const BGRA8888_t* )pBuffer, (int)nBufSize / sizeof(BGRA8888_t), GetFloatGammaTable( flGamma ) );
 		break;
 
 	case IMAGE_FORMAT_RGB888:
-		LoadFromBufferRGB( ( const RGB888_t* )pBuffer, nBufSize / sizeof(RGB888_t), GetFloatGammaTable( flGamma ) );
+		LoadFromBufferRGB( ( const RGB888_t* )pBuffer, (int)nBufSize / sizeof(RGB888_t), GetFloatGammaTable( flGamma ) );
 		break;
 
 	case IMAGE_FORMAT_BGR888:
-		LoadFromBufferRGB( ( const BGR888_t* )pBuffer, nBufSize / sizeof(BGR888_t), GetFloatGammaTable( flGamma ) );
+		LoadFromBufferRGB( ( const BGR888_t* )pBuffer, (int)nBufSize / sizeof(BGR888_t), GetFloatGammaTable( flGamma ) );
 		break;
 
 	case IMAGE_FORMAT_BGRX8888:
-		LoadFromBufferRGB( ( BGRX8888_t* )pBuffer, nBufSize / sizeof(BGRX8888_t), GetFloatGammaTable( flGamma ) );
+		LoadFromBufferRGB( ( BGRX8888_t* )pBuffer, (int)nBufSize / sizeof(BGRX8888_t), GetFloatGammaTable( flGamma ) );
 		break;
 
 	case IMAGE_FORMAT_UV88:
-		LoadFromBufferUV( ( const UV88_t* )pBuffer, nBufSize / sizeof(UV88_t) );
+		LoadFromBufferUV( ( const UV88_t* )pBuffer, (int)nBufSize / sizeof(UV88_t) );
 		break;
 
 	case IMAGE_FORMAT_UVWQ8888:
-		LoadFromBufferUVWQ( ( const UVWQ8888_t* )pBuffer, nBufSize / sizeof(UVWQ8888_t) );
+		LoadFromBufferUVWQ( ( const UVWQ8888_t* )pBuffer, (int)nBufSize / sizeof(UVWQ8888_t) );
 		break;
 
 	case IMAGE_FORMAT_UVLX8888:
-		LoadFromBufferUVLX( ( const UVLX8888_t* )pBuffer, nBufSize / sizeof(UVLX8888_t) );
+		LoadFromBufferUVLX( ( const UVLX8888_t* )pBuffer, (int)nBufSize / sizeof(UVLX8888_t) );
 		break;
 
 	default:
@@ -301,39 +301,39 @@ void FloatBitMap_t::WriteToBuffer( void *pBuffer, size_t nBufSize, ImageFormat f
 	switch( fmt )
 	{
 	case IMAGE_FORMAT_ABGR8888:
-		WriteToBufferRGBA( ( ABGR8888_t* )pBuffer, nBufSize / sizeof(ABGR8888_t), GetShortGammaTable( flGamma ) );
+		WriteToBufferRGBA( ( ABGR8888_t* )pBuffer, (int)nBufSize / sizeof(ABGR8888_t), GetShortGammaTable( flGamma ) );
 		break;
 
 	case IMAGE_FORMAT_RGBA8888:
-		WriteToBufferRGBA( ( RGBA8888_t* )pBuffer, nBufSize / sizeof(RGBA8888_t), GetShortGammaTable( flGamma ) );
+		WriteToBufferRGBA( ( RGBA8888_t* )pBuffer, (int)nBufSize / sizeof(RGBA8888_t), GetShortGammaTable( flGamma ) );
 		break;
 
 	case IMAGE_FORMAT_BGRA8888:
-		WriteToBufferRGBA( ( BGRA8888_t* )pBuffer, nBufSize / sizeof(BGRA8888_t), GetShortGammaTable( flGamma ) );
+		WriteToBufferRGBA( ( BGRA8888_t* )pBuffer, (int)nBufSize / sizeof(BGRA8888_t), GetShortGammaTable( flGamma ) );
 		break;
 
 	case IMAGE_FORMAT_RGB888:
-		WriteToBufferRGB( ( RGB888_t* )pBuffer, nBufSize / sizeof(RGB888_t), GetShortGammaTable( flGamma ) );
+		WriteToBufferRGB( ( RGB888_t* )pBuffer, (int)nBufSize / sizeof(RGB888_t), GetShortGammaTable( flGamma ) );
 		break;
 
 	case IMAGE_FORMAT_BGR888:
-		WriteToBufferRGB( ( BGR888_t* )pBuffer, nBufSize / sizeof(BGR888_t), GetShortGammaTable( flGamma ) );
+		WriteToBufferRGB( ( BGR888_t* )pBuffer, (int)nBufSize / sizeof(BGR888_t), GetShortGammaTable( flGamma ) );
 		break;
 
 	case IMAGE_FORMAT_BGRX8888:
-		WriteToBufferRGB( ( BGRX8888_t* )pBuffer, nBufSize / sizeof(BGRX8888_t), GetShortGammaTable( flGamma ) );
+		WriteToBufferRGB( ( BGRX8888_t* )pBuffer, (int)nBufSize / sizeof(BGRX8888_t), GetShortGammaTable( flGamma ) );
 		break;
 
 	case IMAGE_FORMAT_UV88:
-		WriteToBufferUV( ( UV88_t* )pBuffer, nBufSize / sizeof(UV88_t) );
+		WriteToBufferUV( ( UV88_t* )pBuffer, (int)nBufSize / sizeof(UV88_t) );
 		break;
 
 	case IMAGE_FORMAT_UVWQ8888:
-		WriteToBufferUVWQ( ( UVWQ8888_t* )pBuffer, nBufSize / sizeof(UVWQ8888_t) );
+		WriteToBufferUVWQ( ( UVWQ8888_t* )pBuffer, (int)nBufSize / sizeof(UVWQ8888_t) );
 		break;
 
 	case IMAGE_FORMAT_UVLX8888:
-		WriteToBufferUVLX( ( UVLX8888_t* )pBuffer, nBufSize / sizeof(UVLX8888_t) );
+		WriteToBufferUVLX( ( UVLX8888_t* )pBuffer, (int)nBufSize / sizeof(UVLX8888_t) );
 		break;
 
 	default:

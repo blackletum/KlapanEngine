@@ -1206,7 +1206,7 @@ bool CSaveGameBrowserDialog::ParseSaveData( char const *pszFileName, char const 
 
 	// Elapsed time is the last 6 characters in comment. (mmm:ss)
 	int i;
-	i = strlen( szComment );
+	i = (int)strlen( szComment );
 	Q_strncpy( szElapsedTime, "??", sizeof( szElapsedTime ) );
 	if (i >= 6)
 	{
@@ -1335,7 +1335,7 @@ void CSaveGameBrowserDialog::ScanSavedGames( bool bIgnoreAutosave )
 	const char *pFileName = g_pFullFileSystem->FindFirst( szDirectory, &handle );
 	while (pFileName)
 	{
-		if ( !Q_strnicmp(pFileName, "HLSave", strlen( "HLSave" ) ) )
+		if ( !Q_strnicmp(pFileName, "HLSave", (int)strlen( "HLSave" ) ) )
 		{
 			pFileName = g_pFullFileSystem->FindNext( handle );
 			continue;

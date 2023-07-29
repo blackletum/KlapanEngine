@@ -89,7 +89,7 @@ void CDebugHistory::AddDebugHistoryLine( int iCategory, const char *szLine )
 		return;
 
 	const char *pszRemaining = szLine;
-	int iCharsToWrite = strlen( pszRemaining ) + 1;	// Add 1 so that we copy the null terminator
+	int iCharsToWrite = (int)strlen( pszRemaining ) + 1;	// Add 1 so that we copy the null terminator
 
 	// Clip the line if it's too long. Wasteful doing it this way, but keeps code below nice & simple.
 	char szTmpBuffer[MAX_DEBUG_HISTORY_LINE_LENGTH];

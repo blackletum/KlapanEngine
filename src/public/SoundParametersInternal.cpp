@@ -226,7 +226,7 @@ int TextToChannel( const char *name )
 		return CHAN_AUTO;
 	}
 
-	if ( Q_strncasecmp( name, "chan_", strlen( "chan_" ) ) )
+	if ( Q_strncasecmp( name, "chan_", (int)strlen( "chan_" ) ) )
 	{
 		return atoi( name );
 	}
@@ -579,7 +579,7 @@ void CSoundParametersInternal::PitchFromString( const char *sz )
 
 void CSoundParametersInternal::SoundLevelFromString( const char *sz )
 {
-	if ( !Q_strncasecmp( sz, "SNDLVL_", strlen( "SNDLVL_" ) ) )
+	if ( !Q_strncasecmp( sz, "SNDLVL_", (int)strlen( "SNDLVL_" ) ) )
 	{
 		soundlevel.start = TextToSoundLevel( sz );
 		soundlevel.range = 0;

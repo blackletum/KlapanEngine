@@ -254,7 +254,7 @@ public:
 	bool			Get( void* pMem, int size );
 	void			GetLine( char* pLine, int nMaxChars );
 
-	void GetStringManualCharCount( char *pString, size_t maxLenInChars )
+	void GetStringManualCharCount( char *pString, int maxLenInChars )
 	{
 		GetString( pString, maxLenInChars );
 	}

@@ -46,7 +46,7 @@ using namespace vgui;
 char *strrchrcount(char *string, int character, int count )
 {
 	int j = count;
-	int numChars = strlen( string );
+	int numChars = (int)strlen( string );
 	for( int i = numChars; i > 0; i-- )
 	{
 		if( string[i-1] == character )

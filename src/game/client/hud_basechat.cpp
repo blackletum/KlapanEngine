@@ -106,7 +106,7 @@ wchar_t* ConvertCRtoNL( wchar_t *str )
 
 void StripEndNewlineFromString( char *str )
 {
-	int s = strlen( str ) - 1;
+	int s = (int)strlen( str ) - 1;
 	if ( s >= 0 )
 	{
 		if ( str[s] == '\n' || str[s] == '\r' )
@@ -116,7 +116,7 @@ void StripEndNewlineFromString( char *str )
 
 void StripEndNewlineFromString( wchar_t *str )
 {
-	int s = wcslen( str ) - 1;
+	int s = (int)wcslen( str ) - 1;
 	if ( s >= 0 )
 	{
 		if ( str[s] == L'\n' || str[s] == L'\r' )
@@ -966,7 +966,7 @@ void CBaseHudChat::MsgFunc_TextMsg( bf_read &msg )
 	case HUD_PRINTNOTIFY:
 		g_pVGuiLocalize->ConstructString( outputBuf, sizeof(outputBuf), szBuf[0], 4, szBuf[1], szBuf[2], szBuf[3], szBuf[4] );
 		g_pVGuiLocalize->ConvertUnicodeToANSI( outputBuf, szString, sizeof(szString) );
-		len = strlen( szString );
+		len = (int)strlen( szString );
 		if ( len && szString[len-1] != '\n' && szString[len-1] != '\r' )
 		{
 			Q_strncat( szString, "\n", sizeof(szString), 1 );
@@ -977,7 +977,7 @@ void CBaseHudChat::MsgFunc_TextMsg( bf_read &msg )
 	case HUD_PRINTTALK:
 		g_pVGuiLocalize->ConstructString( outputBuf, sizeof(outputBuf), szBuf[0], 4, szBuf[1], szBuf[2], szBuf[3], szBuf[4] );
 		g_pVGuiLocalize->ConvertUnicodeToANSI( outputBuf, szString, sizeof(szString) );
-		len = strlen( szString );
+		len = (int)strlen( szString );
 		if ( len && szString[len-1] != '\n' && szString[len-1] != '\r' )
 		{
 			Q_strncat( szString, "\n", sizeof(szString), 1 );
@@ -989,7 +989,7 @@ void CBaseHudChat::MsgFunc_TextMsg( bf_read &msg )
 	case HUD_PRINTCONSOLE:
 		g_pVGuiLocalize->ConstructString( outputBuf, sizeof(outputBuf), szBuf[0], 4, szBuf[1], szBuf[2], szBuf[3], szBuf[4] );
 		g_pVGuiLocalize->ConvertUnicodeToANSI( outputBuf, szString, sizeof(szString) );
-		len = strlen( szString );
+		len = (int)strlen( szString );
 		if ( len && szString[len-1] != '\n' && szString[len-1] != '\r' )
 		{
 			Q_strncat( szString, "\n", sizeof(szString), 1 );
@@ -1046,7 +1046,7 @@ void CBaseHudChat::MsgFunc_VoiceSubtitle( bf_read &msg )
 
 	int len;
 	g_pVGuiLocalize->ConvertUnicodeToANSI( szBuf, szString, sizeof(szString) );
-	len = strlen( szString );
+	len = (int)strlen( szString );
 	if ( len && szString[len-1] != '\n' && szString[len-1] != '\r' )
 	{
 		Q_strncat( szString, "\n", sizeof(szString), 1 );
@@ -1450,7 +1450,7 @@ void CBaseHudChatLine::InsertAndColorizeText( wchar_t *buf, int clientIndex )
 		return;
 
 	wchar_t *txt = m_text;
-	int lineLen = wcslen( m_text );
+	int lineLen = (int)wcslen( m_text );
 	Color colCustom;
 	if ( m_text[0] == COLOR_PLAYERNAME || m_text[0] == COLOR_LOCATION || m_text[0] == COLOR_NORMAL || m_text[0] == COLOR_ACHIEVEMENT || m_text[0] == COLOR_PENALTY || m_text[0] == COLOR_AWARD || m_text[0] == COLOR_HEXCODE || m_text[0] == COLOR_HEXCODE_ALPHA )
 	{
@@ -1548,7 +1548,7 @@ void CBaseHudChatLine::InsertAndColorizeText( wchar_t *buf, int clientIndex )
 		m_textRanges.AddToTail( range );
 
 		range.start = range.end;
-		range.end = wcslen( m_text );
+		range.end = (int)wcslen( m_text );
 		range.color = pChat->GetTextColorForClient( COLOR_NORMAL, clientIndex );
 		m_textRanges.AddToTail( range );
 	}
@@ -1557,7 +1557,7 @@ void CBaseHudChatLine::InsertAndColorizeText( wchar_t *buf, int clientIndex )
 	{
 		TextRange range;
 		range.start = 0;
-		range.end = wcslen( m_text );
+		range.end = (int)wcslen( m_text );
 		range.color = pChat->GetTextColorForClient( COLOR_NORMAL, clientIndex );
 		m_textRanges.AddToTail( range );
 	}
@@ -1839,7 +1839,7 @@ void CBaseHudChat::ChatPrintf( int iPlayerIndex, int iFilter, const char *fmt, .
 		engine->GetPlayerInfo( iPlayerIndex, &sPlayerInfo );
 	}	
 
-	int bufSize = (strlen( pmsg ) + 1 ) * sizeof(wchar_t);
+	int bufSize = ((int)strlen( pmsg ) + 1 ) * sizeof(wchar_t);
 	wchar_t *wbuf = static_cast<wchar_t *>( _alloca( bufSize ) );
 	if ( wbuf )
 	{
@@ -1862,7 +1862,7 @@ void CBaseHudChat::ChatPrintf( int iPlayerIndex, int iFilter, const char *fmt, .
 			if ( nameInString )
 			{
 				iNameStart = (nameInString - wbuf);
-				iNameLength = wcslen( wideName );
+				iNameLength = (int)wcslen( wideName );
 			}
 		}
 

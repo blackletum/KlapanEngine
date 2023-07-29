@@ -213,11 +213,11 @@ void CKeyBindingHelpDialog::AnsiText( char const *token, char *out, size_t bufle
 	wchar_t *str = g_pVGuiLocalize->Find( token );
 	if ( !str )
 	{
-		Q_strncpy( out, token, buflen );
+		Q_strncpy( out, token, (int)buflen );
 	}
 	else
 	{
-		g_pVGuiLocalize->ConvertUnicodeToANSI( str, out, buflen );
+		g_pVGuiLocalize->ConvertUnicodeToANSI( str, out, (int)buflen );
 	}
 }
 

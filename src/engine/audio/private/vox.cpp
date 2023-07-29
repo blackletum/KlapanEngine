@@ -2268,7 +2268,7 @@ void VOX_ParseLineCommands( char *pSentenceData, int sentenceIndex )
 //-----------------------------------------------------------------------------
 int VOX_GroupAdd( const char *pSentenceName )
 {
-	int len = strlen( pSentenceName ) - 1;
+	int len = (int)strlen( pSentenceName ) - 1;
 
 	// group members end in a number
 	if ( len <= 0 || !V_isdigit(pSentenceName[len]) )

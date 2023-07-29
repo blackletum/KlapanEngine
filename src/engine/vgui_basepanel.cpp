@@ -25,7 +25,7 @@ ConVar vgui_nav_lock_default_button( "vgui_nav_lock_default_button", "0", FCVAR_
 //-----------------------------------------------------------------------------
 int DrawTextLen( vgui::HFont font, const wchar_t *text )
 {
-	int len = wcslen( text );
+	int len = (int)wcslen( text );
 
 	int x = 0;
 
@@ -63,7 +63,7 @@ int DrawTextLen( vgui::HFont font, const wchar_t *text )
 
 int DrawColoredText( vgui::HFont font, int x, int y, int r, int g, int b, int a, const wchar_t *text )
 {
-	int len = wcslen( text );
+	int len = (int)wcslen( text );
 	
 	if ( len <= 0 )
 		return x;

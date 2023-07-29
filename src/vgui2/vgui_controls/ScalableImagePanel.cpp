@@ -70,7 +70,7 @@ void ScalableImagePanel::SetImage(const char *imageName)
 
 		const char *pszDir = "vgui/";
 		int len = Q_strlen(imageName) + 1;
-		len += strlen(pszDir);
+		len += (int)strlen(pszDir);
 		Q_snprintf( szImage, len, "%s%s", pszDir, imageName );
 
 		if ( m_pszImageName && V_stricmp( szImage, m_pszImageName ) == 0 )

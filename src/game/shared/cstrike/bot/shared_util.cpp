@@ -49,8 +49,8 @@ char * BufPrintf(char *buf, int& len, const char *fmt, ...)
 	buf[ len - 1 ] = 0;
 	va_end(argptr);
 
-	len -= strlen(buf);
-	return buf + strlen(buf);
+	len -= (int)strlen(buf);
+	return buf + (int)strlen(buf);
 }
 
 //--------------------------------------------------------------------------------------------------------------
@@ -70,8 +70,8 @@ wchar_t * BufWPrintf(wchar_t *buf, int& len, const wchar_t *fmt, ...)
 	buf[ len - 1 ] = 0;
 	va_end(argptr);
 
-	len -= wcslen(buf);
-	return buf + wcslen(buf);
+	len -= (int)wcslen(buf);
+	return buf + (int)wcslen(buf);
 }
 
 //--------------------------------------------------------------------------------------------------------------

@@ -53,16 +53,16 @@ static int __cdecl ChapterSortFunc(const void *elem1, const void *elem2)
 	chapter_t *c2 = (chapter_t *)elem2;
 
 	// compare chapter number first
-	static int chapterlen = strlen("chapter");
+	static int chapterlen = (int)strlen("chapter");
 	if (atoi(c1->filename + chapterlen) > atoi(c2->filename + chapterlen))
 		return 1;
 	else if (atoi(c1->filename + chapterlen) < atoi(c2->filename + chapterlen))
 		return -1;
 
 	// compare length second (longer string show up later in the list, eg. chapter9 before chapter9a)
-	if (strlen(c1->filename) > strlen(c2->filename))
+	if ((int)strlen(c1->filename) > (int)strlen(c2->filename))
 		return 1;
-	else if (strlen(c1->filename) < strlen(c2->filename))
+	else if ((int)strlen(c1->filename) < (int)strlen(c2->filename))
 		return -1;
 
 	// compare strings third

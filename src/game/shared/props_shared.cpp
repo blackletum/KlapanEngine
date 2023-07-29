@@ -500,7 +500,7 @@ const char *CPropData::GetRandomChunkModel( const char *pszBreakableSection, int
 	int i;
 	for ( i = 0; i < iCount; i++ )
 	{
-		if ( !Q_strncmp( STRING(m_BreakableChunks[i].iszChunkType), pszBreakableSection, strlen(pszBreakableSection) ) )
+		if ( !Q_strncmp( STRING(m_BreakableChunks[i].iszChunkType), pszBreakableSection, (int)strlen(pszBreakableSection) ) )
 			break;
 	}
 	if ( i == iCount )

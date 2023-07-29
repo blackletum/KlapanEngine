@@ -69,7 +69,7 @@ static void MsgAndLog( const char *fmt, ... )
 	// Does Log always print to the console?
 	//if ( !engine->IsDedicatedServer() )
 	//	Msg("%s", s_szTempMsgBuf );
-	Log("%s", s_szTempMsgBuf );
+	Msg("%s", s_szTempMsgBuf );
 }
 
 static void WarningAndLog( const char *fmt, ... )
@@ -80,7 +80,7 @@ static void WarningAndLog( const char *fmt, ... )
 
 	// Does Log always print to the console?
 	Warning("%s", s_szTempMsgBuf );
-	Log("%s", s_szTempMsgBuf );
+	Msg("%s", s_szTempMsgBuf );
 }
 
 

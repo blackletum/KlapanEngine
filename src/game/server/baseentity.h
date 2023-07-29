@@ -2086,7 +2086,7 @@ inline const char *CBaseEntity::GetPreTemplateName()
 	if ( !pszDelimiter )
 		return STRING( m_iName.Get() );
 	static char szStrippedName[128];
-	V_strncpy( szStrippedName, STRING( m_iName.Get() ), MIN( ARRAYSIZE(szStrippedName), pszDelimiter - STRING( m_iName.Get() ) + 1 ) );
+	//V_strncpy( szStrippedName, STRING( m_iName.Get() ), MIN( ARRAYSIZE(szStrippedName), pszDelimiter - STRING( m_iName.Get() ) + 1 ) );
 	return szStrippedName;
 }
 
@@ -2095,7 +2095,7 @@ inline void CBaseEntity::SetName( string_t newName )
 	m_iName = newName;
 }
 
-
+																								 
 inline bool CBaseEntity::NameMatches( const char *pszNameOrWildcard )
 {
 	if ( IDENT_STRINGS(m_iName, pszNameOrWildcard) )

@@ -772,7 +772,7 @@ bool CBaseServer::ProcessConnectionlessPacket(netpacket_t * packet)
 				else*/
 				{
 					msg.ReadString( cdkey, sizeof(cdkey) );
-					ConnectClient( packet->from, protocol, challengeNr, clientChallenge, authProtocol, name, password, cdkey, strlen(cdkey) );
+					ConnectClient( packet->from, protocol, challengeNr, clientChallenge, authProtocol, name, password, cdkey, (int)strlen(cdkey) );
 				}
 			}
 
@@ -1817,7 +1817,7 @@ void CBaseServer::CheckMasterServerRequestRestart()
 	if ( sv.IsDedicated() ) // under linux assume steam
 	{
 		Msg("Your server needs to be restarted in order to receive the latest update.\n");
-		Log("Your server needs to be restarted in order to receive the latest update.\n");
+		Msg("Your server needs to be restarted in order to receive the latest update.\n");
 	}
 	else
 	{

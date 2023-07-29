@@ -469,8 +469,8 @@ void COptionsSubMultiplayer::SelectLogo(const char *logoName)
 
 void StripStringOutOfString( const char *pPattern, const char *pIn, char *pOut )
 {
-	int iLengthBase = strlen( pPattern );
-	int iLengthString = strlen( pIn );
+	int iLengthBase = (int)strlen( pPattern );
+	int iLengthString = (int)strlen( pIn );
 
 	int k = 0;
 
@@ -610,7 +610,7 @@ void COptionsSubMultiplayer::RemapLogo()
 }\n\
 ", logoname );
 
-		g_pFullFileSystem->Write( data, strlen( data ), fp );
+		g_pFullFileSystem->Write( data, (int)strlen( data ), fp );
 		g_pFullFileSystem->Close( fp );
 	}
 
@@ -630,7 +630,7 @@ void COptionsSubMultiplayer::RemapModel()
 
 	char texture[ 256 ];
 	Q_snprintf ( texture, sizeof( texture ), "vgui/playermodels/%s", pModelName );
-	texture[ strlen( texture ) - 4 ] = 0;
+	texture[(int)strlen( texture ) - 4 ] = 0;
 
 	m_pModelImage->setTexture( texture );
 }
@@ -755,7 +755,7 @@ void COptionsSubMultiplayer::ColorForName( char const *pszColorName, int&r, int&
 
 	for ( int i = 0; i < count; i++ )
 	{
-		if (!Q_strnicmp(pszColorName, itemlist[ i ].name, strlen(itemlist[ i ].name)))
+		if (!Q_strnicmp(pszColorName, itemlist[ i ].name, (int)strlen(itemlist[ i ].name)))
 		{
 			r = itemlist[ i ].r;
 			g = itemlist[ i ].g;

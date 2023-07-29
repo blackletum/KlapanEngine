@@ -141,7 +141,7 @@ void CopyListPanelToClipboard( vgui::ListPanel *pListPanel )
 		if ( !pListPanel->GetColumnHeaderText( i, tempText, sizeof( tempText ) ) )
 			Error( "GetColumHeaderText( %d ) failed", i );
 		
-		textBuf.AddMultipleToTail( strlen( tempText ), tempText );
+		textBuf.AddMultipleToTail( (int)strlen( tempText ), tempText );
 	}
 	textBuf.AddToTail( '\n' );
 
@@ -161,7 +161,7 @@ void CopyListPanelToClipboard( vgui::ListPanel *pListPanel )
 			pListPanel->GetCellText( iCur, i, tempTextWC, sizeof( tempTextWC ) );
 			g_pVGuiLocalize->ConvertUnicodeToANSI( tempTextWC, tempText, sizeof( tempText ) );
 
-			textBuf.AddMultipleToTail( strlen( tempText ), tempText );
+			textBuf.AddMultipleToTail( (int)strlen( tempText ), tempText );
 		}
 		textBuf.AddToTail( '\n' );
 

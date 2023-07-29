@@ -218,7 +218,7 @@ bool CGameClient::ProcessMove(CLC_Move *msg)
 bool CGameClient::ProcessVoiceData( CLC_VoiceData *msg )
 {
 	char voiceDataBuffer[4096];
-	int bitsRead = msg->m_DataIn.ReadBitsClamped( voiceDataBuffer, msg->m_nLength );
+	int bitsRead = int(msg->m_DataIn.ReadBitsClamped( voiceDataBuffer, msg->m_nLength ));
 
 	SV_BroadcastVoiceData( this, Bits2Bytes(bitsRead), voiceDataBuffer, msg->m_xuid );
 

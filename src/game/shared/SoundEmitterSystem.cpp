@@ -1518,10 +1518,10 @@ static int GamesoundCompletion( const char *partial, char commands[ COMMAND_COMP
 	const char *cmdname = "playgamesound";
 	char *substring = NULL;
 	int substringLen = 0;
-	if ( Q_strstr( partial, cmdname ) && strlen(partial) > strlen(cmdname) + 1 )
+	if ( Q_strstr( partial, cmdname ) && (int)strlen(partial) > (int)strlen(cmdname) + 1 )
 	{
-		substring = (char *)partial + strlen( cmdname ) + 1;
-		substringLen = strlen(substring);
+		substring = (char *)partial + (int)strlen( cmdname ) + 1;
+		substringLen = (int)strlen(substring);
 	}
 	
 	for ( int i = soundemitterbase->GetSoundCount()-1; i >= 0 && current < COMMAND_COMPLETION_MAXITEMS; i-- )
@@ -1558,10 +1558,10 @@ static int GamesoundCompletion2( const char *partial, char commands[ COMMAND_COM
 	const char *cmdname = "snd_playsounds";
 	char *substring = NULL;
 	int substringLen = 0;
-	if ( Q_strstr( partial, cmdname ) && strlen(partial) > strlen(cmdname) + 1 )
+	if ( Q_strstr( partial, cmdname ) && (int)strlen(partial) > (int)strlen(cmdname) + 1 )
 	{
-		substring = (char *)partial + strlen( cmdname ) + 1;
-		substringLen = strlen(substring);
+		substring = (char *)partial + (int)strlen( cmdname ) + 1;
+		substringLen = (int)strlen(substring);
 	}
 	
 	for ( int i = soundemitterbase->GetSoundCount()-1; i >= 0 && current < COMMAND_COMPLETION_MAXITEMS; i-- )
@@ -1628,10 +1628,10 @@ static int GamesoundCompletion3( const char *partial, char commands[ COMMAND_COM
 	const char *cmdname = "snd_setsoundparam";
 	char *substring = NULL;
 	int substringLen = 0;
-	if ( Q_strstr( partial, cmdname ) && strlen(partial) > strlen(cmdname) + 1 )
+	if ( Q_strstr( partial, cmdname ) && (int)strlen(partial) > (int)strlen(cmdname) + 1 )
 	{
-		substring = (char *)partial + strlen( cmdname ) + 1;
-		substringLen = strlen(substring);
+		substring = (char *)partial + (int)strlen( cmdname ) + 1;
+		substringLen = (int)strlen(substring);
 	}
 	
 	for ( int i = soundemitterbase->GetSoundCount()-1; i >= 0 && current < COMMAND_COMPLETION_MAXITEMS; i-- )

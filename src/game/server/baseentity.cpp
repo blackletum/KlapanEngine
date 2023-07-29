@@ -730,7 +730,7 @@ struct TimedOverlay_t
 void CBaseEntity::AddTimedOverlay( const char *msg, int endTime )
 {
 	TimedOverlay_t *pNewTO = new TimedOverlay_t;
-	int len = strlen(msg);
+	int len = (int)strlen(msg);
 	pNewTO->msg = new char[len + 1];
 	Q_strncpy(pNewTO->msg,msg, len+1);
 	pNewTO->msgEndTime = gpGlobals->curtime + endTime;
@@ -3484,15 +3484,15 @@ bool CBaseEntity::ShouldSavePhysics()
 void *CBaseEntity::operator new( size_t stAllocateBlock )
 {
 	// call into engine to get memory
-	Assert( stAllocateBlock != 0 );
-	return engine->PvAllocEntPrivateData(stAllocateBlock);
+	Assert( (int)stAllocateBlock != 0 );
+	return engine->PvAllocEntPrivateData((int)stAllocateBlock);
 };
 
 void *CBaseEntity::operator new( size_t stAllocateBlock, int nBlockUse, const char *pFileName, int nLine )
 {
-	// call into engine to get memory
-	Assert( stAllocateBlock != 0 );
-	return engine->PvAllocEntPrivateData(stAllocateBlock);
+	// call into engine to get memorymaxLenInChars
+	Assert( (int)stAllocateBlock != 0 );
+	return engine->PvAllocEntPrivateData((int)stAllocateBlock);
 }
 
 void CBaseEntity::operator delete( void *pMem )

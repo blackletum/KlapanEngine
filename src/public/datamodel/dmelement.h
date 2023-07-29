@@ -607,7 +607,7 @@ inline CDmAttribute* CDmElement::SetValue( const char *pAttributeName, char *pVa
 
 inline CDmAttribute* CDmElement::SetValue( const char *pAttributeName, const void *pValue, size_t nSize, bool bCreateIfNotFound /*= true*/ )
 {
-	CUtlBinaryBlock buf( pValue, nSize );
+	CUtlBinaryBlock buf( pValue, (int)nSize );
 	return SetValue( pAttributeName, buf, bCreateIfNotFound );
 }
 

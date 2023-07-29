@@ -1746,10 +1746,10 @@ void qh_option (const char *option, int *i, realT *r) {
 
   sprintf (buf, "  %s", option);
   if (i)
-    sprintf (buf+strlen(buf), " %d", *i);
+    sprintf (buf+(int)strlen(buf), " %d", *i);
   if (r)
-    sprintf (buf+strlen(buf), " %2.2g", *r);
-  len= strlen(buf);
+    sprintf (buf+(int)strlen(buf), " %2.2g", *r);
+  len= (int)strlen(buf);
   qh qhull_optionlen += len;
   maxlen= sizeof (qh qhull_options) - len -1;
   maximize_(maxlen, 0);

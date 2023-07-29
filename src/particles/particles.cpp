@@ -2676,7 +2676,7 @@ void CParticleCollection::CopyParticleAttributesToPreviousAttributes( void ) con
 	{
 		if ( m_PreviousFrameAttributes.Stride( i ) )
 		{
-			int nSz = m_nPaddedActiveParticles * 4 * m_PreviousFrameAttributes.Stride( i );
+			int nSz = m_nPaddedActiveParticles * 4 * (int)m_PreviousFrameAttributes.Stride( i );
 			memcpy( m_PreviousFrameAttributes.Address( i ), m_ParticleAttributes.Address( i ), nSz );
 		}
 	}
@@ -4445,7 +4445,7 @@ CSheet *CParticleSystemMgr::FindOrLoadSheet( CParticleSystemDefinition *pDef, bo
 		if ( pSheetData )
 		{
 			// expand compact sheet into fatter runtime form
-			CUtlBuffer bufLoad( pSheetData, numBytes, CUtlBuffer::READ_ONLY );
+			CUtlBuffer bufLoad( pSheetData,  (int)numBytes, CUtlBuffer::READ_ONLY );
 			pNewSheet = new CSheet( bufLoad );
 		}
 		m_SheetList[ sheetName ] = pNewSheet;

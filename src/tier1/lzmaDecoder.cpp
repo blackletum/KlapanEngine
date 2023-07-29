@@ -154,13 +154,13 @@ unsigned int CLZMA::Uncompress( unsigned char *pInput, unsigned char *pOutput )
 
 	LzmaDec_Free(&state, &g_Alloc);
 
-	if ( result != SZ_OK || LittleLong(pHeader->actualSize) != outProcessed )
+	if ( result != SZ_OK || LittleLong(pHeader->actualSize) != (int)outProcessed )
 	{
 		Warning( "LZMA Decompression failed (%i)\n", result );
 		return 0;
 	}
 
-	return outProcessed;
+	return (int)outProcessed;
 }
 
 CLZMAStream::CLZMAStream()
@@ -285,8 +285,8 @@ bool CLZMAStream::Read( unsigned char *pInput, unsigned int nMaxInputBytes,
 		return false;
 	}
 
-	nCompressedBytesRead += inSize;
-	nOutputBytesWritten += outSize;
+	nCompressedBytesRead += (int)inSize;
+	nOutputBytesWritten += (int)outSize;
 
 	m_nCompressedBytesRead += nCompressedBytesRead;
 	m_nActualBytesRead += nOutputBytesWritten;

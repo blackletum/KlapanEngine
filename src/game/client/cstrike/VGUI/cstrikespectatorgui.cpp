@@ -1620,12 +1620,12 @@ void CCSMapOverview::DrawIconCS( int textureID, int offscreenTextureID, Vector p
 		// draw black shadow text
 		surface()->DrawSetTextColor( 0, 0, 0, 255 );
 		surface()->DrawSetTextPos( x+1, y );
-		surface()->DrawPrintText( iconText, wcslen(iconText) );
+		surface()->DrawPrintText( iconText, (int)wcslen(iconText) );
 
 		// draw name in color 
 		surface()->DrawSetTextColor( textColor->r(), textColor->g(), textColor->b(), 255 );
 		surface()->DrawSetTextPos( x, y );
-		surface()->DrawPrintText( iconText, wcslen(iconText) );
+		surface()->DrawPrintText( iconText, (int)wcslen(iconText) );
 	}
 }
 

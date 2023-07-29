@@ -146,7 +146,7 @@ END_NETWORK_TABLE()
 
 BEGIN_NETWORK_TABLE_NOBASE( CBeam, DT_Beam )
 #if !defined( CLIENT_DLL )
-	SendPropInt		(SENDINFO(m_nBeamType),		Q_log2(NUM_BEAM_TYPES)+1,	SPROP_UNSIGNED ),
+	SendPropInt		(SENDINFO(m_nBeamType),		(int)Q_log2(NUM_BEAM_TYPES)+1,	SPROP_UNSIGNED ),
 	SendPropInt		(SENDINFO(m_nBeamFlags),	NUM_BEAM_FLAGS,	SPROP_UNSIGNED ),
 	SendPropInt		(SENDINFO(m_nNumBeamEnts ),			5,	SPROP_UNSIGNED ),
 	SendPropArray3

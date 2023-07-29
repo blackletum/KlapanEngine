@@ -251,7 +251,7 @@ bool CSosOperator::BaseParseKV( CSosOperatorStack *pStack, CSosOperator_t *pStru
 		// gotta put some kind of type matching test in here!
 		// 		SODataType_t nType = m_vInputType[ nInputParamIndex ];
 
-		int nOffsetOffset = inputData.m_nOffsetOffset;
+		int nOffsetOffset = (int)inputData.m_nOffsetOffset;
 
 		int nOutputOffset = ParseValueRef( pStack, pParamString, pValueString );
 		if ( nOutputOffset > -1 )
@@ -288,7 +288,7 @@ bool CSosOperator::BaseParseKV( CSosOperatorStack *pStack, CSosOperator_t *pStru
 		else
 		{
 			// if an input is explicit, fill array with single value
-			int nInputOffset = inputData.m_nValueOffset;
+			int nInputOffset = (int)inputData.m_nValueOffset;
 			float flValue = RandomInterval( ReadInterval( pValueString ) );
 			//S_GetFloatFromString( &flValue, pValueString );
 
@@ -332,7 +332,7 @@ int CSosOperator::GetOutputOffset( const char *pOutputName ) const
 		DMsg( "SndOperators", 1, "Error: Unable to find referenced sound operator output: %s", pOutputName );
 		return -1;
 	}
-	return m_vOutputs[ nIndex ].m_nValueOffset;
+	return int(m_vOutputs[ nIndex ].m_nValueOffset);
 }
 
 void CSosOperator::ResolveInputValue( void *pInputDefault, int *pOffsetArray, short nDataCount, SODataType_t nDataType, void *pStackMem ) const
@@ -381,7 +381,7 @@ void CSosOperator::ResolveInputValues( void *pStructMem, void *pStackMem ) const
 		short nDataCount = inputData.m_nCount;
 
 		size_t nOffset = inputData.m_nValueOffset;
-		int nOffsetOffset = inputData.m_nOffsetOffset;
+		int nOffsetOffset = int(inputData.m_nOffsetOffset);
 		void *pInput = (void *)( (char *)pStructMem + nOffset );
 		int *pOffset = (int *)( (char *)pStructMem + nOffsetOffset );
 
@@ -401,14 +401,14 @@ void CSosOperator::OffsetConnections( void *pVoidMem, size_t nOffset ) const
 //		SODataType_t nDataType = inputData.m_Type;
 		short nDataCount = inputData.m_nCount;
 
-		int nOffsetOffset = m_vInputs[ nInputIndex ].m_nOffsetOffset;
+		int nOffsetOffset = int(m_vInputs[ nInputIndex ].m_nOffsetOffset);
 		int *pOffset = (int *)( (char *)pVoidMem + nOffsetOffset );
 
 		for( int j = 0;  j < nDataCount; j++ )
 		{
 			if ( *(pOffset + j) > -1 )
 			{
-				*(pOffset  + j) += nOffset;
+				*(pOffset  + j) += (int)nOffset;
 			}
 		}
 	}

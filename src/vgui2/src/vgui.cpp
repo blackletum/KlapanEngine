@@ -1101,7 +1101,7 @@ void CVGui::DPrintf2(const char* format,...)
 	Q_snprintf(buf,sizeof( buf ), "%d:",ctr++ );
 
 	va_start(argList,format);
-	Q_vsnprintf(buf+strlen(buf),sizeof( buf )-strlen(buf),format,argList);
+	Q_vsnprintf(buf+(int)strlen(buf),sizeof( buf )-(int)strlen(buf),format,argList);
 	va_end(argList);
 
 #ifdef WIN32
@@ -1117,7 +1117,7 @@ void vgui::vgui_strcpy(char* dst,int dstLen,const char* src)
 	Assert(dstLen>=0);
 	Assert(src!=null);
 
-	int srcLen=strlen(src)+1;
+	int srcLen=(int)strlen(src)+1;
 	if(srcLen>dstLen)
 	{
 		srcLen=dstLen;

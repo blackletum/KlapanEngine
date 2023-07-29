@@ -207,7 +207,7 @@ void CCompiledKeyValuesReader::GetFileName( int index, char *buf, size_t bufsize
 	Assert( buf );
 	buf[ 0 ] = 0;
 	FileNameHandle_t& handle = m_Dict[ index ].hFile;
-	g_pFullFileSystem->String( handle, buf, bufsize );
+	g_pFullFileSystem->String( handle, buf, (int)bufsize );
 }
 
 bool CCompiledKeyValuesReader::LoadFile( char const *filename )
@@ -431,6 +431,6 @@ bool CCompiledKeyValuesReader::LookupKeyValuesRootKeyName( char const *kvfilenam
 
 	const FileInfo_t& info = m_Dict[ idx ];
 
-	Q_strncpy( outbuf, m_StringTable.Lookup( m_Data[ info.nFirstIndex ].key ), bufsize );
+	Q_strncpy( outbuf, m_StringTable.Lookup( m_Data[ info.nFirstIndex ].key ), (int)bufsize );
 	return true;
 }

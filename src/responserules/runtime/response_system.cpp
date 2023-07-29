@@ -209,7 +209,7 @@ void CResponseSystem::GetCurrentScript( char *buf, size_t buflen )
 	if ( m_ScriptStack.Count() <= 0 )
 		return;
 
-	if ( IEngineEmulator::Get()->GetFilesystem()->String( m_ScriptStack[ 0 ].name, buf, buflen ) )
+	if ( IEngineEmulator::Get()->GetFilesystem()->String( m_ScriptStack[ 0 ].name, buf, (int)buflen ) )
 	{
 		return;
 	}
@@ -274,7 +274,7 @@ void CResponseSystem::ResolveToken( Matcher& matcher, char *token, size_t bufsiz
 {
 	if ( rawtoken[0] != '[' )
 	{
-		Q_strncpy( token, rawtoken, bufsize );
+		Q_strncpy( token, rawtoken, (int)bufsize );
 		return;
 	}
 
@@ -283,12 +283,12 @@ void CResponseSystem::ResolveToken( Matcher& matcher, char *token, size_t bufsiz
 	float f = LookupEnumeration( rawtoken, found );
 	if ( !found )
 	{
-		Q_strncpy( token, rawtoken, bufsize );
+		Q_strncpy( token, rawtoken, (int)bufsize );
 		ResponseWarning( "No such enumeration '%s'\n", token );
 		return;
 	}
 
-	Q_snprintf( token, bufsize, "%f", f );
+	Q_snprintf( token, (int)bufsize, "%f", f );
 }
 
 
